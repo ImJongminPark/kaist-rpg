@@ -27,7 +27,7 @@
   function openCard(B, res) {
     cardB = B; const b = I18N.lang === "en" && B.b.en ? Object.assign({}, B.b, { n: B.b.en }) : B.b;
     const name = b.n || (b.d ? b.d : L("이름 없는 건물", "Unnamed building"));
-    const sub = [b.d, L(KIND[b.k]?.[0] || "기타", KIND[b.k]?.[1] || "Other"), L(`${b.fl}층`, `${b.fl} floors`), b.in ? "" : L("캠퍼스 밖", "Off campus")].filter(Boolean).join("   ");
+    const sub = [b.d, L(KIND[b.k]?.[0] || "기타", KIND[b.k]?.[1] || "Other"), L(`${B.floors}층`, `${B.floors} floors`), b.in ? "" : L("캠퍼스 밖", "Off campus")].filter(Boolean).join("   ");
     const f = res && res.fact;
     $("card").innerHTML = `<h2>${esc(name)}</h2><div class="sub">${esc(sub)}</div>` +
       (f ? `<div class="fact">${f.gold ? "💡 " : ""}${esc(f.t)}</div>` : "") +
@@ -55,7 +55,14 @@
     g.strokeStyle = "#ffffff"; g.lineWidth = 2;
     for (const r of D.r) { if (!/primary|secondary|tertiary|residential|service|unclassified/.test(r.t)) continue; g.beginPath(); r.p.forEach((p, i) => i ? g.lineTo(tx(p[0]), tz(p[1])) : g.moveTo(tx(p[0]), tz(p[1]))); g.stroke(); }
     for (const a of D.a) if (/water/.test(a.t)) { g.fillStyle = "#8cc4e0"; g.beginPath(); a.p.forEach((p, i) => i ? g.lineTo(tx(p[0]), tz(p[1])) : g.moveTo(tx(p[0]), tz(p[1]))); g.fill(); }
-    for (const B of K.buildings) { g.fillStyle = B.b.in ? "#9aa7b8" : "#c8c6c0"; g.beginPath(); B.p.forEach((p, i) => i ? g.lineTo(tx(p[0]), tz(p[1])) : g.moveTo(tx(p[0]), tz(p[1]))); g.fill(); }
+    for (const B of K.buildings) {
+      g.fillStyle = B.b.in ? "#9aa7b8" : "#c8c6c0"; g.beginPath();
+      for (const ring of [B.p,...B.holes]) {
+        ring.forEach((p,i) => i ? g.lineTo(tx(p[0]),tz(p[1])) : g.moveTo(tx(p[0]),tz(p[1])));
+        g.closePath();
+      }
+      g.fill("evenodd");
+    }
     mini = { c, s, X0, Z0 };
   }
   function drawMini() {

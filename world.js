@@ -111,30 +111,42 @@
     const blds = []; K.buildings = blds;
     const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0) / 4294967296; };
     const col = new T.Color();
+    const campusFacades = window.KaistCampusFacades(K);
     D.b.forEach((b, idx) => {
-      let p = b.p.slice(); if (p.length < 3) return;
+      const surveyed = campusFacades.footprint(b), holes = (surveyed?.holes || []).map(ring => ring.slice());
+      let p = (surveyed?.outer || b.p).slice(); if (p.length < 3) return;
       let area = 0; for (let i = 0; i < p.length; i++) { const a = p[i], c = p[(i + 1) % p.length]; area += a[0] * c[1] - c[0] * a[1]; }
       if (area < 0) p.reverse(); // 바깥을 보는 벽이 되게 한 방향으로
-      let gmin = Infinity, gmax = -Infinity; for (const q of p) { const h = hAt(q[0], q[1]); gmin = Math.min(gmin, h); gmax = Math.max(gmax, h); }
-      const y0 = gmin - 0.5, top = gmax + (b.h || 8), r = hash(String(b.osm || idx));
-      const pal = PAL[b.k] || PAL.other; col.set(b.col && /^#|^[a-z]+$/.test(b.col) ? b.col : pal[Math.floor(r * pal.length)]);
-      if (!b.in) col.lerp(new T.Color("#c9c4bb"), .5);
-      const cr = col.r, cg = col.g, cb = col.b, ws = b.in ? 1 : 0.35; // 캠퍼스 밖 건물은 창문을 흐리게(u 좌표를 줄여 같은 재질 공유)
-      let run = 0;
-      for (let i = 0; i < p.length; i++) {
-        const a = p[i], c = p[(i + 1) % p.length], dx = c[0] - a[0], dz = c[1] - a[1], L = Math.hypot(dx, dz); if (L < .05) continue;
-        const nx = dz / L, nz = -dx / L; // CCW(위에서 볼 때 x 동, z 남) 기준 바깥 법선
-        const u0 = run / 3, u1 = (run + L) / 3, v0 = 0, v1 = (top - y0) / 3.8 * ws; run += L;
-        const quad = [[a[0], y0, a[1], u0, v0], [c[0], top, c[1], u1, v1], [c[0], y0, c[1], u1, v0], [a[0], y0, a[1], u0, v0], [a[0], top, a[1], u0, v1], [c[0], top, c[1], u1, v1]];
-        for (const q of quad) { wp.push(q[0], q[1], q[2]); wn.push(nx, 0, nz); wu.push(q[3], q[4]); wc.push(cr, cg, cb); }
+      for (const ring of holes) {
+        if (T.ShapeUtils.area(ring.map(q => new T.Vector2(...q))) > 0) ring.reverse();
       }
-      const tri = T.ShapeUtils.triangulateShape(p.map(q => new T.Vector2(q[0], q[1])), []);
-      col.set(b.rcol && /^#|^[a-z]+$/.test(b.rcol) ? b.rcol : ROOFC[Math.floor(r * 97) % ROOFC.length]);
-      for (const t of tri) for (const k of [t[0], t[2], t[1]]) { rp.push(p[k][0], top, p[k][1]); rn.push(0, 1, 0); rc.push(col.r, col.g, col.b); }
+      let gmin = Infinity, gmax = -Infinity; for (const q of p) { const h = hAt(q[0], q[1]); gmin = Math.min(gmin, h); gmax = Math.max(gmax, h); }
+      const y0 = gmin - 0.5;
+      let top = gmax + (b.h || 8);
+      if (campusFacades.applies(b)) {
+        top = campusFacades.add(b, p, y0, holes);
+      } else {
+        const r = hash(String(b.osm || idx));
+        const pal = PAL[b.k] || PAL.other; col.set(b.col && /^#|^[a-z]+$/.test(b.col) ? b.col : pal[Math.floor(r * pal.length)]);
+        if (!b.in) col.lerp(new T.Color("#c9c4bb"), .5);
+        const cr = col.r, cg = col.g, cb = col.b, ws = b.in ? 1 : 0.35; // 캠퍼스 밖 건물은 창문을 흐리게(u 좌표를 줄여 같은 재질 공유)
+        let run = 0;
+        for (let i = 0; i < p.length; i++) {
+          const a = p[i], c = p[(i + 1) % p.length], dx = c[0] - a[0], dz = c[1] - a[1], L = Math.hypot(dx, dz); if (L < .05) continue;
+          const nx = dz / L, nz = -dx / L; // CCW(위에서 볼 때 x 동, z 남) 기준 바깥 법선
+          const u0 = run / 3, u1 = (run + L) / 3, v0 = 0, v1 = (top - y0) / 3.8 * ws; run += L;
+          const quad = [[a[0], y0, a[1], u0, v0], [c[0], top, c[1], u1, v1], [c[0], y0, c[1], u1, v0], [a[0], y0, a[1], u0, v0], [a[0], top, a[1], u0, v1], [c[0], top, c[1], u1, v1]];
+          for (const q of quad) { wp.push(q[0], q[1], q[2]); wn.push(nx, 0, nz); wu.push(q[3], q[4]); wc.push(cr, cg, cb); }
+        }
+        const tri = T.ShapeUtils.triangulateShape(p.map(q => new T.Vector2(q[0], q[1])), []);
+        col.set(b.rcol && /^#|^[a-z]+$/.test(b.rcol) ? b.rcol : ROOFC[Math.floor(r * 97) % ROOFC.length]);
+        for (const t of tri) for (const k of [t[0], t[2], t[1]]) { rp.push(p[k][0], top, p[k][1]); rn.push(0, 1, 0); rc.push(col.r, col.g, col.b); }
+      }
       let cx = 0, cz = 0; for (const q of p) { cx += q[0]; cz += q[1]; } cx /= p.length; cz /= p.length;
       let minx = Infinity, maxx = -Infinity, minz = Infinity, maxz = -Infinity; for (const q of p) { minx = Math.min(minx, q[0]); maxx = Math.max(maxx, q[0]); minz = Math.min(minz, q[1]); maxz = Math.max(maxz, q[1]); }
-      blds.push({ i: idx, b, p, c: [cx, cz], y0, top, box: [minx, minz, maxx, maxz] });
+      blds.push({ i: idx, b, p, holes, floors: campusFacades.floors(b), c: [cx, cz], y0, top, box: [minx, minz, maxx, maxz] });
     });
+    const campusMeshes = campusFacades.finish();
     function bufGeo(pos, nor, colr, uv) {
       const ge = new T.BufferGeometry(); ge.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); ge.setAttribute("normal", new T.Float32BufferAttribute(nor, 3));
       ge.setAttribute("color", new T.Float32BufferAttribute(colr, 3)); if (uv) ge.setAttribute("uv", new T.Float32BufferAttribute(uv, 2)); ge.computeBoundingSphere(); return ge;
@@ -143,7 +155,7 @@
     const roofs = new T.Mesh(bufGeo(rp, rn, rc), new T.MeshStandardMaterial({ vertexColors: true, roughness: .9, side: T.DoubleSide }));
     walls.castShadow = roofs.castShadow = renderer.shadowMap.enabled; walls.receiveShadow = roofs.receiveShadow = renderer.shadowMap.enabled;
     walls.name = "buildings-walls"; roofs.name = "buildings-roofs"; scene.add(walls, roofs);
-    K.buildingMeshes = { walls, roofs, facade };
+    K.buildingMeshes = { walls, roofs, facade, campus: campusMeshes };
 
     /* 건물 찾기: 20m 격자 */
     const CELL = 20, grid = new Map(), key = (i, j) => i * 100000 + j;
@@ -151,10 +163,22 @@
       const k = key(i, j); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(B);
     }
     function pip(x, z, p) { let ins = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [xi, zi] = p[i], [xj, zj] = p[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) ins = !ins; } return ins; }
-    K.buildingAt = (x, z) => { for (const B of grid.get(key(Math.floor(x / CELL), Math.floor(z / CELL))) || []) if (pip(x, z, B.p)) return B; return null; };
+    const contains = (B, x, z) => pip(x, z, B.p) && !B.holes.some(ring => pip(x, z, ring));
+    K.buildingAt = (x, z) => { for (const B of grid.get(key(Math.floor(x / CELL), Math.floor(z / CELL))) || []) if (contains(B, x, z)) return B; return null; };
     K.buildingsNear = (x, z, r) => { const out = new Set(); for (let i = Math.floor((x - r) / CELL); i <= Math.floor((x + r) / CELL); i++) for (let j = Math.floor((z - r) / CELL); j <= Math.floor((z + r) / CELL); j++) for (const B of grid.get(key(i, j)) || []) out.add(B); return [...out]; };
     // 다각형 가장자리까지 거리
-    K.distToBuilding = (B, x, z) => { let m = Infinity; const p = B.p; for (let i = 0; i < p.length; i++) { const a = p[i], c = p[(i + 1) % p.length], dx = c[0] - a[0], dz = c[1] - a[1], L2 = dx * dx + dz * dz || 1, t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / L2, 0, 1); m = Math.min(m, Math.hypot(a[0] + dx * t - x, a[1] + dz * t - z)); } return pip(x, z, p) ? 0 : m; };
+    K.distToBuilding = (B, x, z) => {
+      if (contains(B, x, z)) return 0;
+      let m = Infinity;
+      function edgeDistance(p) {
+        for (let i = 0; i < p.length; i++) {
+          const a = p[i], c = p[(i+1)%p.length], dx = c[0]-a[0], dz = c[1]-a[1];
+          const t = clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz || 1), 0, 1);
+          m = Math.min(m, Math.hypot(a[0]+t*dx-x, a[1]+t*dz-z));
+        }
+      }
+      edgeDistance(B.p); B.holes.forEach(edgeDistance); return m;
+    };
 
     /* 나무: 숲, 공원 면 안에 InstancedMesh 두 개(줄기, 잎) */
     {

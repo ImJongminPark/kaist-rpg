@@ -14,7 +14,8 @@
 KRPG.onBuilt(K => {          // 세계가 다 세워진 직후 한 번
   K.scene, K.camera, K.renderer, K.sun, K.hemi   // three.js r160 객체(UMD, window.THREE)
   K.ground          // 지형 메시, K.groundCanvas/K.groundTexture 바닥 그림(캔버스)
-  K.buildingMeshes  // { walls, roofs, facade } 모든 건물이 메시 두 개로 합쳐져 있다
+  K.buildingMeshes  // { walls, roofs, facade } 캠퍼스 밖 건물의 벽과 지붕, 창문 재질
+  K.buildingMeshes.campus // 교내 외벽, 인스턴스 창호, 간판 메시 목록
   K.trees           // { trunk, leaf } InstancedMesh
   K.tier            // "low" | "mid" | "high" (?gfx=low 로 강제)
 });
@@ -22,11 +23,13 @@ KRPG.onFrame(dt => { ... });  // 매 프레임, 렌더 직전
 KRPG.player.setLook(obj3d);   // 내 캐릭터 모양 바꾸기(발이 y=0, 앞이 +z)
 ```
 
-## 건물 하나를 전용 모델로 바꾸는 방법(권장)
-합친 메시에서 그 건물만 빼기는 번거로우니, `campus.json`에 손대지 말고 모델을 올린 뒤 합친 메시를 다시 만들거나, 해당 건물 칸을 숨기는 방식으로 한다. 지금 가장 쉬운 길:
-1. `world.js`의 건물 루프 앞에 `KRPG.skipBuilding = (b) => b.d === "E14"` 같은 거르개를 두고(아직 없음, 필요하면 추가) 그 건물은 합친 메시에서 뺀다.
-2. 전용 모델(GLB, 텍스처 1024 이하)을 `models/`에 넣고 `B.c`, `B.y0` 위치에 놓는다. 충돌은 바닥 다각형 `p`를 그대로 쓰므로 모델이 다각형과 대략 맞으면 된다.
-3. 큰 모델은 플레이어가 가까이(예: 300m) 올 때 불러온다(첫 화면 용량 예산).
+## 교내 건물 외관 수정
+
+[동측](realism-east.md), [북측](realism-north.md), [서측](realism-west.md), [번호 없는 부속동](realism-annex.md)의 대조 자료에서 건물을 찾는다. 각 구역의 `realism-*.js`에서 OSM way 번호, 건물명 또는 동 번호로 외관을 지정한다. 한 번호에 두 동이 있으면 개별 OSM 번호나 이름을 쓴다.
+
+기본 외벽은 외곽선과 층수로 구성한다. `detail(ctx)`에는 정면에서 보는 사람 기준 오른쪽이 +x, 위가 +y, 건물 안쪽이 +z인 좌표를 넘긴다. `ctx.polygon`은 정면 벽의 중점을 원점으로 한 외곽선이다. `ctx.groundAt(x,z)`는 해당 지점의 1층 기준 상대 표고다. 전체를 직접 그리는 건물은 `custom: true`와 `detail`을 함께 지정한다.
+
+OSM 관계형 건물의 외곽이나 중정을 정정할 때는 출처와 함께 `footprint.outer`, `footprint.holes`를 세계 좌표로 기록한다. 건물 찾기, 충돌, 미니맵도 이 외곽선을 사용한다. 건물 카드와 기존 저장 데이터는 원본 건물 ID로 연결된다. `node tests/run.js tests/realism.js /tmp/kaist-test`로 자료 연결과 중정 충돌을 검사할 수 있다.
 
 ## 지켜 줄 것
 - 휴대폰(`?gfx=low`) 30fps, 데스크톱 60fps. 그리기 호출을 늘리지 않기(재질 공유, 병합, InstancedMesh). 그림자, 후처리는 `K.tier`에 따라.
