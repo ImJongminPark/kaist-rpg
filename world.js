@@ -48,7 +48,8 @@
     K.drapeGround = window.KaistSurfaceMesh.terrain(D.bounds,surface);
     window.KaistCampusGround(K,D,surface);
     window.KaistCampusRoads(K,D);
-    K.walkHeightAt = (x,z) => K.roadAt(x,z)?.surfaceY ?? hAt(x,z);
+    const campusFacades = window.KaistCampusFacades(K);
+    K.walkHeightAt = campusFacades.walkHeightAt;
     // 지도 밖은 먼 들판 한 장
     const far = new T.Mesh(new T.PlaneGeometry(9000, 9000), new T.MeshBasicMaterial({ color: "#a4b98c" }));
     far.rotation.x = -Math.PI / 2; far.position.set((X0 + X1) / 2, -2, (Z0 + Z1) / 2); scene.add(far);
@@ -68,7 +69,6 @@
     const blds = []; K.buildings = blds;
     const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0) / 4294967296; };
     const col = new T.Color();
-    const campusFacades = window.KaistCampusFacades(K);
     D.b.forEach((b, idx) => {
       const surveyed = campusFacades.footprint(b), holes = (surveyed?.holes || []).map(ring => ring.slice());
       let p = (surveyed?.outer || b.p).slice(); if (p.length < 3) return;
@@ -121,7 +121,10 @@
     }
     function pip(x, z, p) { let ins = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [xi, zi] = p[i], [xj, zj] = p[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) ins = !ins; } return ins; }
     const contains = (B, x, z) => pip(x, z, B.p) && !B.holes.some(ring => pip(x, z, ring));
-    K.buildingAt = (x, z) => { for (const B of grid.get(key(Math.floor(x / CELL), Math.floor(z / CELL))) || []) if (contains(B, x, z)) return B; return null; };
+    K.buildingAt = (x, z, pedestrian = false) => {
+      const cell = grid.get(key(Math.floor(x / CELL), Math.floor(z / CELL))) || [];
+      return cell.find(B => contains(B,x,z) && (!pedestrian || campusFacades.blocksWalk(B.b,x,z))) || null;
+    };
     K.buildingsNear = (x, z, r) => { const out = new Set(); for (let i = Math.floor((x - r) / CELL); i <= Math.floor((x + r) / CELL); i++) for (let j = Math.floor((z - r) / CELL); j <= Math.floor((z + r) / CELL); j++) for (const B of grid.get(key(i, j)) || []) out.add(B); return [...out]; };
     // 다각형 가장자리까지 거리
     K.distToBuilding = (B, x, z) => {

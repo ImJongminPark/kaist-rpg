@@ -131,7 +131,25 @@
       bay:4.4, plain:b.hs!=="levels" || area<95 };
   }
   window.KaistCampusFacades = function (K) {
-    const groups=new Map(), signs=[];
+    const groups=new Map(), signs=[], treads=[];
+    const pavingAt=(x,z)=>K.roadAt?.(x,z)?.surfaceY ?? K.hAt(x,z);
+    function walkHeightAt(x,z) {
+      let y=pavingAt(x,z);
+      for (const step of treads) {
+        const dx=x-step.x, dz=z-step.z;
+        if (Math.abs(dx*step.nz-dz*step.nx)<=step.halfWidth+1e-6 &&
+            Math.abs(dx*step.nx+dz*step.nz)<=step.halfDepth+1e-6) y=Math.max(y,step.top);
+      }
+      return y;
+    }
+    // Open porticos occupy a map footprint, but only the piers block pedestrians.
+    const passages=new WeakMap();
+    function blocksWalk(b,x,z) {
+      const passage=passages.get(b);
+      if(!passage)return true;
+      const [u,v]=passage.local(x,z);
+      return passage.piers.some(p=>Math.abs(u-p.x)<=p.w/2 && Math.abs(v-p.z)<=p.d/2);
+    }
     function add(b,p,base,holes) {
       const shape=compactOutline(p);
       const area=Math.abs(shape.reduce((s,q,i)=>{const r=shape[(i+1)%shape.length];return s+q[0]*r[1]-r[0]*q[1];},0))/2;
@@ -143,6 +161,7 @@
       const {shell,windows}=groups.get(key), edges=shape.map((a,i)=>frame(a,shape[(i+1)%shape.length]));
       const front=chooseFront(edges,spec.front), polygon=shape.map(q=>front.local(...q));
       const inner=holes.map(compactOutline);
+      if(spec.openPassage)passages.set(b,{local:front.local,piers:[]});
       // DEM에는 지붕과 수목 높이가 일부 섞인다. 입면 둘레와 보행로 쪽 지표에 1층을 맞춘다.
       const grades=[];
       for(const e of edges) {
@@ -154,7 +173,8 @@
       }
       grades.sort((a,b)=>a-b);
       const frontGrade=K.hAt(front.midX+front.nx,front.midZ+front.nz);
-      const ground=spec.anchor==="center" ? K.hAt(...b.c) : spec.anchor==="front" ? frontGrade :
+      const ground=Array.isArray(spec.anchor) ? pavingAt(...spec.anchor) :
+        spec.anchor==="center" ? K.hAt(...b.c) : spec.anchor==="front" ? frontGrade :
         Math.max(grades[0],Math.min(frontGrade,grades[Math.floor(grades.length*.32)]));
       const world=(x,y,z)=>front.world(x,y+ground,z);
       const draw=(pts,c,finish)=>{
@@ -168,7 +188,23 @@
       const ctx={ width:front.len, depth:Math.max(...polygon.map(q=>q[1])), height,floors,polygon,holes:inner.map(h=>h.map(q=>front.local(...q))),localPoint:front.local,
         groundAt(x,z) { const [wx,,wz]=world(x,0,z); return K.hAt(wx,wz)-ground; },
         groundOffset(x,z) { return K.hAt(x,z)-ground; },
+        walkAt(x,z) { const [wx,,wz]=world(x,0,z); return pavingAt(wx,wz)-ground; },
+        tread(x,z,width,depth,top,c,finish="stone") {
+          const halfWidth=width/2, halfDepth=depth/2;
+          // Use the lowest corner so the end of a broad landing still meets a sloping site.
+          let bottom=Math.min(top,this.groundAt(x,z));
+          for (const dx of [-halfWidth,halfWidth]) for (const dz of [-halfDepth,halfDepth])
+            bottom=Math.min(bottom,this.groundAt(x+dx,z+dz));
+          bottom-=.12;
+          this.box(x,bottom,z,width,top-bottom,depth,c,finish);
+          const [wx,y,wz]=world(x,top,z);
+          treads.push({x:wx,z:wz,top:y,halfWidth,halfDepth,nx:front.nx,nz:front.nz});
+        },
         face:draw,
+        pier(x,y,z,w,h,d,c,finish) {
+          passages.get(b).piers.push({x,z,w,d});
+          this.box(x,y,z,w,h,d,c,finish);
+        },
         box(x,y,z,w,h,d,c,finish) {
           if (w<=0||h<=0||d<=0) return;
           const a=x-w/2,b=x+w/2,l=z-d/2,r=z+d/2,t=y+h;
@@ -264,7 +300,7 @@
       drawSigns(meshes,signs);K.scene.add(...meshes);groups.clear();signs.length=0;
       return meshes;
     }
-    return { floors:b=>profile(b)?.floors || b.fl, footprint:b=>profile(b)?.footprint, applies:b=>b.in || Boolean(profiles["osm:"+b.osm]), add,finish };
+    return { floors:b=>profile(b)?.floors || b.fl, footprint:b=>profile(b)?.footprint, applies:b=>b.in || Boolean(profiles["osm:"+b.osm]), add,finish,walkHeightAt,blocksWalk };
   };
   // 글자는 실제 글꼴 너비로 패킹하고 같은 비율로 월드에 배치한다.
   function drawSigns(meshes,signs) {

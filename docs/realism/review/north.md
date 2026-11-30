@@ -1,0 +1,407 @@
+# 북측 외관과 사람 크기 비교
+
+40개 외곽선의 게임 전경과 1층 근접 화면을 같은 카메라로 비교했다. 게임 이미지의 위는 전경, 아래는 학생을 세운 외벽·현관 또는 접근 지점이다. 각 이미지를 누르면 확대된다.
+
+주변 건물이나 나무에 가린 면은 대상 외관과 지면만 켜서 촬영했다. 여러 동에 걸치는 현관과 무대는 전체 장면을 사용했다. 항공사진과 비교한 전경은 북쪽이 위다. 학생은 main에서 기존 모델, 현재 브랜치에서 발바닥부터 머리 끝까지 1.75m인 기본 모델이다.
+
+사진에서 주요 입면을 확인한 곳은 32개, 일부 면만 보이는 곳은 6개, 항공 윤곽으로 확인한 곳은 2개다. 실제 사진은 촬영 위치가 다를 수 있다.
+
+## N0 동문 경비실
+
+차로 양옆의 여섯 벽돌 문주와 경비실 처마를 대조했다. 문주 사이에 선 1.75m 인물보다 안쪽의 낮은 문주도 높고, 경비실 창은 눈높이를 가로지른다.
+
+| main | 현재 브랜치 | 실제 사진 · 외관 |
+| --- | --- | --- |
+| [![N0 동문 경비실 main](img/119-main.webp)](img/119-main.webp) | [![N0 동문 경비실 branch](img/119-branch.webp)](img/119-branch.webp) | [![N0 동문 경비실 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=80)](https://www.kaist.ac.kr/site/map/index.html?mng_no=80) |
+
+[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=80) · [지도 외곽선](https://www.openstreetmap.org/way/456884560)
+
+## N1 김병호·김삼열 IT융합 빌딩
+
+남면의 두 매스와 뒤로 들어간 연결부, 두 층 단위 차양을 확인했다. 사람과 비교한 지상층 통유리는 상부 사무실 창 한 줄보다 높다. 사진에서 주출입문 손잡이 위치까지는 읽기 어렵다.
+
+| main | 현재 브랜치 | 실제 사진 · 외관 |
+| --- | --- | --- |
+| [![N1 김병호·김삼열 IT융합 빌딩 main](img/87-main.webp)](img/87-main.webp) | [![N1 김병호·김삼열 IT융합 빌딩 branch](img/87-branch.webp)](img/87-branch.webp) | [![N1 김병호·김삼열 IT융합 빌딩 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=81)](https://www.kaist.ac.kr/site/map/index.html?mng_no=81) |
+
+[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=81) · [지도 외곽선](https://www.openstreetmap.org/way/223633355)
+
+## N2 행정분관
+
+주차장 쪽 세 층의 벽돌 기둥과 가로 3분할 창을 맞췄다. 현관 높이를 앞마당에 맞추고 양개문 위에 고정 유리를 두어 캐릭터와 문 상단 사이에 약 0.4m가 남는다.
+
+| main | 현재 브랜치 | 실제 사진 · 외관 |
+| --- | --- | --- |
+| [![N2 행정분관 main](img/60-main.webp)](img/60-main.webp) | [![N2 행정분관 branch](img/60-branch.webp)](img/60-branch.webp) | [![N2 행정분관 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=263)](https://www.kaist.ac.kr/site/map/index.html?mng_no=263) |
+
+[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=263) · [지도 외곽선](https://www.openstreetmap.org/way/78058746)
+
+## N3 류근철 스포츠 컴플렉스
+
+곡면 통유리와 사선 금속 띠가 경기장 장변을 감싼다. 보행 장면에서 큰 기둥 사이의 높은 처마와 뒤로 들어간 지상층이 각각 보인다. 체육관은 실내 경기장 층고를 반영했다.
+
+| main | 현재 브랜치 | 실제 사진 · 외관 |
+| --- | --- | --- |
+| [![N3 류근철 스포츠 컴플렉스 main](img/66-main.webp)](img/66-main.webp) | [![N3 류근철 스포츠 컴플렉스 branch](img/66-branch.webp)](img/66-branch.webp) | [![N3 류근철 스포츠 컴플렉스 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=21)](https://www.kaist.ac.kr/site/map/index.html?mng_no=21) |
+
+[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=21) · [지도 외곽선](https://www.openstreetmap.org/way/78058758)
+
+## N4 디지털인문사회과학부동
+
+서쪽 적벽돌 벽의 작은 창과 청록색 수직 계단실을 확인했다. 가운데 출입문을 유리벽보다 앞에 두어 기둥이나 계단실 유리에 겹치지 않고 사람 위로 문틀이 보인다.
+
+| main | 현재 브랜치 | 실제 사진 · 외관 |
+| --- | --- | --- |
+| [![N4 디지털인문사회과학부동 main](img/59-main.webp)](img/59-main.webp) | [![N4 디지털인문사회과학부동 branch](img/59-branch.webp)](img/59-branch.webp) | [![N4 디지털인문사회과학부동 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=281)](https://www.kaist.ac.kr/site/map/index.html?mng_no=281) |
+
+[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=281) · [지도 외곽선](https://www.openstreetmap.org/way/78058745)
+
+## N5 기초실험연구동
+
+서쪽 계단, 돌출 벽돌 기둥과 세 칸 가로창을 대조했다. 1층 문턱을 보행면에 맞추고 기둥 앞쪽에 유리문 상인방을 내어 사람이 드나드는 폭을 확인했다.
+
+| main | 현재 브랜치 | 실제 사진 · 외관 |
+| --- | --- | --- |
+| [![N5 기초실험연구동 main](img/56-main.webp)](img/56-main.webp) | [![N5 기초실험연구동 branch](img/56-branch.webp)](img/56-branch.webp) | [![N5 기초실험연구동 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=282)](https://www.kaist.ac.kr/site/map/index.html?mng_no=282) |
+
+[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=282) · [지도 외곽선](https://www.openstreetmap.org/way/78058739)
+
+## N6 교수회관
+
+정면 왼쪽의 작은 창 두 열, 중앙 통유리와 경사진 유리 차양, 오른쪽의 넓은 창을 확인했다. 3.1m 묻혔던 입구를 바로잡아 1.75m 사람이 두 짝 유리문과 차양 바로 아래에 선다.
+
+| main | 현재 브랜치 | 실제 사진 · 외관 |
+| --- | --- | --- |
+| [![N6 교수회관 main](img/28-main.webp)](img/28-main.webp) | [![N6 교수회관 branch](img/28-branch.webp)](img/28-branch.webp) | [![N6 교수회관 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=82)](https://www.kaist.ac.kr/site/map/index.html?mng_no=82) |
+
+[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=82) · [지도 외곽선](https://www.openstreetmap.org/way/78058690)
+
+## N7 기계공학동
+
+기계공학동의 여러 날개가 접하며 장변에는 흰 패널과 네 층의 연구실 창이 이어진다. 가까이 선 사람과 창턱을 비교했다. 학교 원경 사진에는 이웃 연구동도 함께 보인다.
+
+| main | 현재 브랜치 | 실제 사진 · 부분 |
+| --- | --- | --- |
+| [![N7 기계공학동 main](img/67-main.webp)](img/67-main.webp) | [![N7 기계공학동 branch](img/67-branch.webp)](img/67-branch.webp) | [![N7 기계공학동 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=24)](https://www.kaist.ac.kr/site/map/index.html?mng_no=24) |
+
+[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=24) · [지도 외곽선](https://www.openstreetmap.org/way/78058759)
+
+## N7-1 원자력 및 양자공학과
+
+학과 사진의 검은 문틀, 가운데 양개문, 양옆의 밝은 막힌 패널과 표식을 반영했다. 한 문짝을 약 0.93m, 문 높이를 2.14m로 잡아 두 사람이 지날 폭을 구분했다.
+
+| main | 현재 브랜치 | 실제 사진 · 외관 |
+| --- | --- | --- |
+| [![N7-1 원자력 및 양자공학과 main](img/256-main.webp)](img/256-main.webp) | [![N7-1 원자력 및 양자공학과 branch](img/256-branch.webp)](img/256-branch.webp) | [![N7-1 원자력 및 양자공학과 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=285)](https://www.kaist.ac.kr/site/map/index.html?mng_no=285) |
+
+[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=285) · [지도 외곽선](https://www.openstreetmap.org/way/504247908)
+
+## N7-2 항공우주공학과
+
+네 층 창 사이 수평 돌출 띠와 옥상에 열린 철골 프레임을 주차장 쪽 사진과 대조했다. 지상층과 사람의 높이를 비교했으며 옥상 가로 부재는 층수에 넣지 않았다.
+
+| main | 현재 브랜치 | 실제 사진 · 외관 |
+| --- | --- | --- |
+| [![N7-2 항공우주공학과 main](img/255-main.webp)](img/255-main.webp) | [![N7-2 항공우주공학과 branch](img/255-branch.webp)](img/255-branch.webp) | [![N7-2 항공우주공학과 실제 사진](https://panorama.pstatic.net/image/u4uAAVWd5MCCc_c2wkTIIQ/512/T/r)](https://map.naver.com/p?c=17.00,0,0,0,dh&p=u4uAAVWd5MCCc_c2wkTIIQ,25,8,80,Float) |
+
+[네이버 거리뷰](https://map.naver.com/p?c=17.00,0,0,0,dh&p=u4uAAVWd5MCCc_c2wkTIIQ,25,8,80,Float) · [지도 외곽선](https://www.openstreetmap.org/way/504247907)
+
+## N7-3 기계공학과
+
+학과 입구 사진의 짙은 기둥 사이에 여섯 짝 유리문과 윗유리를 넣었다. 사람의 머리가 문 위 고정 유리보다 아래에 있고, 한글·영문 현판이 그 위 차양에 걸린다.
+
+| main | 현재 브랜치 | 실제 사진 · 외관 |
+| --- | --- | --- |
+| [![N7-3 기계공학과 main](img/88-main.webp)](img/88-main.webp) | [![N7-3 기계공학과 branch](img/88-branch.webp)](img/88-branch.webp) | [![N7-3 기계공학과 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=287)](https://www.kaist.ac.kr/site/map/index.html?mng_no=287) |
+
+[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=287) · [지도 외곽선](https://www.openstreetmap.org/way/223633833)
+
+## N7-4 기계공학과
+
+도로 쪽 사진에서 두 창씩 묶는 기둥과 위쪽 환기창을 확인했다. 북쪽 보도에서 1층 창턱이 사람 허리와 가슴 사이에 오도록 해당 외벽의 지면 기준을 바로잡았다.
+
+| main | 현재 브랜치 | 실제 사진 · 부분 |
+| --- | --- | --- |
+| [![N7-4 기계공학과 main](img/89-main.webp)](img/89-main.webp) | [![N7-4 기계공학과 branch](img/89-branch.webp)](img/89-branch.webp) | [![N7-4 기계공학과 실제 사진](https://panorama.pstatic.net/image/rEmQeQMEIfNz1ze0oju8gQ/512/T/l)](https://map.naver.com/p?c=17.00,0,0,0,dh&p=rEmQeQMEIfNz1ze0oju8gQ,186,8,80,Float) |
+
+[네이버 거리뷰](https://map.naver.com/p?c=17.00,0,0,0,dh&p=rEmQeQMEIfNz1ze0oju8gQ,186,8,80,Float) · [지도 외곽선](https://www.openstreetmap.org/way/223633844)
+
+## N7-5 자동차기술대학원 실험동
+
+남면의 청색과 연두색 층간 판 아래 낮은 유리벽을 확인했다. 지상층 통유리와 위층 가동창의 크기를 사람과 비교했다. 도로 사진에서 실험동의 출입문 폭은 판독하기 어렵다.
+
+| main | 현재 브랜치 | 실제 사진 · 부분 |
+| --- | --- | --- |
+| [![N7-5 자동차기술대학원 실험동 main](img/90-main.webp)](img/90-main.webp) | [![N7-5 자동차기술대학원 실험동 branch](img/90-branch.webp)](img/90-branch.webp) | [![N7-5 자동차기술대학원 실험동 실제 사진](https://panorama.pstatic.net/image/MpVh5dHPAHGzWxdM0b2a0g/512/T/l)](https://map.naver.com/p?c=17.00,0,0,0,dh&p=MpVh5dHPAHGzWxdM0b2a0g,5,8,80,Float) |
+
+[네이버 거리뷰](https://map.naver.com/p?c=17.00,0,0,0,dh&p=MpVh5dHPAHGzWxdM0b2a0g,5,8,80,Float) · [지도 외곽선](https://www.openstreetmap.org/way/223633896)
+
+## N9 실습동
+
+낮고 긴 단층 실습동과 위로 난 경사 채광부, 세 배기구를 대조했다. 지상층의 인물과 유리문을 따로 확인해 옥상 설비의 높이를 층수로 세지 않았다.
+
+| main | 현재 브랜치 | 실제 사진 · 외관 |
+| --- | --- | --- |
+| [![N9 실습동 main](img/58-main.webp)](img/58-main.webp) | [![N9 실습동 branch](img/58-branch.webp)](img/58-branch.webp) | [![N9 실습동 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=83)](https://www.kaist.ac.kr/site/map/index.html?mng_no=83) |
+
+[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=83) · [지도 외곽선](https://www.openstreetmap.org/way/78058743)
+
+## N10 교양분관
+
+서쪽 두 층 높이의 열린 회랑과 중간층 바닥, 원기둥을 대조했다. 약 2.8m 묻혔던 회랑을 기둥 아래 보행면에 맞췄다. 사진 오른쪽의 낮은 별채는 본동과의 연결을 확정하기 어렵다.
+
+| main | 현재 브랜치 | 실제 사진 · 부분 |
+| --- | --- | --- |
+| [![N10 교양분관 main](img/71-main.webp)](img/71-main.webp) | [![N10 교양분관 branch](img/71-branch.webp)](img/71-branch.webp) | [![N10 교양분관 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=25)](https://www.kaist.ac.kr/site/map/index.html?mng_no=25) |
+
+[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=25) · [지도 외곽선](https://www.openstreetmap.org/way/78058774)
+
+## N11 학생식당
+
+카이마루 정면의 유리문 좌우에 별도 창이 있고 앞에 넓은 계단이 있다. 인물과 비교해 출입문을 나누고 글자는 사람 위의 차양에 놓았다.
+
+| main | 현재 브랜치 | 실제 사진 · 외관 |
+| --- | --- | --- |
+| [![N11 학생식당 main](img/565-main.webp)](img/565-main.webp) | [![N11 학생식당 branch](img/565-branch.webp)](img/565-branch.webp) | [![N11 학생식당 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=26)](https://www.kaist.ac.kr/site/map/index.html?mng_no=26) |
+
+[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=26) · [지도 외곽선](https://www.openstreetmap.org/way/1529726727)
+
+## N12 학생회관 #2
+
+높은 본동 옆 낮은 적벽돌 출입부, 넓은 가로창, 창 위 N12를 확인했다. 돌출부 하단에서 양개문·윗유리와 사람의 머리 위치를 대조했다.
+
+| main | 현재 브랜치 | 실제 사진 · 외관 |
+| --- | --- | --- |
+| [![N12 학생회관 #2 main](img/564-main.webp)](img/564-main.webp) | [![N12 학생회관 #2 branch](img/564-branch.webp)](img/564-branch.webp) | [![N12 학생회관 #2 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=304)](https://www.kaist.ac.kr/site/map/index.html?mng_no=304) |
+
+[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=304) · [지도 외곽선](https://www.openstreetmap.org/way/1529726719)
+
+## N12-1 생활지원관 북축
+
+북서쪽의 넓은 유리벽 앞에 작은 검은 현관 틀과 통합생활지원실 현판이 있다. 사람이 지나는 문은 중앙 두 짝이고 양쪽에는 고정 유리가 이어진다.
+
+| main | 현재 브랜치 | 실제 사진 · 외관 |
+| --- | --- | --- |
+| [![N12-1 생활지원관 북축 main](img/547-main.webp)](img/547-main.webp) | [![N12-1 생활지원관 북축 branch](img/547-branch.webp)](img/547-branch.webp) | [![N12-1 생활지원관 북축 실제 사진](https://panorama.pstatic.net/image/paFtnjuB1pWTMxbLSoxDCQ/512/T/r)](https://map.naver.com/p?c=17.00,0,0,0,dh&p=paFtnjuB1pWTMxbLSoxDCQ,129,8,80,Float) |
+
+[네이버 거리뷰](https://map.naver.com/p?c=17.00,0,0,0,dh&p=paFtnjuB1pWTMxbLSoxDCQ,129,8,80,Float) · [지도 외곽선](https://www.openstreetmap.org/way/1527826080)
+
+## N13 태울관
+
+서쪽의 열린 발코니와 동쪽 차양 달린 현관, 위에서 본 중정 외곽을 대조했다. 동쪽 문을 보행면에 맞추고 2.14m 문을 넣었다. 맞은편 건물이 가까워 이 출입부의 원경 촬영은 제한된다.
+
+| main | 현재 브랜치 | 실제 사진 · 외관 |
+| --- | --- | --- |
+| [![N13 태울관 main](img/13-main.webp)](img/13-main.webp) | [![N13 태울관 branch](img/13-branch.webp)](img/13-branch.webp) | [![N13 태울관 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=84)](https://www.kaist.ac.kr/site/map/index.html?mng_no=84) |
+
+[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=84)
+
+## N13-1 장영신 학생회관
+
+운동장 쪽의 높은 하부 통유리와 위층의 짧은 창띠를 대조했다. 인물을 유리벽 앞에 세우면 두 층에 이르는 하부 유리의 가로살과 위층의 창이 구분된다.
+
+| main | 현재 브랜치 | 실제 사진 · 외관 |
+| --- | --- | --- |
+| [![N13-1 장영신 학생회관 main](img/118-main.webp)](img/118-main.webp) | [![N13-1 장영신 학생회관 branch](img/118-branch.webp)](img/118-branch.webp) | [![N13-1 장영신 학생회관 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=85)](https://www.kaist.ac.kr/site/map/index.html?mng_no=85) |
+
+[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=85) · [지도 외곽선](https://www.openstreetmap.org/way/456884323)
+
+## N14 사랑관
+
+생활관 사진에서 남면의 옅은 발코니 세 줄과 현관 기둥을 확인했다. 현관 앞 보행면에 건물을 맞춰 방 창과 지상층 유리문의 높이가 구분된다.
+
+| main | 현재 브랜치 | 실제 사진 · 외관 |
+| --- | --- | --- |
+| [![N14 사랑관 main](img/77-main.webp)](img/77-main.webp) | [![N14 사랑관 branch](img/77-branch.webp)](img/77-branch.webp) | [![N14 사랑관 실제 사진](https://kds.kaist.ac.kr/resources/images/dorm/sr/room1.jpg)](https://kds.kaist.ac.kr/dormInfo/dormInfo.do?lang=ko) |
+
+[KAIST 생활관 사진](https://kds.kaist.ac.kr/dormInfo/dormInfo.do?lang=ko) · [지도 외곽선](https://www.openstreetmap.org/way/78058793)
+
+## N15 교직원 숙소
+
+흰 지붕을 얹은 두 층 벽돌 숙소와 짧은 차양을 확인했다. 현관이 묻혀 있던 높이를 바로잡아 인물과 양개문 손잡이, 오른쪽 N15 표기가 함께 보인다.
+
+| main | 현재 브랜치 | 실제 사진 · 외관 |
+| --- | --- | --- |
+| [![N15 교직원 숙소 main](img/91-main.webp)](img/91-main.webp) | [![N15 교직원 숙소 branch](img/91-branch.webp)](img/91-branch.webp) | [![N15 교직원 숙소 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=87)](https://www.kaist.ac.kr/site/map/index.html?mng_no=87) |
+
+[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=87) · [지도 외곽선](https://www.openstreetmap.org/way/223634226)
+
+## N16 소망관
+
+소망관 사진의 흰색 발코니 세 줄과 그 아래 두 기둥의 유리 현관을 대조했다. 계단 위 문턱을 접근로에 맞추고 유리 고정창과 양개문의 높이를 구분했다.
+
+| main | 현재 브랜치 | 실제 사진 · 외관 |
+| --- | --- | --- |
+| [![N16 소망관 main](img/70-main.webp)](img/70-main.webp) | [![N16 소망관 branch](img/70-branch.webp)](img/70-branch.webp) | [![N16 소망관 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=88)](https://www.kaist.ac.kr/site/map/index.html?mng_no=88) |
+
+[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=88) · [지도 외곽선](https://www.openstreetmap.org/way/78058770)
+
+## N17 성실관
+
+성실관의 노란 발코니 세 줄과 오른쪽 계단탑, 지상층 옅은 차양을 대조했다. 남쪽 보행면에서 사람 키와 유리문 윗부분까지 모두 보인다.
+
+| main | 현재 브랜치 | 실제 사진 · 외관 |
+| --- | --- | --- |
+| [![N17 성실관 main](img/75-main.webp)](img/75-main.webp) | [![N17 성실관 branch](img/75-branch.webp)](img/75-branch.webp) | [![N17 성실관 실제 사진](https://kds.kaist.ac.kr/resources/images/dorm/ss/room1.jpg)](https://kds.kaist.ac.kr/dormInfo/dormInfo.do?lang=ko) |
+
+[KAIST 생활관 사진](https://kds.kaist.ac.kr/dormInfo/dormInfo.do?lang=ko) · [지도 외곽선](https://www.openstreetmap.org/way/78058787)
+
+## N18 진리관
+
+진리관의 세 줄 파란 발코니, 옅은 현관 차양, 양 날개의 개별 방 창을 확인했다. 사람 위에 현관 문틀이 있고 그 위에 발코니 난간이 이어진다.
+
+| main | 현재 브랜치 | 실제 사진 · 외관 |
+| --- | --- | --- |
+| [![N18 진리관 main](img/76-main.webp)](img/76-main.webp) | [![N18 진리관 branch](img/76-branch.webp)](img/76-branch.webp) | [![N18 진리관 실제 사진](https://kds.kaist.ac.kr/resources/images/dorm/jr/room1.jpg)](https://kds.kaist.ac.kr/dormInfo/dormInfo.do?lang=ko) |
+
+[KAIST 생활관 사진](https://kds.kaist.ac.kr/dormInfo/dormInfo.do?lang=ko) · [지도 외곽선](https://www.openstreetmap.org/way/78058791)
+
+## N19 아름관
+
+중정과 벽돌 아치 안의 방사형 창살을 확인했다. 아치 아래 네 짝 유리문에 손잡이와 수평 안전 띠를 두고, 사람이 서는 마당에 문턱을 맞췄다.
+
+| main | 현재 브랜치 | 실제 사진 · 외관 |
+| --- | --- | --- |
+| [![N19 아름관 main](img/6-main.webp)](img/6-main.webp) | [![N19 아름관 branch](img/6-branch.webp)](img/6-branch.webp) | [![N19 아름관 실제 사진](https://kds.kaist.ac.kr/resources/images/dorm/ar/room1.jpg)](https://kds.kaist.ac.kr/dormInfo/dormInfo.do?lang=ko) |
+
+[KAIST 생활관 사진](https://kds.kaist.ac.kr/dormInfo/dormInfo.do?lang=ko)
+
+## N20 신뢰관
+
+동쪽 계단실의 연한 회녹색 판, 창띠와 벽돌 날개를 대조했다. 떠 있던 현관을 마당에 내려 문 아래와 접근 잔디의 높이를 맞추고 유리문의 손잡이를 구분했다.
+
+| main | 현재 브랜치 | 실제 사진 · 외관 |
+| --- | --- | --- |
+| [![N20 신뢰관 main](img/74-main.webp)](img/74-main.webp) | [![N20 신뢰관 branch](img/74-branch.webp)](img/74-branch.webp) | [![N20 신뢰관 실제 사진](https://kds.kaist.ac.kr/resources/images/dorm/si/room1.jpg)](https://kds.kaist.ac.kr/dormInfo/dormInfo.do?lang=ko) |
+
+[KAIST 생활관 사진](https://kds.kaist.ac.kr/dormInfo/dormInfo.do?lang=ko) · [지도 외곽선](https://www.openstreetmap.org/way/78058785)
+
+## N21 지혜관
+
+지혜관의 옅은 층간 판과 푸른 차양을 확인했다. 지표 아래 약 4.6m에 있던 현관을 진입로에 맞춰 문짝 전체와 1.75m 인물이 한 화면에서 보인다.
+
+| main | 현재 브랜치 | 실제 사진 · 외관 |
+| --- | --- | --- |
+| [![N21 지혜관 main](img/73-main.webp)](img/73-main.webp) | [![N21 지혜관 branch](img/73-branch.webp)](img/73-branch.webp) | [![N21 지혜관 실제 사진](https://kds.kaist.ac.kr/resources/images/dorm/jh/room1.jpg)](https://kds.kaist.ac.kr/dormInfo/dormInfo.do?lang=ko) |
+
+[KAIST 생활관 사진](https://kds.kaist.ac.kr/dormInfo/dormInfo.do?lang=ko) · [지도 외곽선](https://www.openstreetmap.org/way/78058780)
+
+## N22 동문창업관
+
+북쪽 석재 문틀 안쪽의 통유리와 낮은 차양, 옆으로 이어지는 창띠를 확인했다. 차양 아래 네 짝 문과 안전 띠를 추가해 여러 층 높이인 포털과 실제 출입문 높이가 구분된다.
+
+| main | 현재 브랜치 | 실제 사진 · 외관 |
+| --- | --- | --- |
+| [![N22 동문창업관 main](img/31-main.webp)](img/31-main.webp) | [![N22 동문창업관 branch](img/31-branch.webp)](img/31-branch.webp) | [![N22 동문창업관 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=94)](https://www.kaist.ac.kr/site/map/index.html?mng_no=94) |
+
+[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=94) · [지도 외곽선](https://www.openstreetmap.org/way/78058708)
+
+## N23 fMRI 센터
+
+남쪽의 적갈색 원통과 붉은 N23, 곡면을 따라 있는 세 창을 대조했다. 원통 앞에 선 사람보다 창 상단이 높고 창 아래 마감은 경사진 지면까지 이어진다.
+
+| main | 현재 브랜치 | 실제 사진 · 외관 |
+| --- | --- | --- |
+| [![N23 fMRI 센터 main](img/32-main.webp)](img/32-main.webp) | [![N23 fMRI 센터 branch](img/32-branch.webp)](img/32-branch.webp) | [![N23 fMRI 센터 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=95)](https://www.kaist.ac.kr/site/map/index.html?mng_no=95) |
+
+[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=95) · [지도 외곽선](https://www.openstreetmap.org/way/78058709)
+
+## N24 LG세미콘홀
+
+왼쪽 격자창, 삼각 유리가 박힌 적갈색 돌출부, 오른쪽 가로창을 확인했다. 돌출부 아래 유리 앞 보행면에서 인물의 머리가 하단 슬래브 아래에 오도록 지면 기준을 바로잡았다.
+
+| main | 현재 브랜치 | 실제 사진 · 외관 |
+| --- | --- | --- |
+| [![N24 LG세미콘홀 main](img/33-main.webp)](img/33-main.webp) | [![N24 LG세미콘홀 branch](img/33-branch.webp)](img/33-branch.webp) | [![N24 LG세미콘홀 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=96)](https://www.kaist.ac.kr/site/map/index.html?mng_no=96) |
+
+[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=96) · [지도 외곽선](https://www.openstreetmap.org/way/78058710)
+
+## N25 산업디자인학과동
+
+세 칸씩 나눈 가로창과 얇은 처마, 벽돌 벽 위 N25를 확인했다. 남쪽의 넓은 유리벽 가운데 네 짝 문을 분리하고 사람과 비교해 고정창은 그 양옆에 두었다.
+
+| main | 현재 브랜치 | 실제 사진 · 외관 |
+| --- | --- | --- |
+| [![N25 산업디자인학과동 main](img/57-main.webp)](img/57-main.webp) | [![N25 산업디자인학과동 branch](img/57-branch.webp)](img/57-branch.webp) | [![N25 산업디자인학과동 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=28)](https://www.kaist.ac.kr/site/map/index.html?mng_no=28) |
+
+[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=28) · [지도 외곽선](https://www.openstreetmap.org/way/78058742)
+
+## N25-1 LOTTE-KAIST 디자인센터
+
+주차장 쪽 벽돌 투각벽, 그 안쪽의 높은 유리와 반원형 개구부를 대조했다. 인물 옆에서 벽돌 줄 사이 틈과 사람보다 여러 배 높은 아치가 읽힌다.
+
+| main | 현재 브랜치 | 실제 사진 · 외관 |
+| --- | --- | --- |
+| [![N25-1 LOTTE-KAIST 디자인센터 main](img/666-main.webp)](img/666-main.webp) | [![N25-1 LOTTE-KAIST 디자인센터 branch](img/666-branch.webp)](img/666-branch.webp) | [![N25-1 LOTTE-KAIST 디자인센터 실제 사진](https://panorama.pstatic.net/image/4iUWh49O-znsf7RCQHS09w/512/T/l)](https://map.naver.com/p?c=17.00,0,0,0,dh&p=4iUWh49O-znsf7RCQHS09w,95,8,80,Float) |
+
+[네이버 거리뷰](https://map.naver.com/p?c=17.00,0,0,0,dh&p=4iUWh49O-znsf7RCQHS09w,95,8,80,Float) · [지도 외곽선](https://www.openstreetmap.org/way/1533773174)
+
+## N26 고성능집적시스템연구센터
+
+정면 수직 유리와 양쪽 청색 창띠, 낮은 차양을 확인했다. 약 1.6m 묻혔던 1층을 접근로에 맞추고 통유리 하단에 네 짝 문과 손잡이를 넣었다.
+
+| main | 현재 브랜치 | 실제 사진 · 외관 |
+| --- | --- | --- |
+| [![N26 고성능집적시스템연구센터 main](img/29-main.webp)](img/29-main.webp) | [![N26 고성능집적시스템연구센터 branch](img/29-branch.webp)](img/29-branch.webp) | [![N26 고성능집적시스템연구센터 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=97)](https://www.kaist.ac.kr/site/map/index.html?mng_no=97) |
+
+[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=97) · [지도 외곽선](https://www.openstreetmap.org/way/78058702)
+
+## N27 유레카관
+
+남쪽의 가는 청색 창띠와 오른쪽 창 없는 흰 마감, 왼쪽 수직 코어를 확인했다. 캐릭터와 비교해 여섯 층 중 맨 아래 창띠가 보이며 조경 탓에 실제 문 위치는 명확하지 않다.
+
+| main | 현재 브랜치 | 실제 사진 · 부분 |
+| --- | --- | --- |
+| [![N27 유레카관 main](img/30-main.webp)](img/30-main.webp) | [![N27 유레카관 branch](img/30-branch.webp)](img/30-branch.webp) | [![N27 유레카관 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=98)](https://www.kaist.ac.kr/site/map/index.html?mng_no=98) |
+
+[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=98) · [지도 외곽선](https://www.openstreetmap.org/way/78058703)
+
+## N28 에너지환경연구센터
+
+삼각 유리 아트리움과 낮고 깊은 석재 차양, 지붕 쪽의 건물 표기를 대조했다. 문턱을 약 2.6m 올리고 차양 아래 유리문을 분할해 인물과 문 상단이 함께 보인다.
+
+| main | 현재 브랜치 | 실제 사진 · 외관 |
+| --- | --- | --- |
+| [![N28 에너지환경연구센터 main](img/34-main.webp)](img/34-main.webp) | [![N28 에너지환경연구센터 branch](img/34-branch.webp)](img/34-branch.webp) | [![N28 에너지환경연구센터 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=99)](https://www.kaist.ac.kr/site/map/index.html?mng_no=99) |
+
+[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=99) · [지도 외곽선](https://www.openstreetmap.org/way/78058711)
+
+## N29
+
+서측 거리뷰의 높은 유리 프레임, 어긋난 불투명 패널과 뒤로 물러난 상부를 확인했다. 인물과 긴 지상층 유리의 비례를 확인했다. 서쪽 사진의 조경에 가려 출입문 폭은 확정하기 어렵다.
+
+| main | 현재 브랜치 | 실제 사진 · 부분 |
+| --- | --- | --- |
+| [![N29 main](img/480-main.webp)](img/480-main.webp) | [![N29 branch](img/480-branch.webp)](img/480-branch.webp) | [![N29 실제 사진](https://panorama.pstatic.net/image/yXgCih4-cf1--5n3WK3UOg/512/T/b)](https://map.naver.com/p?c=17.00,0,0,0,dh&p=yXgCih4-cf1--5n3WK3UOg,270,8,80,Float) |
+
+[네이버 거리뷰](https://map.naver.com/p?c=17.00,0,0,0,dh&p=yXgCih4-cf1--5n3WK3UOg,270,8,80,Float) · [지도 외곽선](https://www.openstreetmap.org/way/1501660296)
+
+## 북문 경비실
+
+석재 지붕 아래로 물러난 경비 창, 낮은 선반과 두 기둥을 확인했다. 차로 옆 인물과 비교하면 창구는 머리 아래, 처마는 머리 위에 있다.
+
+| main | 현재 브랜치 | 실제 사진 · 외관 |
+| --- | --- | --- |
+| [![북문 경비실 main](img/553-main.webp)](img/553-main.webp) | [![북문 경비실 branch](img/553-branch.webp)](img/553-branch.webp) | [![북문 경비실 실제 사진](https://panorama.pstatic.net/image/X-25ZrbSg8cNAyNqfBkozQ/512/T/r)](https://map.naver.com/p?c=17.00,0,0,0,dh&p=X-25ZrbSg8cNAyNqfBkozQ,317,8,80,Float) |
+
+[네이버 거리뷰](https://map.naver.com/p?c=17.00,0,0,0,dh&p=X-25ZrbSg8cNAyNqfBkozQ,317,8,80,Float) · [지도 외곽선](https://www.openstreetmap.org/way/1529346024)
+
+## 자전거 매장
+
+주차장 옆 밝은 직사각 지붕의 장단변과 방향을 항공사진에서 대조했다. 게임에서 인물과 단층 외벽을 비교했고 실제 출입문·창턱 높이는 거리에서 가려져 미확인이다.
+
+| main | 현재 브랜치 | 실제 사진 · 항공 |
+| --- | --- | --- |
+| [![자전거 매장 main](img/254-main.webp)](img/254-main.webp) | [![자전거 매장 branch](img/254-branch.webp)](img/254-branch.webp) | [![자전거 매장 실제 사진](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=127.35994461%2C36.37471811%2C127.36036855%2C36.37506177&bboxSR=4326&imageSR=3857&format=jpg&size=140%2C140&f=image)](https://www.arcgis.com/apps/mapviewer/index.html?center=127.3601566,36.3748899&level=19&basemap=satellite) |
+
+[Esri 항공사진](https://www.arcgis.com/apps/mapviewer/index.html?center=127.3601566,36.3748899&level=19&basemap=satellite) · [지도 외곽선](https://www.openstreetmap.org/way/503896819)
+
+## 카이라운지
+
+사랑관과 소망관 사이 작은 적색 지붕을 항공사진에서 대조했다. 게임에서 인물과 단층 처마의 비례를 확인했고 실물 창 수와 출입문 높이는 수목과 인접 건물에 가려져 미확인이다.
+
+| main | 현재 브랜치 | 실제 사진 · 항공 |
+| --- | --- | --- |
+| [![카이라운지 main](img/257-main.webp)](img/257-main.webp) | [![카이라운지 branch](img/257-branch.webp)](img/257-branch.webp) | [![카이라운지 실제 사진](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=127.35769773%2C36.37361206%2C127.35812167%2C36.37395572&bboxSR=4326&imageSR=3857&format=jpg&size=140%2C140&f=image)](https://www.arcgis.com/apps/mapviewer/index.html?center=127.3579097,36.3737839&level=19&basemap=satellite) |
+
+[Esri 항공사진](https://www.arcgis.com/apps/mapviewer/index.html?center=127.3579097,36.3737839&level=19&basemap=satellite) · [지도 외곽선](https://www.openstreetmap.org/way/504247911)

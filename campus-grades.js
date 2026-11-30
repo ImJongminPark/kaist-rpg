@@ -133,6 +133,55 @@
     roadSection([-285.8, 465.7], [-372.1, 301.5], 3.4);
     roadSection([623, -88.6], [720.1, -12.5], 3.05);
 
+    // 마당 남쪽 차량 진입로의 DEM 종단을 먼저 연결해, 계단 보정의 끝에 골이 생기지 않게 한다.
+    roadSection([-153.4,-22.8],[-149.34,-9.40],2.8);
+    // 교육지원동 서쪽 부속동의 도로에서 네 단짜리 현관까지는 폭 7m의 한 마당이다.
+    // 도로 접점의 높이를 유지하고 건물 쪽으로 1.7%만 올려, 넓은 첫 단을 지표가 덮지 않게 한다.
+    const stairApron = [[-159.4,-24.9],[-156.8,-21.2],[-150.7,-25.4],[-153.3,-29.2]];
+    const apronLevel = raw(-154.1,-23.81);
+    grade([stairApron], (x,z) => apronLevel - .017 * (.574*(x+154.1) + .819*(z+23.81)), 7, 3);
+
+    // W5 빌리지의 계단실 세 곳은 한 층의 주차 마당을 향한다. 동쪽 숲의 격자
+    // 고도가 1층을 덮던 건물과 진입 마당만 정지하고, 단지 사이의 경사는 남긴다.
+    const villageCourts = [
+      ["W5-1", [-412, 75.6], [-411.8, 75.5, -374, 93.5]],
+      ["W5-2", [-450.4, 75.3], [-473, 75.2, -430, 85.5]],
+      ["W5-3", [-439.4, 39], [-434, 39, -395, 51]],
+      ["W5-4", [-489.5, 19.3], [-501, 18.5, -461, 26]],
+      ["W5-5", [-459.7, -12], [-468, -13, -426, -4]]
+    ];
+    const pads = [];
+    for (const [code, approach, [left, north, right, south]] of villageCourts) {
+      const block = data.b.find((b) => b.in && b.d === code);
+      if (!block) continue;
+      const court = [[left, north], [right, north], [right, south], [left, south]];
+      pads.push({ rings: [block.p, court], level: raw(...approach) });
+    }
+    if (pads.length) {
+      // 서로 가까운 두 마당의 영향이 겹치는 격자점은 가까운 단의 높이에 맞춘다.
+      // 그 사이 비탈은 거리로 보간해 건물을 처리하는 순서가 단차를 만들지 않게 한다.
+      const neighbors = data.b.filter((b) => b.in && (b.d === "W6" || b.d === "W12" || b.osm === 504247912)).map((b) => b.p);
+      const publicRoad = data.r.filter((r) => r.n === "대학로291번가길").flatMap((r) =>
+        r.p.slice(1).map((b, i) => [r.p[i], b]).filter((edge) => edge.some(([x, z]) => x < -465 && z > -50 && z < 125))
+      );
+      const padSurface = (x, z) => {
+        const toWall = Math.min(...neighbors.map((p) => outsideDistance(x, z, p)));
+        const toRoad = Math.min(...publicRoad.map((edge) => outsideDistance(x, z, edge)));
+        const keep = clip(Math.min(toWall - cell, toRoad - cell * 0.80) / 6, 0, 1);
+        if (keep === 0) return hAt(x, z);
+        let sum = 0, total = 0;
+        for (const pad of pads) {
+          const d = Math.min(...pad.rings.map((ring) => outsideDistance(x, z, ring)));
+          const weight = 1 / Math.max(d, 1) ** 4;
+          sum += pad.level * weight;
+          total += weight;
+        }
+        const original = hAt(x, z);
+        return original + keep * keep * (3 - 2 * keep) * (sum / total - original);
+      };
+      grade(pads.flatMap((p) => p.rings), padSurface, cell * 0.67, cell * 0.95);
+    }
+
     // 서측 테니스장, 북측 운동장, 북측 테니스장, 대운동장 및 부속 코트.
     // 각 경기장 단지에 속하는 실제 트랙/코트 외곽만 합친다.
     const complexes = [

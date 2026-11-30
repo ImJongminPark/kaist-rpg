@@ -33,7 +33,7 @@ KRPG.player.setLook(obj3d);   // 내 캐릭터 모양 바꾸기(발이 y=0, 앞�
 
 [동측](realism-east.md), [북측](realism-north.md), [서측](realism-west.md), [번호 없는 부속동](realism-annex.md)의 대조 자료에서 건물을 찾는다. 각 구역의 `realism-*.js`에서 OSM way 번호, 건물명 또는 동 번호로 외관을 지정한다. 한 번호에 두 동이 있으면 개별 OSM 번호나 이름을 쓴다.
 
-기본 외벽은 외곽선과 층수로 구성한다. `detail(ctx)`에는 정면에서 보는 사람 기준 오른쪽이 +x, 위가 +y, 건물 안쪽이 +z인 좌표를 넘긴다. `ctx.polygon`은 정면 벽의 중점을 원점으로 한 외곽선이다. `ctx.groundAt(x,z)`는 해당 지점의 1층 기준 상대 표고다. 경사에 묻히는 정면을 보행로나 광장에 맞출 때는 `anchor: "front"`로 정면 앞의 지표고를 사용한다. 전체를 직접 그리는 건물은 `custom: true`와 `detail`을 함께 지정한다.
+기본 외벽은 외곽선과 층수로 구성한다. `detail(ctx)`에는 정면에서 보는 사람 기준 오른쪽이 +x, 위가 +y, 건물 안쪽이 +z인 좌표를 넘긴다. `ctx.polygon`은 정면 벽의 중점을 원점으로 한 외곽선이다. `ctx.groundAt(x,z)`는 해당 지점의 1층 기준 상대 표고다. 경사에 묻히는 정면을 보행로나 광장에 맞출 때는 `anchor: "front"`로 정면 앞의 지표고를 사용한다. 출입구 위치를 아는 건물에는 세계 좌표 `anchor: [x,z]`를 지정한다. 이 좌표의 보행면 높이가 입면의 1층 기준과 지붕 높이에 함께 반영된다. 기본 학생은 발바닥에서 머리 끝까지 1.75m다. 문짝의 높이는 위쪽 고정 유리와 구분해서 이 학생과 비교한다. 계단과 참에는 `ctx.tread`를 사용해 발바닥과 단의 윗면을 맞춘다. 지상부가 열린 차양이나 공중 연결부는 `openPassage: true`로 표시하고, 보행을 막는 지주는 `ctx.pier`로 그린다. 전체를 직접 그리는 건물은 `custom: true`와 `detail`을 함께 지정한다.
 
 `openings`에서 창 간격(`bay`, m), 한 칸에서 창이 차지하는 폭(`width`), 한 층에서의 창턱과 창 상단 위치(`sill`, `head`, 0~1)를 정한다. `sash`는 단창(`single`), 두 짝(`pair`), 세 짝(`triple`), 윗창이 있는 두 짝(`transom`)을 지원한다. `elevations.S`처럼 방위별로 또는 `elevations.front`로 정면만 값을 덮어쓸 수 있다. `ctx.face`와 `ctx.box`의 마지막 인자로 재질(`paint`, `brick`, `stone`, `panel`, `glass`, `corrugated`)을 지정할 수 있다.
 
