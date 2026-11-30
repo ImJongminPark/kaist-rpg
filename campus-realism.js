@@ -56,16 +56,23 @@
           vec2 tile = metres / (brick ? vec2(.255,.09) : (finish < 2.5 ? vec2(1.15,.66) : vec2(2.4,1.2)));
           vec2 aa = max(fwidth(tile), vec2(.001));
           if (brick) tile.x += .5 * mod(floor(tile.y),2.);
+          vec2 cell=floor(tile);
+          float variation=fract(sin(dot(mod(cell,235.), vec2(12.99,78.23)))*4375.9)-.5;
+          diffuseColor.rgb *= 1. + variation*(brick ? .13 : .033)*(1.-smoothstep(.18,.9,max(aa.x,aa.y)));
           vec2 seam = abs(fract(tile+.5)-.5);
           vec2 coverage = 1.-smoothstep(vec2(0.), (brick ? vec2(.037,.075) : vec2(.008,.014)) + aa*.5, seam);
           float amount = max(coverage.x,coverage.y) * (1.-smoothstep(.18,.9,max(aa.x,aa.y)));
           diffuseColor.rgb *= 1. + amount * (brick ? .40 : -.22);
+        } else if (finish > 4.5) {
+          float angle=metres.x*81.;
+          diffuseColor.rgb *= 1.+.085*cos(angle)*(1.-smoothstep(.3,2.8,fwidth(angle)));
         }`);
-      glazing(s,"finish > 3.5");
+      glazing(s,"finish > 3.5 && finish < 4.5");
     };
     return mat;
   }
   // 창 한 칸의 단면. z=0인 벽에서 유리는 17cm 들어가고 창턱은 앞으로 돌출된다.
+  const sashIndex = { pair: 0, transom: 1, single: 2, triple: 3 };
   function windowGeometry() {
     const b = buffer();
     const quad = (x0,y0,x1,y1,z,tint,glass=0) => face(b,[[x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z]],tint,glass);
@@ -75,9 +82,11 @@
       for(let i=0;i<4;i++) {const j=(i+1)%4;face(b,[[...outer[i],z0],[...outer[j],z0],[...inner[j],z1],[...inner[i],z1]],tint);}
     };
     ring(-.485,-.475,.485,.475,.004,-.135,"#8d9291");
-    quad(-.485,-.475,.485,.475,-.175,"#eff6fc",1);
-    quad(-.008,-.48,.008,.48,-.135,"#8d999c");
-    quad(-.38,-.49,.38,-.475,-.13,"#869093");
+    // 유리 가장자리는 안쪽 창틀 뒤로 물려서 사선 시점에서도 틈이 보이지 않게 한다.
+    quad(-.5,-.5,.5,.5,-.146,"#eff6fc",1);
+    quad(-.008,-.48,.008,.48,-.12,"#879394",2);
+    quad(-.008,-.48,.008,.48,-.12,"#879394",3);
+    quad(-.485,.205,.485,.223,-.105,"#94a0a0",4);
     face(b,[[-.5,-.50,.10],[.5,-.50,.10],[.5,-.47,-.13],[-.5,-.47,-.13]],"#b0b3ae");
     return geometry(b);
   }
@@ -112,6 +121,7 @@
     brick:[.57,.24,.82,1], stone:[.62,.22,.82,2], panel:[.66,.21,.82,3],
     ribbon:[.94,.24,.79,3], glass:[.965,.075,.96,0], dorm:[.54,.25,.79,1],
     hall:[.50,.39,.84,2], utility:[.42,.50,.78,3] };
+  const finishes = { paint:0, brick:1, stone:2, panel:3, glass:4, corrugated:5 };
   const survey = window.KAIST_REALISM || {};
   const profiles = Object.assign({},survey.annex,survey.east,survey.north,survey.west);
   function profile(b) { return profiles["osm:"+b.osm] || (b.in && (profiles[b.n] || profiles[b.d])); }
@@ -144,25 +154,27 @@
       }
       grades.sort((a,b)=>a-b);
       const frontGrade=K.hAt(front.midX+front.nx,front.midZ+front.nz);
-      const ground=spec.anchor==="center" ? K.hAt(...b.c) :
+      const ground=spec.anchor==="center" ? K.hAt(...b.c) : spec.anchor==="front" ? frontGrade :
         Math.max(grades[0],Math.min(frontGrade,grades[Math.floor(grades.length*.32)]));
       const world=(x,y,z)=>front.world(x,y+ground,z);
-      const draw=(pts,c)=>{
+      const draw=(pts,c,finish)=>{
         const rgb=color(c);
         const glazed=c===spec.glass || (rgb.g>rgb.r*1.23 && rgb.b>rgb.r*1.22 && rgb.r<.39);
-        const kind=glazed?4:c===spec.wall?(formats[spec.style]?.[3]||0):0;
+        const kind=finishes[finish] ?? (c===spec.glass ? 4 :
+          c===spec.wall ? (finishes[spec.finish] ?? formats[spec.style]?.[3] ?? 0) :
+          c===spec.roof || c===spec.trim ? 0 : glazed ? 4 : 0);
         face(shell,pts.map(v=>world(...v)),c,kind);
       };
       const ctx={ width:front.len, depth:Math.max(...polygon.map(q=>q[1])), height,floors,polygon,holes:inner.map(h=>h.map(q=>front.local(...q))),localPoint:front.local,
         groundAt(x,z) { const [wx,,wz]=world(x,0,z); return K.hAt(wx,wz)-ground; },
         groundOffset(x,z) { return K.hAt(x,z)-ground; },
         face:draw,
-        box(x,y,z,w,h,d,c) {
+        box(x,y,z,w,h,d,c,finish) {
           if (w<=0||h<=0||d<=0) return;
           const a=x-w/2,b=x+w/2,l=z-d/2,r=z+d/2,t=y+h;
-          draw([[a,y,l],[b,y,l],[b,t,l],[a,t,l]],c); draw([[b,y,r],[a,y,r],[a,t,r],[b,t,r]],c);
-          draw([[b,y,l],[b,y,r],[b,t,r],[b,t,l]],c); draw([[a,y,r],[a,y,l],[a,t,l],[a,t,r]],c);
-          draw([[a,t,l],[b,t,l],[b,t,r],[a,t,r]],c); draw([[a,y,r],[b,y,r],[b,y,l],[a,y,l]],c);
+          draw([[a,y,l],[b,y,l],[b,t,l],[a,t,l]],c,finish); draw([[b,y,r],[a,y,r],[a,t,r],[b,t,r]],c,finish);
+          draw([[b,y,l],[b,y,r],[b,t,r],[b,t,l]],c,finish); draw([[a,y,r],[a,y,l],[a,t,l],[a,t,r]],c,finish);
+          draw([[a,t,l],[b,t,l],[b,t,r],[a,t,r]],c,finish); draw([[a,y,r],[b,y,r],[b,y,l],[a,y,l]],c,finish);
         },
         cylinder(x,y,z,r,h,c,sides=16) {
           let a=[x+r,z];
@@ -170,9 +182,10 @@
             draw([[a[0],y,a[1]],[b[0],y,b[1]],[b[0],y+h,b[1]],[a[0],y+h,a[1]]],c);
             draw([[x,y+h,z],[a[0],y+h,a[1]],[b[0],y+h,b[1]]],c); a=b; }
         },
-        sign(text,x,y,z,maxWidth,h) {if(text && h>0 && maxWidth>0) signs.push({text,world,x,y,z,maxWidth,h});} };
+        sign(text,x,y,z,maxWidth,h,colors={}) {if(text && h>0 && maxWidth>0) signs.push({text,world,x,y,z,maxWidth,h,colors});} };
       if (!spec.custom) {
-        const [widthRatio,lin,head,kind]=formats[spec.style]||formats.stone;
+        const format=formats[spec.style] || formats.stone;
+        const kind=finishes[spec.finish] ?? format[3];
         const wall=spec.wall||"#c7c4b8",trim=spec.trim||wall,roof=spec.roof||"#838b87", glass=spec.glass||"#60838b";
         const cap=Math.min(.35,height*.035), story=(height-cap)/floors;
         const courtyardEdges=inner.flatMap(h=>h.map((a,i)=>frame(a,h[(i+1)%h.length])));
@@ -181,9 +194,12 @@
           const rect=(a,b,y,t,c,k=0,z=0)=>{ if(b>a+.002 && t>y+.002) face(shell,[e.world(a,y,z),e.world(b,y,z),e.world(b,t,z),e.world(a,t,z)],c,k); };
           rect(left,right,base,ground,trim);
           const dir=Math.abs(e.nx)>Math.abs(e.nz)?(e.nx>0?"E":"W"):(e.nz>0?"S":"N");
-          if (spec.plain || len<1.55 || (spec.blank||[]).includes(dir)) rect(left,right,ground,ground+height-cap,wall,kind);
+          const opening=Object.assign({},spec.openings,spec.elevations?.[dir],e===front && spec.elevations?.front);
+          if (spec.plain || opening.blank || len<1.55 || (spec.blank||[]).includes(dir)) rect(left,right,ground,ground+height-cap,wall,kind);
           else {
-            const bays=Math.max(1,Math.round(len/(spec.bay||3.4))), bay=len/bays;
+            const bays=Math.max(1,Math.round(len/(opening.bay || spec.bay || 3.4))), bay=len/bays;
+            const widthRatio=opening.width ?? format[0], lin=opening.sill ?? format[1], head=opening.head ?? format[2];
+            const sash=sashIndex[opening.sash] ?? sashIndex.pair;
             for(let f=0;f<floors;f++) {
               const y=ground+f*story, sill=y+lin*story, lintel=y+head*story;
               rect(left,right,y,sill,wall,kind); rect(left,right,lintel,y+story,wall,kind);
@@ -192,7 +208,7 @@
                 const x=left+bay*(j+.5),w=bay*widthRatio;
                 rect(last,x-w/2,sill,lintel,wall,kind); last=x+w/2;
                 const [wx,wy,wz]=e.world(x,(sill+lintel)/2,0);
-                windows.push([wx,wy,wz,e.nx,e.nz,w,lintel-sill,glass,1-.10*((j+f*7)%5)/4]);
+                windows.push([wx,wy,wz,e.nx,e.nz,w,lintel-sill,glass,1-.10*((j+f*7)%5)/4,sash]);
               }
               rect(last,right,sill,lintel,wall,kind);
             }
@@ -213,21 +229,33 @@
       const meshes=[], solid=wallMaterial(), sharedWindow=windowGeometry();
       const glassMat=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.48,metalness:.1});
       glassMat.onBeforeCompile=s=>{
-        s.vertexShader="attribute float surfaceKind; varying float pane;\n"+s.vertexShader;
+        s.vertexShader="attribute float surfaceKind; attribute float sash; varying float pane;\n"+s.vertexShader;
         s.fragmentShader="varying float pane;\n"+s.fragmentShader;
         glazing(s,"pane > .5");
+        // 인스턴스별 창짝 분할. 쓰지 않는 창살은 한 점으로 축소한다.
+        s.vertexShader=s.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
+          if (surfaceKind == 2.) {
+            if (sash == 2.) transformed=vec3(0.);
+            if (sash == 3.) transformed.x-=1./6.;
+          } else if (surfaceKind == 3.) {
+            if (sash == 3.) transformed.x+=1./6.; else transformed=vec3(0.);
+          } else if (surfaceKind == 4. && sash != 1.) transformed=vec3(0.);
+        `);
         s.vertexShader=s.vertexShader.replace("#include <color_vertex>",`#include <color_vertex>
-          pane=surfaceKind;
+          pane=float(surfaceKind == 1.);
           #ifdef USE_INSTANCING_COLOR
-            vColor.xyz = color.xyz * mix(vec3(1.), instanceColor.xyz, surfaceKind);
+            vColor.xyz = color.xyz * mix(vec3(1.), instanceColor.xyz, pane);
           #endif`);
       };
       for(const [key,chunk] of groups) {
         const mesh=new T.Mesh(geometry(chunk.shell),solid);
         mesh.name="campus-walls-"+key;mesh.receiveShadow=true;mesh.castShadow=K.renderer.shadowMap.enabled;meshes.push(mesh);
         if(!chunk.windows.length) continue;
-        const panes=new T.InstancedMesh(sharedWindow,glassMat,chunk.windows.length), m=new T.Matrix4(), c=new T.Color();
-        chunk.windows.forEach(([x,y,z,nx,nz,w,h,glass,shade],i)=>{
+        const windowFrame=sharedWindow.clone(), sashes=new Uint8Array(chunk.windows.length);
+        windowFrame.setAttribute("sash",new T.InstancedBufferAttribute(sashes,1));
+        const panes=new T.InstancedMesh(windowFrame,glassMat,chunk.windows.length), m=new T.Matrix4(), c=new T.Color();
+        chunk.windows.forEach(([x,y,z,nx,nz,w,h,glass,shade,sash],i)=>{
+          sashes[i]=sash;
           m.set(nz*w,0,nx,x, 0,h,0,y, -nx*w,0,nz,z, 0,0,0,1); panes.setMatrixAt(i,m);
           panes.setColorAt(i,c.copy(color(glass)).multiplyScalar(shade));
         });
@@ -258,7 +286,8 @@
       if(w>size-4) continue;
       if(x+w>size-2){x=2;y+=h+4;}
       if(y+h>size-2){flush();reset();}
-      pen.fillStyle="#253538";pen.fillRect(x,y,w,h);pen.fillStyle="#f9f8ed";pen.fillText(s.text,x+6,y+h/2);
+      if(s.colors.paper!==null){pen.fillStyle=s.colors.paper || "#253538";pen.fillRect(x,y,w,h);}
+      pen.fillStyle=s.colors.ink || "#f9f8ed";pen.fillText(s.text,x+6,y+h/2);
       const scale=Math.min(s.maxWidth/w,s.h/h), l=s.x-w*scale/2,r=s.x+w*scale/2,b=s.y-h*scale/2,t=s.y+h*scale/2;
       face(buf,[[l,b],[r,b],[r,t],[l,t]].map(([a,v])=>s.world(a,v,s.z-.008)),"#fff");
       buf.uv.splice(-8,8,x/size,1-(y+h)/size,(x+w)/size,1-(y+h)/size,(x+w)/size,1-y/size,x/size,1-y/size);

@@ -33,7 +33,16 @@ module.exports = async ({browser,base}) => {
       if (!sphere || !Number.isFinite(sphere.radius) || sphere.radius <= 0)
         throw Error("잘못된 외관 경계 " + mesh.name);
     }
-    if (!facades.some(mesh => mesh.isInstancedMesh)) throw Error("창호 인스턴스 누락");
+    const frames = facades.filter(mesh => mesh.isInstancedMesh);
+    if (!frames.length) throw Error("창호 인스턴스 누락");
+    const variants = new Set();
+    for (const frame of frames) {
+      const sashes = frame.geometry.getAttribute("sash");
+      if (!sashes?.isInstancedBufferAttribute || sashes.count !== frame.count)
+        throw Error("창문과 창틀 배치 수 불일치 " + frame.name);
+      for (const value of sashes.array) variants.add(value);
+    }
+    if (variants.size !== 4) throw Error("교내 창틀 유형 누락");
   });
   await page.close();
   if (errors.length) throw Error(errors.join("\n"));
