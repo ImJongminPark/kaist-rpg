@@ -1,0 +1,9 @@
+{
+ "name": "KAIST 대전 본원",
+ "name_en": "KAIST Daejeon main campus",
+ "origin": [127.3610, 36.3700],
+ "bbox": [127.3500, 36.3610, 127.3720, 36.3780],
+ "tiles": [3, 3],
+ "campus_relation": null,
+ "campus_way": 73679850
+}

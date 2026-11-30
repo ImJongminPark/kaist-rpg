@@ -1,0 +1,4 @@
+# 원본 OSM, 고도 타일은 tools/fetch_osm.py 로 언제든 다시 받는다
+data/raw/
+node_modules/
+.DS_Store

@@ -1,0 +1,36 @@
+name: Deploy game to GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Leave dev files out of the site
+        run: rm -rf .github tests tools docs data HANDOFF.md CLAUDE.md
+      - name: Stamp file versions so browsers drop stale cached scripts
+        run: |
+          V=${GITHUB_SHA::8}
+          sed -i -E "s#(<script src=\")([a-z0-9-]+\.js)\"#\1\2?v=$V\"#g; s#(href=\")([a-z0-9-]+\.(css|json))\"#\1\2?v=$V\"#g" index.html
+          sed -i -E "s#fetch\(\"campus.json\"\)#fetch(\"campus.json?v=$V\")#" main.js
+          grep -c "?v=$V" index.html
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v4

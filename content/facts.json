@@ -1,0 +1,23 @@
+{
+ "note": "공개 자료로 확인한 사실만. 실존 인물 이름 금지. 출처는 docs/CONTENT.md 에 적는다. 각 항목에 en 을 같이 둔다.",
+ "facts": [
+  {"t":"KAIST는 1971년 서울 홍릉에서 '한국과학원'으로 시작했고, 1989년 무렵부터 이곳 대전 대덕으로 옮겨 왔다.","en":"KAIST began in 1971 as the Korea Advanced Institute of Science in Hongneung, Seoul, and moved here to Daedeok, Daejeon, around 1989."},
+  {"t":"건물 번호의 N, E, W는 캠퍼스의 북쪽, 동쪽, 서쪽 구역을 뜻한다. 길을 잃으면 번호 첫 글자부터 보자.","en":"The N, E and W in building codes mean the north, east and west parts of campus. Lost? Read the first letter."},
+  {"t":"오리연못에는 오리와 거위가 산다. 길을 비켜 주는 쪽은 대개 사람이다.","en":"Ducks and geese live at the Duck Pond. Usually it is the humans who step aside."},
+  {"t":"KAIST 마스코트는 넙죽이다. 넙죽 엎드린 모양의 친근한 캐릭터다.","en":"The KAIST mascot is Neopjuki, a friendly character lying flat on its belly."},
+  {"t":"학부 신입생은 학과 없이 입학해 1년 동안 여러 분야를 들어 본 뒤 전공을 고른다.","en":"Undergraduates enter without a department and choose a major after a year of trying different fields."},
+  {"t":"2009년 한국정보통신대학교와 합쳐지면서 대전 문지동에 문지캠퍼스가 생겼다.","en":"In 2009 KAIST merged with the Information and Communications University, which became the Munji campus in Daejeon."},
+  {"t":"캠퍼스 가까이에 갑천이 흐르고, 다리를 건너면 1993년 대전 엑스포가 열렸던 엑스포과학공원 쪽이다.","en":"The Gapcheon stream runs near campus. Cross the bridge and you head toward Expo Science Park, site of the 1993 Daejeon Expo."},
+  {"t":"많은 전공 수업이 영어로 열린다. 그래서 과제 마감 공지도 영어로 오는 날이 많다.","en":"Many major courses are taught in English, so deadline notices often arrive in English too."}
+ ],
+ "kind": {
+  "lecture": [{"t":"강의실 문 앞에서 오늘 퀴즈가 있었는지 기억을 더듬는다.","en":"At the classroom door you try to remember whether today had a quiz."},{"t":"복도 게시판에 세미나 포스터가 겹겹이 붙어 있다.","en":"Seminar posters are layered thick on the hallway board."}],
+  "lab": [{"t":"실험실 불은 늦게까지 켜져 있다. 누군가의 논문이 여기서 자라고 있다.","en":"The lab lights stay on late. Someone's paper is growing in here."},{"t":"안전 수칙 표지판이 반짝인다. 보안경부터 쓰자.","en":"The safety sign gleams. Goggles first."}],
+  "dorm": [{"t":"기숙사 앞 택배 보관함이 오늘도 가득하다.","en":"The parcel lockers outside the dorm are full again."},{"t":"창문 몇 개에서 밤샘 공부의 불빛이 새어 나온다.","en":"A few windows glow with all-nighter study lamps."}],
+  "food": [{"t":"식당 메뉴판 앞에서 잠깐 인생 최대의 고민을 한다.","en":"In front of the menu board you face the biggest decision of the day."},{"t":"점심시간 줄이 길다. 조리실 분들 손이 바쁘게 움직인다.","en":"The lunch line is long. The kitchen crew are moving fast."}],
+  "library": [{"t":"조용한 열람실. 키보드 소리마저 작게 친다.","en":"A quiet reading room. Even keyboards are typed softly here."}],
+  "club": [{"t":"동아리 홍보 현수막이 바람에 펄럭인다.","en":"Club banners flap in the wind."}],
+  "admin": [{"t":"학교 살림을 꾸리는 곳. 서류 한 장 뒤에 많은 사람의 손이 있다.","en":"This is where the school is run. Many hands are behind a single form."}],
+  "other": [{"t":"캠퍼스의 작은 구석. 지나다니는 사람만 아는 지름길이 있을지도.","en":"A quiet corner of campus. Maybe there is a shortcut only regulars know."}]
+ }
+}

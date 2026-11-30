@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>KAIST RPG</title>
+<meta name="description" content="KAIST 대전 본원을 걸어 다니는 3D 캠퍼스 RPG (비공식 팬 프로젝트)">
+<link rel="preload" href="campus.json" as="fetch" crossorigin="anonymous">
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="loading"><div class="lt">KAIST RPG</div><div id="loadmsg">지도 펴는 중</div><div class="bar"><i id="loadbar"></i></div></div>
+<div id="hud" hidden>
+  <div id="stat"><div id="lvl"></div><div class="xp"><i id="xpbar"></i></div><div id="title"></div></div>
+  <div id="quest"></div>
+  <canvas id="mini" width="180" height="180"></canvas>
+  <div id="hint" hidden></div>
+  <div id="toasts"></div>
+  <div id="card" hidden></div>
+  <div id="menu"><button id="b-help" aria-label="도움말">?</button><button id="b-lang">EN</button></div>
+  <div id="stick" hidden><i></i></div>
+  <button id="b-act" hidden>E</button>
+</div>
+<div id="attr">© OpenStreetMap contributors</div>
+<script src="three.min.js"></script>
+<script src="config.js"></script>
+<script src="i18n.js"></script>
+<script src="world.js"></script>
+<script src="player.js"></script>
+<script src="rpg.js"></script>
+<script src="ui.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
