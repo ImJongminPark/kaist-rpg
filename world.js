@@ -15,15 +15,9 @@
   K.buildHooks = []; K.onBuilt = fn => K.buildHooks.push(fn);
 
   K.buildWorld = function (D, canvas) {
-    const [X0, Z0, X1, Z1] = D.bounds, GN = D.hm.n, HV = D.hm.v;
-    let BASE = Infinity; for (const v of HV) if (v < BASE) BASE = v;
-    BASE = Math.floor(BASE);
-    function hAt(x, z) {
-      const u = clamp((x - X0) / (X1 - X0), 0, 1) * (GN - 1), v = clamp((z - Z0) / (Z1 - Z0), 0, 1) * (GN - 1);
-      const c = Math.min(GN - 2, Math.floor(u)), r = Math.min(GN - 2, Math.floor(v)), fu = u - c, fv = v - r, k = r * GN + c;
-      return HV[k] * (1 - fu) * (1 - fv) + HV[k + 1] * fu * (1 - fv) + HV[k + GN] * (1 - fu) * fv + HV[k + GN + 1] * fu * fv - BASE;
-    }
-    K.D = D; K.hAt = hAt; K.bounds = D.bounds; K.BASE = BASE;
+    const [X0, Z0, X1, Z1] = D.bounds;
+    const terrain = window.KaistTerrainGrades(D), hAt = terrain.hAt;
+    K.D = D; K.hAt = hAt; K.bounds = D.bounds; K.BASE = terrain.base;
 
     /* 렌더러, 장면, 카메라 */
     const renderer = new T.WebGLRenderer({ canvas, antialias: TIER !== "low", powerPreference: "high-performance" });
@@ -49,49 +43,12 @@
     scene.add(sun, sun.target); K.sun = sun; K.hemi = hemi;
     K.followShadow = (x, z) => { sun.position.set(x - 180, 260, z + 120); sun.target.position.set(x, 0, z); };
 
-    /* 바닥: 고도 음영 + OSM 면(숲, 잔디, 물, 주차장) + 길. 캔버스 한 장을 지형에 입힌다 */
-    const TEXM = MOBILE ? 2048 : 4096, ASP = (Z1 - Z0) / (X1 - X0);
-    const gc = document.createElement("canvas"); gc.width = ASP > 1 ? Math.round(TEXM / ASP) : TEXM; gc.height = Math.round(gc.width * ASP);
-    const g = gc.getContext("2d"), sx = gc.width / (X1 - X0), sz = gc.height / (Z1 - Z0);
-    const TX = x => (x - X0) * sx, TZ = z => (z - Z0) * sz;
-    { // 고도 음영
-      const R = 256, RZ = Math.round(R * ASP), sm = document.createElement("canvas"); sm.width = R; sm.height = RZ;
-      const c = sm.getContext("2d"), img = c.createImageData(R, RZ), d = img.data;
-      for (let j = 0; j < RZ; j++) for (let i = 0; i < R; i++) {
-        const x = X0 + (i + .5) / R * (X1 - X0), z = Z0 + (j + .5) / RZ * (Z1 - Z0), e = hAt(x, z);
-        const sh = clamp((-(hAt(x + 6, z) - e) * .8 + (hAt(x, z + 6) - e) * .7) * .18, -1, 1), t = clamp(e / 80, 0, 1), k = (j * R + i) * 4;
-        d[k] = 160 - 40 * t + sh * 26; d[k + 1] = 174 - 28 * t + sh * 24; d[k + 2] = 128 - 40 * t + sh * 18; d[k + 3] = 255;
-      }
-      c.putImageData(img, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(sm, 0, 0, gc.width, gc.height);
-    }
-    const poly = pts => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(TX(p[0]), TZ(p[1])) : g.moveTo(TX(p[0]), TZ(p[1]))); g.closePath(); };
-    const ACOL = { wood: "#5f7f4e", forest: "#5f7f4e", scrub: "#7d9762", grass: "#93b276", park: "#8fae73", garden: "#93b277", meadow: "#9cb67c", pitch: "#7fae6a", track: "#c07a5a", stadium: "#c9b48a", water: "#6aa6c8", basin: "#6aa6c8", reservoir: "#6aa6c8", swimming_pool: "#77c0dc", parking: "#c2beb5", farmland: "#a9b57d", cemetery: "#8ea275", construction: "#c8b89a" };
-    const ORDER = ["farmland", "meadow", "grass", "park", "garden", "scrub", "wood", "forest", "cemetery", "construction", "parking", "stadium", "track", "pitch", "water", "basin", "reservoir", "swimming_pool"];
-    const areas = D.a.filter(a => ACOL[a.t]).sort((a, b) => ORDER.indexOf(a.t) - ORDER.indexOf(b.t));
-    for (const a of areas) { g.fillStyle = ACOL[a.t]; poly(a.p); g.fill(); if (a.t === "pitch") { g.strokeStyle = "#f2eee0aa"; g.lineWidth = 1.2; g.stroke(); } }
-    if (D.campus) { g.save(); g.globalAlpha = .10; g.fillStyle = "#e8f0ff"; for (const r of D.campus) { poly(r); g.fill(); } g.restore(); }
-    const RW = { motorway: 14, trunk: 12, primary: 11, secondary: 9, tertiary: 8, residential: 6, unclassified: 6, service: 4.5, living_street: 5, pedestrian: 5, footway: 2.4, path: 1.8, cycleway: 2.2, steps: 2.2, track: 3, waterway: 3 };
-    const RC = t => t === "waterway" ? "#6aa6c8" : /footway|path|steps|pedestrian|cycleway|track/.test(t) ? "#e9e0c8" : "#d7d2c6";
-    g.lineCap = "round"; g.lineJoin = "round";
-    for (const pass of [0, 1]) for (const r of D.r) {
-      const w = RW[r.t]; if (!w || r.tu) continue;
-      g.strokeStyle = pass ? RC(r.t) : "#00000022"; g.lineWidth = (w + (pass ? 0 : 1.2)) * sx;
-      g.beginPath(); r.p.forEach((p, i) => i ? g.lineTo(TX(p[0]), TZ(p[1])) : g.moveTo(TX(p[0]), TZ(p[1]))); g.stroke();
-    }
-    // 차도 가운데 점선
-    g.setLineDash([3 * sx, 4 * sx]); g.strokeStyle = "#f4f1e6aa"; g.lineWidth = .25 * sx;
-    for (const r of D.r) if (/primary|secondary|tertiary/.test(r.t) && !r.tu) { g.beginPath(); r.p.forEach((p, i) => i ? g.lineTo(TX(p[0]), TZ(p[1])) : g.moveTo(TX(p[0]), TZ(p[1]))); g.stroke(); }
-    g.setLineDash([]);
-    const groundTex = new T.CanvasTexture(gc); groundTex.colorSpace = T.SRGBColorSpace; groundTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-    K.groundCanvas = gc; K.groundTexture = groundTex; K.toTex = (x, z) => [TX(x), TZ(z)];
-
     /* 지형 메시 */
-    const SEG = GN - 1, tg = new T.PlaneGeometry(X1 - X0, Z1 - Z0, SEG, SEG); tg.rotateX(-Math.PI / 2);
-    const pa = tg.attributes.position;
-    for (let i = 0; i < pa.count; i++) { const x = pa.getX(i) + (X0 + X1) / 2, z = pa.getZ(i) + (Z0 + Z1) / 2; pa.setXYZ(i, x, hAt(x, z), z); }
-    tg.computeVertexNormals();
-    const ground = new T.Mesh(tg, new T.MeshStandardMaterial({ map: groundTex, roughness: .95 }));
-    ground.receiveShadow = true; ground.name = "ground"; scene.add(ground); K.ground = ground;
+    const surface = terrain.geometry(T);
+    K.drapeGround = window.KaistSurfaceMesh.terrain(D.bounds,surface);
+    window.KaistCampusGround(K,D,surface);
+    window.KaistCampusRoads(K,D);
+    K.walkHeightAt = (x,z) => K.roadAt(x,z)?.surfaceY ?? hAt(x,z);
     // 지도 밖은 먼 들판 한 장
     const far = new T.Mesh(new T.PlaneGeometry(9000, 9000), new T.MeshBasicMaterial({ color: "#a4b98c" }));
     far.rotation.x = -Math.PI / 2; far.position.set((X0 + X1) / 2, -2, (Z0 + Z1) / 2); scene.add(far);
@@ -180,29 +137,7 @@
       edgeDistance(B.p); B.holes.forEach(edgeDistance); return m;
     };
 
-    /* 나무: 숲, 공원 면 안에 InstancedMesh 두 개(줄기, 잎) */
-    {
-      const N = TIER === "low" ? 1200 : TIER === "mid" ? 3000 : 6000, pts = [];
-      const zones = D.a.filter(a => /wood|forest|park|garden|scrub/.test(a.t) && a.p.length > 2);
-      const zA = zones.map(a => { let s = 0; for (let i = 0; i < a.p.length; i++) { const q = a.p[i], w = a.p[(i + 1) % a.p.length]; s += q[0] * w[1] - w[0] * q[1]; } return Math.abs(s) / 2 * (/wood|forest/.test(a.t) ? 1 : .25); });
-      const tot = zA.reduce((s, v) => s + v, 0); let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-      zones.forEach((a, zi) => {
-        let n = Math.round(N * zA[zi] / tot); let bx = [Infinity, Infinity, -Infinity, -Infinity];
-        for (const q of a.p) { bx[0] = Math.min(bx[0], q[0]); bx[1] = Math.min(bx[1], q[1]); bx[2] = Math.max(bx[2], q[0]); bx[3] = Math.max(bx[3], q[1]); }
-        for (let t = 0; t < n * 4 && n > 0; t++) { const x = bx[0] + rnd() * (bx[2] - bx[0]), z = bx[1] + rnd() * (bx[3] - bx[1]); if (x < X0 || x > X1 || z < Z0 || z > Z1) continue; if (pip(x, z, a.p) && !K.buildingAt(x, z)) { pts.push([x, z, .7 + rnd() * .6, rnd()]); n--; } }
-      });
-      const trunk = new T.InstancedMesh(new T.CylinderGeometry(.18, .28, 3, 5), new T.MeshStandardMaterial({ color: "#5b4636", roughness: 1 }), pts.length);
-      const leaf = new T.InstancedMesh(new T.IcosahedronGeometry(2.4, 0), new T.MeshStandardMaterial({ color: "#ffffff", roughness: .95, flatShading: true }), pts.length);
-      const m = new T.Matrix4(), q = new T.Quaternion(), s = new T.Vector3(), v = new T.Vector3(), cc = new T.Color();
-      pts.forEach((t, i) => {
-        const y = hAt(t[0], t[1]);
-        m.compose(v.set(t[0], y + 1.5 * t[2], t[1]), q, s.set(t[2], t[2], t[2])); trunk.setMatrixAt(i, m);
-        m.compose(v.set(t[0], y + 4 * t[2], t[1]), q.setFromAxisAngle(new T.Vector3(0, 1, 0), t[3] * 6), s.set(t[2] * 1.1, t[2] * 1.3, t[2] * 1.1)); leaf.setMatrixAt(i, m); q.identity();
-        leaf.setColorAt(i, cc.setHSL(.24 + t[3] * .08, .38, .30 + t[3] * .1));
-      });
-      trunk.castShadow = leaf.castShadow = TIER === "high"; leaf.receiveShadow = renderer.shadowMap.enabled;
-      scene.add(trunk, leaf); K.trees = { trunk, leaf, points: pts };
-    }
+    window.KaistCampusCanopy(K);
 
     /* 그리기 */
     const clock = new T.Clock();

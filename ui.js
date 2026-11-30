@@ -82,7 +82,6 @@
     $("b-help").onclick = help;
     $("b-lang").textContent = I18N.lang === "en" ? "한" : "EN";
     $("b-lang").onclick = () => I18N.set(I18N.lang === "en" ? "ko" : "en");
-    $("attr").textContent = K.D.attr.split(".")[0];
     drawMiniBase(); stat();
     if (!K.rpg.state.xp) setTimeout(help, 400);
 

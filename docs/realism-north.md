@@ -10,7 +10,7 @@ N13 태울관은 원래 게임에 연결부 하나만 남아 있었다. OpenStre
 
 | 게임 건물 | 형태를 판단한 근거와 구현 범위 | 사진 |
 | --- | --- | --- |
-| N0 동문 경비실 | 동문을 양쪽에서 본 거리뷰의 기둥 위치를 맞춰 차로 양옆 벽돌 기둥 여섯 개, 안쪽의 낮은 기둥 한 쌍과 큰 기둥의 KAIST 글자를 복원했다. 경비실 유리창도 처마 아래로 둘렀다. 게임 차로의 횡단 경사는 실제 사진보다 크다. | [학교 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=80) · [거리뷰 2026-11](https://map.naver.com/p?c=17.00,0,0,0,dh&p=LfMRFu2x_piLdkRHCN9Xig,270,5,80,Float) |
+| N0 동문 경비실 | 동문을 양쪽에서 본 거리뷰의 기둥 위치를 맞춰 차로 양옆 벽돌 기둥 여섯 개, 안쪽의 낮은 기둥 한 쌍과 큰 기둥의 KAIST 글자를 복원했다. 경비실 유리창도 처마 아래로 둘렀다. 교내 진입부 지형을 보정해 바깥쪽 두 문주 사이 지면 높이 차를 약 0.74m로 줄였다. | [학교 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=80) · [거리뷰 2026-11](https://map.naver.com/p?c=17.00,0,0,0,dh&p=LfMRFu2x_piLdkRHCN9Xig,270,5,80,Float) |
 | N1 김병호·김삼열 IT융합 빌딩 | 학교 준공 사진에서 중앙 연결부의 후퇴와 두 층씩 묶인 남면 차양을 대조했다. 돌출 차양 위의 경사진 금속 살과 동쪽 상단의 붉은 N1 글자를 보강했다. | [학교 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=81) · [거리뷰 2026-11](https://map.naver.com/p?c=17.00,0,0,0,dh&p=5--816vog6JHpT41FfMeAQ,109,8,80,Float) |
 | N2 행정분관 | 주차장 정면에서 세 층 창이 벽돌 기둥 사이에 가로로 연속되는 것을 확인했다. 가로 3분할 창, 층을 관통하는 벽돌 기둥, 깊은 처마, 중앙 현관 계단을 반영했다. | [학교 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=20) · [거리뷰 2023-06](https://map.naver.com/p?c=17.00,0,0,0,dh&p=8LYiftjVC9ylpQYa7HyMaQ,322,8,80,Float) |
 | N3 류근철 스포츠 컴플렉스 | 곡선 유리와 금속 띠의 경계 아래 기둥을 대조했다. 남서측 외곽의 굵은 지지 기둥은 위로 갈수록 넓어지며 주변의 가는 기둥과 구별된다. | [학교 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=21) · [거리뷰 2026-11](https://map.naver.com/p?c=17.00,0,0,0,dh&p=aqLI_5mmo5rX1ORBnFqT4A,230,8,80,Float) |

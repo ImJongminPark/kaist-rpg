@@ -23,6 +23,12 @@ KRPG.onFrame(dt => { ... });  // 매 프레임, 렌더 직전
 KRPG.player.setLook(obj3d);   // 내 캐릭터 모양 바꾸기(발이 y=0, 앞이 +z)
 ```
 
+## 캠퍼스 지면과 도로
+
+`K.hAt(x,z)`는 렌더링한 DEM 삼각면의 높이(m)다. 캐릭터·차량처럼 도로 위에 놓는 물체에는 `K.walkHeightAt(x,z)`를 쓴다. `K.roadAt(x,z)`는 해당 위치의 통행면 정보 `{type,surfaceY,bridge}` 또는 `null`을 반환한다. 연못의 다리에서는 지면과 통행면의 높이가 다르다.
+
+도로·보도·주차장 경계를 그릴 때는 지면과 동일한 격자와 대각선에서 다각형을 나누는 `K.drapeGround(convexPolygon, emit)`을 사용한다. 각 점은 게임의 `[x,z]` 좌표다. 연석, 보도 줄눈, 차선은 미터 단위로 정의한다. 게임 카메라에서 같은 촬영 방향으로 비교한 위치와 근거는 [도로·보도 조사](realism-ground.md), 원본 데이터와 라이선스는 [그래픽 출처](CREDITS.md)에 있다.
+
 ## 교내 건물 외관 수정
 
 [동측](realism-east.md), [북측](realism-north.md), [서측](realism-west.md), [번호 없는 부속동](realism-annex.md)의 대조 자료에서 건물을 찾는다. 각 구역의 `realism-*.js`에서 OSM way 번호, 건물명 또는 동 번호로 외관을 지정한다. 한 번호에 두 동이 있으면 개별 OSM 번호나 이름을 쓴다.

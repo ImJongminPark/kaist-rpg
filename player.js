@@ -4,7 +4,7 @@
   "use strict";
   const K = window.KRPG;
   K.onBuilt(function () {
-    const T = K.T, scene = K.scene, camera = K.camera, hAt = K.hAt;
+    const T = K.T, scene = K.scene, camera = K.camera, hAt = K.walkHeightAt;
     const [X0, Z0, X1, Z1] = K.bounds;
 
     /* 캐릭터: 과잠(파란 점퍼) 입은 학생. 단순 도형이라 그리기 호출이 적다 */
