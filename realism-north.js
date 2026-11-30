@@ -114,14 +114,25 @@
     glazedBlock((west+gapLeft)/2,(front+back)/2,gapLeft-west,d,h,'#677f89');
     glazedBlock((gapRight+xmax)/2,(front+back)/2,xmax-gapRight,d,h,'#677f89');
     glazedBlock((gapLeft+gapRight)/2,(front+2.0+back-1.8)/2,gapRight-gapLeft,d-3.8,h*.86,'#789097');
+    // The aerial separates the roof plant of the two towers from the lower glazed link.
+    for(const [l,r,z,depth] of [[west,gapLeft,.62,.34],[gapRight,xmax,.54,.43]]){
+      const x=(l+r)/2, width=(r-l)*.53, roofZ=front+d*z;
+      c.box(x,h+.22,roofZ,width,1.34,d*depth,'#b8b9ae');
+      c.box(x,h+1.56,roofZ,width+.22,.16,d*depth+.22,'#adafa6');
+      for(let k=-1;k<=1;k++){
+        const ventX=x+k*width*.27;
+        c.box(ventX,h+1.72,roofZ,width*.19,.22,d*.12,'#898f8c');
+        c.box(ventX,h+1.94,roofZ,width*.14,.05,d*.085,'#707d7c');
+      }
+    }
     for (let i=1;i<=4;i++) {
       const y=level*(2*i-.02), screenH=level*1.94;
       for (const [sideMin,sideMax,shift] of [[xmin,gapLeft,-1],[gapRight,xmax,1]]) {
         const stagger=(i%2?.075:.015)*w, left=sideMin+(shift<0?stagger:0);
         const right=sideMax-(shift>0?stagger:0), width=right-left, x=(left+right)/2;
-        const z=front-.85;
-        for (const yy of [y,y+screenH]) c.box(x,yy,z+.36,width,.26,1.42,'#a0a59f');
-        for (const end of [left,right]) c.box(end,y,z+.36,.19,screenH,1.42,'#969c96');
+        const z=front-1.36;
+        for (const yy of [y,y+screenH]) c.box(x,yy,z+.58,width,.26,1.86,'#a0a59f');
+        for (const end of [left,right]) c.box(end,y,z+.58,.19,screenH,1.86,'#969c96');
         const pitch=Math.ceil(width/1.22);
         for (let k=1;k<pitch;k++) c.box(left+width*k/pitch,y,z,.09,screenH,.7,'#959e9a');
         for (let k=1;k<4;k++) floorBeam(c,x,y+screenH*k/4,z-.13,width,'#a5aba6');
@@ -164,24 +175,36 @@
       for (let j=0;j<divisions;j++) {
         const mix=t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
         const u=mix(j/divisions), v=mix((j+1)/divisions), mull=mix((j+.065)/divisions);
-        const sweep=q=>Math.exp(-Math.pow(((q[0]-cx)/(xmax-xmin)-.31)/.082,2));
-        // The metal-clad northeast flank faces the plaza, while the field and south road look into the hall.
+        // The plaza skirt is solid. On the field side the metal ribbon crosses the glass diagonally.
         const solidFlank=(u[0]+v[0])/2<cx-(xmax-xmin)*.09 && (u[1]+v[1])/2>cz;
-        const lower=q=>solidFlank?h*.875:h*(.44+.37*sweep(q));
-        band(u,v,h*.34,h*.34,lower(v),lower(u),1,'#b3ac97');
-        band(u,v,lower(u),lower(v),h*.88,h*.88,1,'#3c5966');
+        const lower=solidFlank?h*.875:h*.44;
+        band(u,v,h*.34,h*.34,lower,lower,1,'#b3ac97');
+        band(u,v,lower,lower,h*.88,h*.88,1,'#3c5966');
         band(u,v,h*.88,h*.88,h,h,1,'#a9a595');
-        band(u,mull,lower(u),lower(mull),h*.88,h*.88,1.002,'#cad0c7');
-        if(!solidFlank)band(u,v,h*.69,h*.69,h*.696,h*.696,1.001,'#a5b5b3');
+        band(u,mull,lower,lower,h*.88,h*.88,1.002,'#cad0c7');
+        if(solidFlank){
+          band(u,v,0,0,h*.34,h*.34,1,'#aaa795');
+        }else{
+          band(u,v,h*.69,h*.69,h*.696,h*.696,1.001,'#a5b5b3');
+          const field=(u[1]+v[1])/2<cz;
+          if(field){
+            const rise=q=>{
+              const t=Math.min(1,Math.max(0,((q[0]-cx)/(xmax-xmin)-.13)/.28));
+              return h*(.37+.51*t);
+            };
+            band(u,v,rise(u),rise(v),rise(v)+h*.08,rise(u)+h*.08,1.006,'#b8b19e');
+          }
+        }
         if (j%6===0 && (j>0 || len>5)) {
           const base=point(u,0,.91);
           const pier=(u[1]<cz && u[0]>cx && j%12===0);
+          const foot=Math.min(0,c.groundAt(base[0],base[2])-.10);
           if(pier){
             for(let k=0;k<12;k++){
               const pt=(s,y,r)=>[base[0]+Math.cos(s*Math.PI/6)*r,y,base[2]+Math.sin(s*Math.PI/6)*r];
-              c.face([pt(k,0,.76),pt(k+1,0,.76),pt(k+1,h*.35,1.65),pt(k,h*.35,1.65)],'#aba99c');
+              c.face([pt(k,foot,.83),pt(k+1,foot,.83),pt(k+1,h*.35,1.72),pt(k,h*.35,1.72)],'#aba99c');
             }
-          } else c.cylinder(base[0],0,base[2],.45,h*.35,'#b2ac9d',8);
+          } else c.cylinder(base[0],foot,base[2],.45,h*.35-foot,'#b2ac9d',8);
         }
       }
     }

@@ -35,6 +35,8 @@ KEYS = {
     "covered": "covered",
     "tracktype": "tracktype",
     "incline": "incline",
+    "ford": "ford",
+    "waterway": "waterway",
 }
 
 
@@ -210,7 +212,7 @@ def ring_key(points):
     return min(canonical(points), canonical(points[::-1]))
 
 
-def closed_rings(segments):
+def closed_rings(segments, outside_closure=None):
     segments = [seg[:] for seg in segments if len(seg) > 1]
     while segments:
         joined = segments.pop()
@@ -226,7 +228,7 @@ def closed_rings(segments):
                     break
             else:
                 break
-        if joined[0] == joined[-1] and len(joined) > 3:
+        if len(joined) > 3 and (joined[0] == joined[-1] or (outside_closure and outside_closure(joined))):
             yield joined[:-1]
 
 
@@ -246,7 +248,7 @@ def land_data(nodes, ways, relations):
             keys[a["t"], ring_key([tuple(p) for p in a["p"]])] = road_key(a["t"], a["p"])
     result = {}
 
-    def store(kind, ids, props, inners=(), appearance=None):
+    def store(kind, ids, props, inners=(), appearance=None, river_relation=None):
         ring = [nodes[i][0] for i in ids if i in nodes]
         if len(ring) < 3:
             return
@@ -256,6 +258,8 @@ def land_data(nodes, ways, relations):
         info = {k: props[k] for k in ("sport", "surface", "colour", "parking", "water") if k in props}
         if appearance:
             info["appearance"] = appearance
+        if river_relation:
+            info["osmRelation"] = int(river_relation)
         holes = [p for p in inners if contains(p[0], ring)]
         if holes:
             info["holes"] = holes
@@ -265,13 +269,24 @@ def land_data(nodes, ways, relations):
     for wid, (ids, t) in ways.items():
         if ids and ids[0] == ids[-1]:
             store(area_type(t), ids[:-1], t, appearance="e8-parking" if wid == "504338834" else None)
-    for members, t in relations.values():
+    for relation_id, (members, t) in relations.items():
         kind = area_type(t)
         if t.get("type") != "multipolygon" or not kind:
             continue
 
+        def outside_closure(ids):
+            # A river may extend beyond the OSM tile extract. build_campus
+            # kept its available shoreline. A closing edge entirely past one
+            # side of the game bounds cannot introduce a shoreline in play.
+            if ids[0] not in nodes or ids[-1] not in nodes:
+                return False
+            a, b = nodes[ids[0]][0], nodes[ids[-1]][0]
+            return (max(a[0], b[0]) < x0 or min(a[0], b[0]) > x1
+                    or max(a[1], b[1]) < z0 or min(a[1], b[1]) > z1)
+
         def rings(role):
-            return closed_rings([ways[i][0] for i, r in members if i in ways and r == role])
+            check = outside_closure if role == "outer" and t.get("water") == "river" else None
+            return closed_rings([ways[i][0] for i, r in members if i in ways and r == role], check)
 
         x0, z0, x1, z1 = DATA["bounds"]
         inners = []
@@ -280,7 +295,7 @@ def land_data(nodes, ways, relations):
             if len(points) > 2 and any(x0 <= x <= x1 and z0 <= z <= z1 for x, z in points):
                 inners.append(points)
         for ring in rings("outer"):
-            store(kind, ring, t, inners)
+            store(kind, ring, t, inners, river_relation=relation_id if t.get("water") == "river" else None)
     return result
 
 
@@ -368,6 +383,11 @@ def main():
                     for i in ids
                     if i in nodes and nodes[i][1].get("traffic_calming") in ("hump", "bump", "mini_bumps")
                 )
+            if wid in ("44279311", "61148324", "28889917"):
+                # Boardwalks and the parking entrance bridge, measured in the aerial.
+                roads[key]["width"] = {"44279311": 4.6, "61148324": 2.9, "28889917": 7.1}[wid]
+            if wid == "485818904":
+                roads[key]["pondPromenade"] = True
             if wid in APPEARANCE:
                 roads[key]["appearance"] = APPEARANCE[wid]
             if wid == "372930593":

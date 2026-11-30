@@ -169,7 +169,7 @@
     }
     for (const p of window.KaistCanopy) {
       const [x, z] = p;
-      if (surveyed(x, z) || K.roadAt(x, z) || K.buildingAt(x, z)) continue;
+      if (K.waterAt(x,z) !== null || surveyed(x, z) || K.roadAt(x, z) || K.buildingAt(x, z)) continue;
       const k = key(x, z);
       if (!blocks.has(k)) blocks.set(k, []);
       blocks.get(k).push(p);
@@ -275,6 +275,83 @@
     K.trees = { trunk, leaf, points };
   };
 
+  // All ten natural grassland parcels in this extract follow Gapcheon. In the
+  // aerial view the bars have long, low thickets interspersed with open reeds.
+  function riverPlants(K, inside, free) {
+    const T = K.T, low = K.tier === "low", step = low ? 10 : 7.4;
+    const tufts = [], shrubs = [];
+    let seed = 346911;
+    const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+    const [west, north, east, south] = K.bounds;
+    for (const area of K.D.a.filter(a => a.t === "grassland")) {
+      const xs = area.p.map(p => p[0]), zs = area.p.map(p => p[1]);
+      const x0 = Math.max(west, Math.min(...xs)), x1 = Math.min(east, Math.max(...xs));
+      const z0 = Math.max(north, Math.min(...zs)), z1 = Math.min(south, Math.max(...zs));
+      for (let z = z0; z < z1; z += step) for (let x = x0; x < x1; x += step) {
+        const px = x + random() * step, pz = z + random() * step;
+        if (px > x1 || pz > z1 || !inside(px, pz, area.p) || !free(px, pz)) continue;
+        const across = px * .54 + pz, along = px - pz * .54;
+        const cover = Math.sin(across * .116 + Math.sin(along * .047)) * .46 +
+          Math.cos(along * .035 + across * .058) * .34 + Math.sin(px * .047 - pz * .018) * .20;
+        // Broken stands leave the narrow side channels and the park paths open.
+        if (cover < -.5) continue;
+        const woody = cover > .11 && random() < .73;
+        const radius = woody ? 1.3 + random() * 2.3 : .72 + random() * 1.15;
+        const height = woody ? .95 + random() * 2.85 : .73 + random() * .96;
+        if (![[radius,0],[-radius,0],[0,radius],[0,-radius]].every(([dx,dz]) => free(px+dx,pz+dz))) continue;
+        (woody ? shrubs : tufts).push([px, pz, radius, height, random(), random()]);
+      }
+    }
+
+    // Thin two-segment grass blades retain a sloping silhouette at river level.
+    const positions = [], colors = [];
+    for (let i = 0; i < (low ? 8 : 15); i++) {
+      const angle = random() * Math.PI * 2, reach = .38 + random() * .60;
+      const dx = Math.cos(angle), dz = Math.sin(angle), width = .034 + .030 * random();
+      const x = dx * reach * .55, z = dz * reach * .55, h = .56 + random() * .44;
+      positions.push(x - dz * width, 0, z + dx * width, x + dz * width, 0, z - dx * width,
+        x + dx * .17 + dz * width, h * .65, z + dz * .17 - dx * width,
+        x - dz * width, 0, z + dx * width, x + dx * .17 + dz * width, h * .65, z + dz * .17 - dx * width,
+        x + dx * .17 - dz * width, h * .65, z + dz * .17 + dx * width,
+        x + dx * .17 - dz * width, h * .65, z + dz * .17 + dx * width,
+        x + dx * .17 + dz * width, h * .65, z + dz * .17 - dx * width, dx * reach, h, dz * reach);
+      for (const tone of [.54,.57,.88,.54,.88,.85,.85,.88,1.0]) colors.push(tone,tone,tone * .92);
+    }
+    const reeds = new T.BufferGeometry();
+    reeds.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
+    reeds.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
+    const grassMaterial = new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
+    const matrix = new T.Object3D(), color = new T.Color();
+    function submit(list, geometry, material, wooded) {
+      // Sector spheres keep the off-campus floodplain out of ordinary campus views.
+      const groups = new Map();
+      for (const p of list) {
+        const sector = Math.floor(p[0] / 340);
+        if (!groups.has(sector)) groups.set(sector, []);
+        groups.get(sector).push(p);
+      }
+      for (const group of groups.values()) {
+        const mesh = new T.InstancedMesh(geometry, material, group.length);
+        group.forEach(([x,z,radius,height,turn,tone], i) => {
+          matrix.position.set(x, K.hAt(x,z) + (wooded ? height * .47 : -.035), z);
+          matrix.rotation.y = turn * Math.PI;
+          matrix.scale.set(radius, wooded ? height * .61 : height, radius * (.69 + .26 * turn));
+          matrix.updateMatrix();
+          mesh.setMatrixAt(i, matrix.matrix);
+          color.set(wooded ? (tone > .54 ? "#455f35" : "#354e33") :
+            (tone > .72 ? "#9c9c67" : "#78874d"));
+          mesh.setColorAt(i, color.multiplyScalar(.90 + .19 * tone));
+        });
+        mesh.name = wooded ? "gapcheon-scrub" : "gapcheon-reed-grass";
+        mesh.receiveShadow = wooded && K.renderer.shadowMap.enabled;
+        mesh.computeBoundingSphere();
+        K.scene.add(mesh);
+      }
+    }
+    submit(shrubs, crownGeometry(T, true, true), K.trees.leaf.material, true);
+    submit(tufts, reeds, grassMaterial, false);
+  }
+
   window.KRPG.onBuilt((K) => {
     const T = K.T,
       data = window.KaistRoadData,
@@ -303,7 +380,7 @@
         next -= len;
       }
     }
-    const free = (x, z) => !K.buildingAt(x, z) && !K.roadAt(x, z);
+    const free = (x, z) => K.waterAt(x,z) === null && !K.buildingAt(x, z) && !K.roadAt(x, z);
     function place(kind, height, x, z, nx, nz) {
       // 도로 중심선 폭의 오차가 있을 때만 식재 띠 안에서 1m 안팎으로 옮긴다.
       for (const d of [0, 0.7, -0.7, 1.4, -1.4]) {
@@ -444,5 +521,6 @@
     }
     batch(trees, true);
     batch(shrubs, false);
+    riverPlants(K, inside, free);
   });
 })();

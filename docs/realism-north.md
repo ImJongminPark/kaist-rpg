@@ -1,5 +1,7 @@
 # 북측 건물 외관 대조
 
+북측 건물 외곽선 40개를 동·서·남·북과 상공, 사람 높이 화면에서 다시 확인했다. 실제 자료로는 32개의 외관과 6개의 일부 입면을 확인했고, 자전거 매장과 카이라운지 2곳은 항공 윤곽까지만 확인했다. 도로에서 보이는 각도, 수목과 주변 건물이 가린 부분은 동별로 표시했다.
+
 북측 번호가 있는 36동, 북문 경비실·자전거 매장·카이라운지, 게임 지도에서 동 번호가 빠진 N29를 조사했다. 아래 표에 40개 게임 건물과 해당 사진을 연결했다. 사진의 좌우는 표에 적힌 입면에서 본 방향이다. 각 건물의 장축과 지붕 윤곽은 항공사진, 도로에서 보이는 면은 네이버 거리뷰와 대조했다. 학교 캠퍼스맵 사진에는 촬영일이 표시되어 있지 않아 거리뷰 링크에 촬영 연월을 적었다. [2026년 5월 KAIST 캠퍼스 안내도](https://www.kaist.ac.kr/Upload/map/Campus_Map_202605.pdf)
 
 N1과 N3은 학교 준공 기록, N29는 설계·시공 자료의 지상 층수를 따랐다. N3의 처마 높이, 건물의 지붕 돌출 폭과 창 간격은 사진에 나타나는 비례를 따라 맞춘 추정치다. 기숙사 계열에서도 현관과 발코니 색, 계단실 위치를 각각 비교했다. [N1 준공 자료](https://kaist.ac.kr/news/html/news/?mng_no=7942&mode=V) · [N3 준공 자료](https://www.kaist.ac.kr/news/html/news/?mng_no=1096&mode=V) · [N3 간삼건축 설계 사진](https://gansam.com/works/work.php?idx=2562&ptype=view) · [N29 시공감리 자료](https://www.itm.co.kr/about/news_view.php?findType=&findWord=&id=772&page=6) · [KAIST 생활관 사진](https://kds.kaist.ac.kr/dormInfo/dormInfo.do?lang=ko)
@@ -17,9 +19,9 @@ N7-1은 학과 사진에서 중앙 양개문과 좌우의 넓고 밝은 막힘�
 | 게임 건물 | 형태를 판단한 근거와 구현 범위 | 사진 |
 | --- | --- | --- |
 | N0 동문 경비실 | 동문을 양쪽에서 본 거리뷰의 기둥 위치를 맞춰 차로 양옆 벽돌 기둥 여섯 개, 안쪽의 낮은 기둥 한 쌍과 큰 기둥의 KAIST 글자를 복원했다. 경비실 유리창도 처마 아래로 둘렀다. 교내 진입부 지형을 보정해 바깥쪽 두 문주 사이 지면 높이 차를 약 0.74m로 줄였다. | [학교 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=80) · [거리뷰 2026-11](https://map.naver.com/p?c=17.00,0,0,0,dh&p=LfMRFu2x_piLdkRHCN9Xig,270,5,80,Float) |
-| N1 김병호·김삼열 IT융합 빌딩 | 학교 준공 사진에서 중앙 연결부의 후퇴와 두 층씩 묶인 남면 차양을 대조했다. 돌출 차양 위의 경사진 금속 살과 동쪽 상단의 붉은 N1 글자를 보강했다. | [학교 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=81) · [거리뷰 2026-11](https://map.naver.com/p?c=17.00,0,0,0,dh&p=5--816vog6JHpT41FfMeAQ,109,8,80,Float) |
+| N1 김병호·김삼열 IT융합 빌딩 | 학교 준공 사진에서 남쪽 두 층을 묶는 차양의 깊이와 중앙 연결부의 후퇴를 대조했다. 항공사진의 두 옥상 설비 구역을 높이와 폭이 다른 모형으로 분리했다. 가려진 설비의 기종과 후면 창살 수는 확인되지 않았다. | [학교 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=81) · [거리뷰 2026-11](https://map.naver.com/p?c=17.00,0,0,0,dh&p=5--816vog6JHpT41FfMeAQ,109,8,80,Float) |
 | N2 행정분관 | 주차장 정면에서 세 층 창이 벽돌 기둥 사이에 가로로 연속되는 것을 확인했다. 가로 3분할 창, 층을 관통하는 벽돌 기둥, 깊은 처마, 중앙 현관 계단을 반영했다. | [학교 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=20) · [거리뷰 2023-06](https://map.naver.com/p?c=17.00,0,0,0,dh&p=8LYiftjVC9ylpQYa7HyMaQ,322,8,80,Float) |
-| N3 류근철 스포츠 컴플렉스 | 곡선 유리와 금속 띠의 경계 아래 기둥을 대조했다. 남서측 외곽의 굵은 지지 기둥은 위로 갈수록 넓어지며 주변의 가는 기둥과 구별된다. | [학교 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=21) · [거리뷰 2026-11](https://map.naver.com/p?c=17.00,0,0,0,dh&p=aqLI_5mmo5rX1ORBnFqT4A,230,8,80,Float) |
+| N3 류근철 스포츠 컴플렉스 | 경기장 쪽 금속 띠가 곡면 유리를 비스듬히 가로질러 처마까지 오르는 모습을 대조했다. 광장 쪽은 바닥까지 금속 외장으로 막혀 있고 경기장 쪽은 처마 아래가 열려 있다. 굵은 지지 기둥 하부를 지면에 맞췄다. | [학교 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=21) · [거리뷰 2026-11](https://map.naver.com/p?c=17.00,0,0,0,dh&p=aqLI_5mmo5rX1ORBnFqT4A,230,8,80,Float) |
 | N4 디지털인문사회과학부동 | 적벽돌 날개와 청록색 계단실은 기존 모델과 일치했다. 서측에서 보이는 연구실의 작은 가로창은 벽에 비해 낮게 내고 층 사이 벽돌 부분을 넓혔다. | [학교 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=22) · [거리뷰 2019-10](https://map.naver.com/p?c=17.00,0,0,0,dh&p=UrVo9MkNO7COn7OEtuVabQ,110,8,80,Float) |
 | N5 기초실험연구동 | 연구실의 세 칸짜리 가로창, 두 칸마다 돌출하는 벽돌 기둥과 서쪽 현관의 두꺼운 벽돌 기둥, 계단을 반영했다. | [학교 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=23) · [거리뷰 2026-11](https://map.naver.com/p?c=17.00,0,0,0,dh&p=9o7npUn5INnFguoy3KwfaQ,175,8,80,Float) |
 | N6 교수회관 | 교수회관 남면을 정면 재촬영했다. 왼쪽 벽돌벽에는 작은 사각창 두 열, 가운데에는 두 층 높이 통유리와 옅은 유리 차양, 오른쪽에는 세 칸으로 나뉜 가로창을 배치했다. 붉은 N6 글자는 왼쪽에 있다. | [학교 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=82) · [거리뷰 2026-11](https://map.naver.com/p?c=17.00,0,0,0,dh&p=7V7YvIKlXUFVJR0htso4xw,285,8,80,Float) / [남면 정면 거리뷰 2023-06](https://map.naver.com/p?p=C_-ENfmz4br-IDgVRvjOmw,355,3,75,Float) |

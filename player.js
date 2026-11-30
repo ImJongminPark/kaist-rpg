@@ -30,8 +30,35 @@
     try { const s = JSON.parse(localStorage.getItem("kaist.pos") || "null"); if (s && s.x > X0 && s.x < X1 && s.z > Z0 && s.z < Z1) { P.pos.set(s.x, 0, s.z); P.yaw = P.cam.yaw = s.yaw || 0; } } catch (e) {}
     P.setLook = obj => { if (P.mesh) scene.remove(P.mesh); P.mesh = obj; scene.add(obj); };
     P.setLook(makeStudent());
+    function openWater(x, z) {
+      if (K.waterAt(x, z) == null) return false;
+      const path = K.roadAt(x, z);
+      return !(path?.bridge || path?.waterCrossing);
+    }
+    const strandedIsland = (x, z) => {
+      const island = K.waterIslandAt(x, z);
+      if (!island || K.accessibleWaterIslands.has(island)) return false;
+      const path = K.roadAt(x, z);
+      return !(path?.bridge || path?.waterCrossing);
+    };
+    const blocked = (x, z) => x < X0 + 2 || x > X1 - 2 || z < Z0 + 2 || z > Z1 - 2 ||
+      !!K.buildingAt(x, z, true) || openWater(x, z);
     // 건물 안에서 시작하면 밖으로
     for (let i = 0; i < 40 && K.buildingAt(P.pos.x, P.pos.z, true); i++) P.pos.z += 4;
+
+    // 예전 버전에서 수면이나 고립된 섬에 저장한 경우 가까운 강둑 또는 다리로 복귀한다.
+    if (openWater(P.pos.x, P.pos.z) || strandedIsland(P.pos.x, P.pos.z)) {
+      let landing;
+      for (let radius = 2; radius <= 250 && !landing; radius += 2) {
+        for (let i = 0; i < 32; i++) {
+          const angle = i * Math.PI / 16;
+          const x = P.pos.x + radius * Math.cos(angle), z = P.pos.z + radius * Math.sin(angle);
+          if (!blocked(x, z) && !strandedIsland(x, z)) { landing = [x, z]; break; }
+        }
+      }
+      const [x, z] = landing || [start.c[0], start.c[1] + 40];
+      P.pos.set(x, 0, z);
+    }
 
     /* 입력 */
     const keys = {};
@@ -60,7 +87,6 @@
     cv.addEventListener("touchend", e => { for (const t of e.changedTouches) tp.delete(t.identifier); pinch = 0; }, { passive: true });
 
     /* 이동 + 충돌(건물 바닥 다각형 안으로 못 들어감, 축별로 미끄러지기) */
-    const blocked = (x, z) => x < X0 + 2 || x > X1 - 2 || z < Z0 + 2 || z > Z1 - 2 || !!K.buildingAt(x, z, true);
     let walkT = 0, saveT = 0;
     K.onFrame(dt => {
       let fx = 0, fz = 0;

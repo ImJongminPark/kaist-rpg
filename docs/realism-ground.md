@@ -29,8 +29,16 @@ KAIST 대전 본원 배치도에서 건물과 길의 위치를 확인한 뒤, Op
 
 ## 지형과 근거리 지면
 
-오리연못의 외곽과 섬, 경기장과 육상 트랙의 OSM 경계에 맞춰 지면을 수평으로 잡고 원래 지형으로 이어지게 했다. 동문 양쪽 바깥 문주 사이의 게임 높이 차는 약 8.84m에서 0.74m, 계룡관 앞마당 양쪽은 6.04m에서 0.46m로 줄었다. 여울관 앞과 대운동장 북서쪽 진입로는 사진에서 보이는 도로 방향으로 경사를 이어 차도를 가로지르는 급격한 단차를 줄였다. 이 값은 게임 안에서 측정했다. [동문 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=80) · [계룡관 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=71)
+경기장과 육상 트랙의 OSM 경계 안쪽 지면을 수평으로 잡고 가장자리에서 원래 지형으로 이어지게 했다. 오리연못은 수면, 바닥, 둑과 섬의 높이를 따로 잡았다. 동문 양쪽 바깥 문주 사이의 게임 높이 차는 약 8.84m에서 0.74m, 계룡관 앞마당 양쪽은 6.04m에서 0.46m로 줄었다. 여울관 앞과 대운동장 북서쪽 진입로는 사진에서 보이는 도로 방향으로 경사를 이어 차도를 가로지르는 급격한 단차를 줄였다. 이 값은 게임 안에서 측정했다. [동문 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=80) · [계룡관 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=71)
 
 OSM이 지표를 구분한 곳은 해당 외곽선을 따른다. 나머지 땅에서는 ESA의 10m 토지 피복을 바탕으로 흙과 잔디 색을 혼합한다. WRI·Meta의 위성 수관 높이로 길 주변과 언덕의 나무 위치·크기를 추정했다. OSM 가로수 열과 사진에서 확인한 낮은 관목은 이보다 우선한다. 위성 자료의 촬영 연도와 거리뷰 촬영 연도가 다르며, 여러 나무가 맞닿은 곳은 수관 하나가 여러 그루를 대표할 수 있다. [토지 피복](https://esa-worldcover.org/en/data-access) · [수관 높이 자료](https://registry.opendata.aws/dataforgood-fb-forestsv2/) · [재질 출처](CREDITS.md)
 
 북측 운동장은 항공사진에서 보이는 축구장과 북서 모서리의 야구 내야를 각각의 OSM 외곽선에 맞췄다. 축구장에는 잔디 띠와 페널티 아크를, 야구장에는 네 베이스와 마운드, 흙 주로를 표시했다. [북측 운동장 항공사진](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=127.3594492725914%2C36.371673087705965%2C127.36169169136211%2C36.37294825184944&bboxSR=4326&imageSR=3857&size=800%2C560&format=jpg&f=image)
+
+## 오리연못과 하천
+
+오리연못에서는 왕복 4차로 다리가 두 수역을 가로지른다. 물은 다리 양쪽에서 같은 높이로 이어진다. 동쪽 섬의 흙은 수면 위로 올라오며, 학술문화관 쪽 산책로에는 돌 난간이, 숲을 향한 둑에는 낮은 돌이 이어진다. 항공사진에 잡힌 부표와 물보라 위치에 분수를 놓고 학교 사진의 수목 반사와 수면 색을 참고했다. [오리연못 외곽과 섬](https://www.openstreetmap.org/relation/20786142) · [KAIST 오리연못과 분수](https://www.kaist.ac.kr/site/kr/img/content/sub01/ui_img05.jpg) · [학술문화관 설계 사진](https://www.gansam.com/works/work.php?idx=2499&ptype=view)
+
+다리 북쪽 ‘거위들의 횡단보도’에는 양 끝의 낮아진 보도 턱과 서로 어긋난 두 줄의 흰 막대를 맞췄다. 오리 가족과 물에서 헤엄치는 거위는 섬과 다리 구간을 피하고, 뭍의 거위는 경고 표지가 선 건널목을 이용한다. 개체 수와 이동 경로는 사진에 보이는 행동을 참고한 게임 연출이다. [거위 횡단 표지](https://www.kaist.ac.kr/site/kr/img/content/sub01/ui_img06.jpg) · [횡단보도 거리뷰](https://map.naver.com/p?p=-Oq-cB6_jr5f4KFmz4yI9g,244.23,0,90,Float) · [KAIST의 오리와 거위](https://www.kaist.ac.kr/news/html/news/?mng_no=47510&mode=V)
+
+남쪽의 갑천·유성천 합류부는 두 강둑과 하중도 여섯 곳의 외곽선을 따랐다. 북쪽 탄동천은 지도 중심선과 항공사진에서 둔치 사이에 드러난 저수로를 참고했다. 유성천 두 곳, 갑천 보 한 곳, 탄동천 두 곳에는 지도에 기록된 징검다리의 돌과 양쪽 진입부를 연결했다. 둔치의 산책로·맨흙 운동면과 하중도 풀밭의 관목 군락은 합류부 항공사진을 참고했다. 각 하천의 물은 하류로 갈수록 낮아진다. 강폭이 지도에 면으로 기록된 곳은 그 경계를 사용했고, 탄동천의 폭과 모든 수심·분수 높이는 근사했다. [갑천 수역](https://www.openstreetmap.org/relation/67488) · [Esri 세계 항공영상](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9)

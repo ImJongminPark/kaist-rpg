@@ -406,6 +406,7 @@
       const p = r.p.filter((q, i, a) => !i || length(q, a[i - 1]) > 0.04);
       if (p.length < 2) return;
       const crossWay = tag.footway === "crossing" || tag.cycleway === "crossing";
+      const geeseCrossing = crossWay && r.n === "거위들의 횡단보도";
       let w = tag.width || width[type],
         k = drive ? kind.asphalt : kind.block;
       if (!tag.width) {
@@ -416,6 +417,8 @@
         else if (tag.service === "parking_aisle") w = 4.5;
         else if (tag.footway === "sidewalk") w = tag.segregated === "yes" ? 3.5 : 2.35;
       }
+      if (tag.ford === "stepping_stones") w = tag.waterway === "weir" ? 1.76 : 1.18;
+      if (!tag.width && geeseCrossing) w = 4.5;
       if (!tag.width && tag.appearance?.width) w = tag.appearance.width;
       if (type === "path" || type === "track") k = kind.dirt;
       if (type === "cycleway") k = kind.cycle;
@@ -449,6 +452,7 @@
         tag,
         drive,
         crossing: crossWay,
+        geeseCrossing,
         bridge: !!tag.bridge,
         layer: tag.layer || 0,
         half: w / 2,
@@ -538,6 +542,78 @@
     for (const r of D.r) {
       const f = makeWay(r, map.forRoad(r));
       if (f) ways.push(f);
+    }
+    // OSM identifies each ford, independently of the river bank geometry.
+    // Keep the stride across narrow joints traversable. Only mapped paths
+    // that actually meet a ford receive its short bank approach.
+    const abutments = new Map();
+    for (const f of ways) {
+      if (f.tag.pondPromenade) {
+        const pond = K.waterBodies.find((b) => b.name === "오리연못");
+        f.waterCrossing = !!pond;
+        if (pond) f.deck = (p) => Math.max(flat(p), pond.levelAt(...p) + 0.19 - f.lift);
+      }
+      const stones = f.tag.ford === "stepping_stones";
+      if (!stones && !f.bridge) continue;
+      let body,
+        lowest = Infinity;
+      for (let i = 1; i < f.p.length; i++) {
+        const start = f.p[i - 1],
+          end = f.p[i],
+          run = length(start, end);
+        const count = Math.ceil(run * 2),
+          nx = -(end[1] - start[1]) / run,
+          nz = (end[0] - start[0]) / run;
+        for (let j = i === 1 ? -2 : 0; j <= count + (i === f.p.length - 1 ? 2 : 0); j++) {
+          const point = mix(start, end, j / count);
+          const wet = K.waterBodyAt(...point);
+          if (wet) {
+            body ??= wet;
+            lowest = Math.min(lowest, f.height(point) - wet.levelAt(...point));
+          }
+          // A bridge passing above an island only gives access at a landing.
+          const landing = (i === 1 && j <= 3) || (i === f.p.length - 1 && j >= count - 3);
+          if (stones || landing)
+            for (const side of [-f.half, 0, f.half]) {
+              const island = K.waterIslandAt(point[0] + side * nx, point[1] + side * nz);
+              if (island) K.accessibleWaterIslands.add(island);
+            }
+        }
+      }
+      if (!body) continue;
+      let reach;
+      if (stones) {
+        const clearance = f.tag.waterway === "weir" ? 0.28 : 0.22;
+        f.waterCrossing = true;
+        f.waterBody = body;
+        f.deck = (p) => Math.max(flat(p), body.levelAt(...p) + clearance - f.lift);
+        reach = 4.5;
+      } else {
+        // Some bridge endpoints fall on bed cells rather than the crest of
+        // the banks. Keep the mapped deck slope and raise it as one piece.
+        if (body.name === "오리연못" || lowest >= 0.3) continue;
+        const original = f.deck,
+          rise = (f.drive ? 1.45 : 1.12) - lowest;
+        f.deck = (p) => original(p) + rise;
+        f.riverDeck = body;
+        reach = 14;
+      }
+      for (const end of [f.p[0], f.p[f.p.length - 1]]) abutments.set(end.join(","), { end, crossing: f, reach });
+    }
+    for (const f of ways) {
+      if (f.waterCrossing || f.bridge || f.tag.area) continue;
+      const joins = f.p.map((p) => abutments.get(p.join(","))).filter(Boolean);
+      if (!joins.length) continue;
+      f.waterCrossingAt = (p) => joins.some((j) => length(p, j.end) < 3);
+      f.deck = (p) => {
+        const terrain = flat(p);
+        let deck = terrain;
+        for (const j of joins) {
+          const t = Math.max(0, 1 - length(p, j.end) / j.reach);
+          deck = Math.max(deck, terrain + (j.crossing.height(j.end) - f.lift - terrain) * t);
+        }
+        return deck;
+      };
     }
     for (const a of map.areas) {
       if (a.p.length < 3) continue;
@@ -656,17 +732,20 @@
       const tAt = (p) => (p[0] - north[0]) * along[0] + (p[1] - north[1]) * along[1];
       const endN = tAt([110.4, 230.8]),
         endS = tAt([136.9, 284.3]),
-        water = flat([117, 249]);
+        water = K.waterAt(117, 249) ?? flat([117, 249]);
       const shoreN = Math.max(flat(north), water + 1.85),
         shoreS = Math.max(flat(south), water + 1.56);
+      const approach = 12;
       const profile = (t) => {
         if (t < endN) {
-          const u = Math.max(0, t / endN);
-          return flat(north) * (1 - u) + shoreN * u;
+          const u = Math.min(1, (endN - t) / approach);
+          const foot = endN - approach;
+          return shoreN * (1 - u) + flat([north[0] + along[0] * foot, north[1] + along[1] * foot]) * u;
         }
         if (t > endS) {
-          const u = Math.min(1, (t - endS) / (run - endS));
-          return shoreS * (1 - u) + flat(south) * u;
+          const u = Math.min(1, (t - endS) / approach);
+          const foot = endS + approach;
+          return shoreS * (1 - u) + flat([north[0] + along[0] * foot, north[1] + along[1] * foot]) * u;
         }
         return shoreN + ((shoreS - shoreN) * (t - endN)) / (endS - endN);
       };
@@ -688,7 +767,7 @@
             lateral = Math.abs(cross(north, south, p)) / run,
             ground = previous(p);
           if (inBridge) return profile(t);
-          const fade = Math.max(0, Math.min(1, (11.7 - lateral) / 1.5, t / 7, (run - t) / 7));
+          const fade = Math.max(0, Math.min(1, (11.7 - lateral) / 1.5, (t - endN + approach) / 6, (endS + approach - t) / 6));
           return ground + Math.max(0, profile(t) - ground) * fade;
         };
       }
@@ -903,7 +982,10 @@
         for (const h of humps.near([x, z, x, z])) {
           if (h.feat.layer === owner.layer && contains(h.p, x, z)) high += h.lift([x, z]);
         }
-      return owner ? { type: owner.type, surfaceY: high, bridge: !!owner.bridge } : null;
+      return owner ? {
+        type: owner.type, surfaceY: high, bridge: !!owner.bridge,
+        waterCrossing: !!(owner.waterCrossing || owner.waterCrossingAt?.([x, z]))
+      } : null;
     };
     function border(piece, edge, blockers, rail) {
       const f = piece.feat,
@@ -966,6 +1048,21 @@
           if (q.length >= 3) drape(q, (v) => o.feat.height(v) + 0.021, kind.white);
         }
       };
+      // Across the north approach the two pedestrian directions are marked
+      // by staggered bars. Keep their phase across the OSM node at the median.
+      if (f.geeseCrossing) {
+        const period = 0.94;
+        for (const side of [-1, 1]) {
+          const phase = side < 0 ? 0 : period / 2;
+          for (let j = Math.floor((start - phase) / period); j * period + phase < end; j++) {
+            const l = Math.max(start, j * period + phase), r = Math.min(end, j * period + phase + period / 2);
+            if (r <= l) continue;
+            const from = mix(a, b, (l - start) / (end - start)), to = mix(a, b, (r - start) / (end - start));
+            marking(band(from, to, side * 0.18, side * (half - 0.05)));
+          }
+        }
+        return;
+      }
       if (f.tag.markings === "lines" || f.tag.markings === "ladder") {
         for (const side of [-1, 1]) marking(band(a, b, side * half - 0.065, side * half + 0.065));
         if (f.tag.markings === "lines") return;
@@ -1076,6 +1173,51 @@
         line(1 - margin, shade, false, 0.125);
       }
     }
+    function fordStones(piece) {
+      const f = piece.feat,
+        weir = f.tag.waterway === "weir";
+      const mid = mix(piece.left[0], piece.right[0], 0.5),
+        end = mix(piece.left[1], piece.right[1], 0.5);
+      const start = piece.uv(mid)[1],
+        finish = piece.uv(end)[1],
+        span = finish - start;
+      if (span <= 0.01) return;
+      const at = (station, offset) => {
+        const t = (station - start) / span,
+          fraction = (offset / f.half + 1) * 0.5;
+        return mix(mix(...piece.left, t), mix(...piece.right, t), fraction);
+      };
+      if (weir) {
+        // Low broad crest on the downstream side of the Gapcheon crossing.
+        const lower = (p) => f.waterBody.levelAt(...p) - 0.15;
+        const top = (p) => f.waterBody.levelAt(...p) + 0.042;
+        const sill = [at(start, -0.68), at(finish, -0.68), at(finish, 1.22), at(start, 1.22)];
+        write(ccw(sill), top, kind.granite, uvWorld);
+        wall(at(start, 1.22), at(finish, 1.22), lower, top, kind.granite);
+      }
+      const pitch = f.length / Math.max(1, Math.round(f.length / (weir ? 1.1 : 0.9)));
+      for (let n = Math.floor(start / pitch); n * pitch < finish - 0.0001; n++) {
+        const lo = Math.max(start, n * pitch + 0.065),
+          hi = Math.min(finish, (n + 1) * pitch - 0.065);
+        if (hi <= lo + 0.004) continue;
+        const bevel = Math.min(0.075, (hi - lo) * 0.25),
+          half = f.half;
+        const ring = ccw([
+          at(lo, -half + bevel),
+          at(lo + bevel, -half),
+          at(hi - bevel, -half),
+          at(hi, -half + bevel),
+          at(hi, half - bevel),
+          at(hi - bevel, half),
+          at(lo + bevel, half),
+          at(lo, half - bevel)
+        ]);
+        const top = f.height;
+        const low = (p) => Math.min(top(p) - 0.05, Math.max(flat(p) - 0.04, f.waterBody.levelAt(...p) - 0.29));
+        write(ring, top, n % 5 === 0 ? kind.granite : kind.concrete, uvWorld);
+        for (let i = 0; i < ring.length; i++) wall(ring[(i + 1) % ring.length], ring[i], low, top, kind.granite);
+      }
+    }
     for (const piece of pieces) {
       const f = piece.feat,
         near = [...grid.near(piece.box)].filter((o) => o.feat !== f && o.feat.layer === f.layer);
@@ -1090,6 +1232,10 @@
           (f.synthetic && !o.feat.synthetic && !o.feat.drive) ||
           (!f.drive && !f.island && o.feat.tag.area && !f.tag.area)
       );
+      if (f.waterBody && piece.left) {
+        fordStones(piece);
+        continue;
+      }
       if (f.type === "steps" && piece.left) {
         stairs(piece, blockers);
         continue;
@@ -1104,6 +1250,7 @@
       for (const poly of cut(piece.p, blockers))
         for (const patch of rampPatches(poly, piece.ramps)) drape(patch, f.height, surface, piece.uv);
       if (f.drive) {
+        if (f.riverDeck && piece.left) for (const edge of [piece.left,piece.right]) border(piece,edge,[],true);
         laneLines(piece, near);
         continue;
       }

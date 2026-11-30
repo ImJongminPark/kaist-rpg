@@ -16,7 +16,7 @@
     recreation_ground: lawn,
     village_green: lawn,
     meadow: ["#91915f", "#db2400"],
-    grassland: lawn,
+    grassland: ["#566d42", "#cf3000"],
     grass: lawn,
     forest: woodland,
     wood: woodland,
@@ -333,7 +333,7 @@
       return clean.map((q) => new T.Vector2(...q));
     }
     for (const a of areas) {
-      if (!vectorKinds.has(a.t)) continue;
+      if (!vectorKinds.has(a.t) || a.t === "water") continue;
       const info = window.KaistRoadData.forArea(a),
         style = areaSurface(a, info);
       if (!style) continue;
@@ -385,7 +385,41 @@
     mesh.renderOrder = -1;
     K.scene.add(mesh);
   }
-  window.KaistCampusGround = function (K, D, geometry) {
+  // 갑천의 자연 초지는 짧게 깎은 캠퍼스 잔디와 달리, 물길 방향으로
+  // 짙은 관목과 밝은 풀밭이 이어진다. 마스크와 별도로 미터 단위 지표색만 바꾼다.
+  function floodplainGrass(pen, sx, sz) {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 192;
+    const ctx = canvas.getContext("2d"), grid = new Float32Array(32 * 32);
+    let seed = 5869;
+    for (let i = 0; i < grid.length; i++)
+      grid[i] = ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+    function noise(x, y, cols, rows) {
+      const sample = (u, v) => grid[(u & (cols - 1)) + (v & (rows - 1)) * 32];
+      const a = Math.floor(x), b = Math.floor(y);
+      const u = x - a, v = y - b, t = u * u * (3 - 2 * u), s = v * v * (3 - 2 * v);
+      return (1 - s) * ((1 - t) * sample(a, b) + t * sample(a + 1, b)) +
+        s * ((1 - t) * sample(a, b + 1) + t * sample(a + 1, b + 1));
+    }
+    const pixels = ctx.createImageData(192, 192);
+    for (let y = 0; y < 192; y++) for (let x = 0; x < 192; x++) {
+      // Both diagonal coordinates wrap at the texture edges. Vegetation bands
+      // follow the NE–SW channel, with shorter clearings breaking them up.
+      const across = (x + y) / 12, along = (x - y) / 48;
+      const v = .46 * noise(across, along, 16, 4) + .40 * noise(x / 24, y / 24, 8, 8)
+        + .14 * noise(x / 3, y / 3, 32, 32);
+      const i = (y * 192 + x) * 4;
+      pixels.data[i] = 43 + 60 * v;
+      pixels.data[i + 1] = 66 + 59 * v;
+      pixels.data[i + 2] = 36 + 39 * v;
+      pixels.data[i + 3] = 255;
+    }
+    ctx.putImageData(pixels, 0, 0);
+    const pattern = pen.createPattern(canvas, "repeat");
+    pattern.setTransform(new DOMMatrix().scale(sx, sz));
+    return pattern;
+  }
+  window.KaistCampusGround = function (K, D, geometry, waterBodies) {
     const T = K.T,
       [x0, z0, x1, z1] = D.bounds,
       w = K.mobile ? 1024 : 2048,
@@ -402,6 +436,11 @@
       maskPen = mask.getContext("2d");
     const sx = w / (x1 - x0),
       sz = h / (z1 - z0);
+    const riverGrass = floodplainGrass(overviewPen, sx, sz);
+    const riverbankNodes = new Set(waterBodies.filter(b => b.name === "갑천" || b.name === "유성천")
+      .flatMap(b => b.outer.map(p => p.join(","))));
+    const floodParks = new Set(D.a.filter(a => a.t === "recreation_ground" &&
+      a.p.some(p => riverbankNodes.has(p.join(",")))));
     const order = Object.keys(surfaces);
     const areas = D.a
       .filter((a) => surfaces[a.t] || northAthletics(a))
@@ -425,6 +464,17 @@
         ctx.fillRect(0, 0, w, h);
         if (image) ctx.drawImage(image, 0, 0, w, h);
       }
+      // Grassy floodbanks visible beside the low-water channels. The mapped
+      // paths, sports grounds and individual land-cover parcels override this.
+      for (const body of waterBodies) {
+        if (!["탄동천","갑천","유성천"].includes(body.name)) continue;
+        const outline=path([body.outer,...body.holes]);
+        for(const [pen,style] of [[overviewPen,"#808b5a"],[maskPen,"#ef1000"]]) {
+          pen.strokeStyle=style;pen.lineJoin="round";
+          pen.lineWidth=(body.name==="탄동천"?15:9)*sx;
+          pen.stroke(outline);
+        }
+      }
       for (const a of areas) {
         const info = window.KaistRoadData.forArea(a),
           style = areaSurface(a, info);
@@ -432,8 +482,14 @@
         const holes = info.holes || [],
           ring = path([a.p, ...holes]);
         if (!vectorKinds.has(a.t)) {
-          overviewPen.fillStyle = style[0];
+          overviewPen.fillStyle = a.t === "grassland" ? riverGrass : style[0];
           overviewPen.fill(ring, "evenodd");
+          if (floodParks.has(a)) {
+            overviewPen.globalAlpha = .72;
+            overviewPen.fillStyle = riverGrass;
+            overviewPen.fill(ring, "evenodd");
+            overviewPen.globalAlpha = 1;
+          }
           maskPen.fillStyle = style[1];
           maskPen.fill(ring, "evenodd");
         }
@@ -444,7 +500,7 @@
           maskPen.fillStyle = lawn[1];
           maskPen.fill(island);
         }
-        if (a.t === "water" && holes.length) {
+        if (info.water === "pond" && holes.length) {
           const islands = path(holes);
           overviewPen.fillStyle = woodland[0];
           overviewPen.fill(islands);
@@ -452,21 +508,12 @@
           maskPen.fill(islands);
         }
       }
-      for (const r of D.r)
-        if (r.t === "waterway" && !r.tu && r.p.length > 1) {
-          const stream = new Path2D();
-          r.p.forEach(([x, z], i) => stream[i ? "lineTo" : "moveTo"]((x - x0) * sx, (z - z0) * sz));
-          for (const [ctx, color] of [
-            [overviewPen, pond[0]],
-            [maskPen, pond[1]]
-          ]) {
-            ctx.strokeStyle = color;
-            ctx.lineWidth = 2.8 * sx;
-            ctx.lineCap = "round";
-            ctx.lineJoin = "round";
-            ctx.stroke(stream);
-          }
-        }
+      // Pale, unmarked earth court between the east bank paths (aerial survey).
+      const earthCourt = path([[[528,598],[611,543],[640,580],[556,642]]]);
+      overviewPen.fillStyle = "#baa886";
+      overviewPen.fill(earthCourt);
+      maskPen.fillStyle = "#00ed00";
+      maskPen.fill(earthCourt);
     }
     paint();
     const map = new T.CanvasTexture(overview),
@@ -588,6 +635,7 @@
     ground.renderOrder = -2;
     K.scene.add(ground);
     K.ground = ground;
+    window.KaistCampusWater.draw(K,waterBodies);
     hardSurfaces(K, areas, parcels);
     drawGroundLines(K, D);
 

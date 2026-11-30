@@ -4,6 +4,8 @@
 
 주변 건물이나 나무에 가린 면은 대상 외관과 지면만 켜서 촬영했다. 여러 동에 걸치는 현관과 무대는 전체 장면을 사용했다. 항공사진과 비교한 전경은 북쪽이 위다. 학생은 main에서 기존 모델, 현재 브랜치에서 발바닥부터 머리 끝까지 1.75m인 기본 모델이다.
 
+각 건물에 연결한 여섯 시점은 윗줄 왼쪽부터 동·서·남, 아랫줄 왼쪽부터 북·상공·보행자 높이다.
+
 사진에서 주요 입면을 확인한 곳은 27개, 일부 면만 보이는 곳은 12개, 항공 윤곽으로 확인한 곳은 5개다. 실제 사진은 촬영 위치가 다를 수 있다.
 
 ## E1 KAIST 정문 경비실
@@ -14,7 +16,7 @@
 | --- | --- | --- |
 | [![E1 KAIST 정문 경비실 main](img/501-main.webp)](img/501-main.webp) | [![E1 KAIST 정문 경비실 branch](img/501-branch.webp)](img/501-branch.webp) | [![E1 KAIST 정문 경비실 실제 사진](https://panorama.pstatic.net/image/KQshS5dAoBVaETqFFh-5_Q/512/T/f)](https://map.naver.com/p?p=KQshS5dAoBVaETqFFh-5_Q,323.80,0,90,Float) |
 
-[네이버 거리뷰](https://map.naver.com/p?p=KQshS5dAoBVaETqFFh-5_Q,323.80,0,90,Float) · [지도 외곽선](https://www.openstreetmap.org/way/1524542406)
+[현재 브랜치 여섯 시점](views/501.webp) · [네이버 거리뷰](https://map.naver.com/p?p=KQshS5dAoBVaETqFFh-5_Q,323.80,0,90,Float) · [지도 외곽선](https://www.openstreetmap.org/way/1524542406)
 
 ## E2 산업경영학동
 
@@ -24,7 +26,7 @@
 | --- | --- | --- |
 | [![E2 산업경영학동 main](img/319-main.webp)](img/319-main.webp) | [![E2 산업경영학동 branch](img/319-branch.webp)](img/319-branch.webp) | [![E2 산업경영학동 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=62)](https://www.kaist.ac.kr/site/map/index.html?mng_no=62) |
 
-[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=62) · [지도 외곽선](https://www.openstreetmap.org/way/543300590)
+[현재 브랜치 여섯 시점](views/319.webp) · [KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=62) · [지도 외곽선](https://www.openstreetmap.org/way/543300590)
 
 ## E2-1 지식서비스공학과
 
@@ -34,7 +36,7 @@
 | --- | --- | --- |
 | [![E2-1 지식서비스공학과 main](img/320-main.webp)](img/320-main.webp) | [![E2-1 지식서비스공학과 branch](img/320-branch.webp)](img/320-branch.webp) | [![E2-1 지식서비스공학과 실제 사진](https://panorama.pstatic.net/image/k2GlFhrNDN5dtPMXAj16Rw/512/T/f)](https://map.naver.com/p?c=17.00,0,0,0,dh&p=k2GlFhrNDN5dtPMXAj16Rw,355,8,80,Float) |
 
-[네이버 거리뷰](https://map.naver.com/p?c=17.00,0,0,0,dh&p=k2GlFhrNDN5dtPMXAj16Rw,355,8,80,Float) · [지도 외곽선](https://www.openstreetmap.org/way/543300592)
+[현재 브랜치 여섯 시점](views/320.webp) · [네이버 거리뷰](https://map.naver.com/p?c=17.00,0,0,0,dh&p=k2GlFhrNDN5dtPMXAj16Rw,355,8,80,Float) · [지도 외곽선](https://www.openstreetmap.org/way/543300592)
 
 ## E2-2 산업및시스템공학과
 
@@ -44,7 +46,7 @@
 | --- | --- | --- |
 | [![E2-2 산업및시스템공학과 main](img/14-main.webp)](img/14-main.webp) | [![E2-2 산업및시스템공학과 branch](img/14-branch.webp)](img/14-branch.webp) | [![E2-2 산업및시스템공학과 실제 사진](https://panorama.pstatic.net/image/rfkpXEjjGSefj8pN2itrPQ/512/T/l)](https://map.naver.com/p?c=17.00,0,0,0,dh&p=rfkpXEjjGSefj8pN2itrPQ,230,8,80,Float) |
 
-[네이버 거리뷰](https://map.naver.com/p?c=17.00,0,0,0,dh&p=rfkpXEjjGSefj8pN2itrPQ,230,8,80,Float)
+[현재 브랜치 여섯 시점](views/14.webp) · [네이버 거리뷰](https://map.naver.com/p?c=17.00,0,0,0,dh&p=rfkpXEjjGSefj8pN2itrPQ,230,8,80,Float)
 
 ## E3 정보전자공학동
 
@@ -54,7 +56,7 @@
 | --- | --- | --- |
 | [![E3 정보전자공학동 main](img/321-main.webp)](img/321-main.webp) | [![E3 정보전자공학동 branch](img/321-branch.webp)](img/321-branch.webp) | [![E3 정보전자공학동 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=63)](https://www.kaist.ac.kr/site/map/index.html?mng_no=63) |
 
-[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=63) · [지도 외곽선](https://www.openstreetmap.org/way/543304599)
+[현재 브랜치 여섯 시점](views/321.webp) · [KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=63) · [지도 외곽선](https://www.openstreetmap.org/way/543304599)
 
 ## E3-1 전산학부
 
@@ -64,7 +66,7 @@
 | --- | --- | --- |
 | [![E3-1 전산학부 main](img/326-main.webp)](img/326-main.webp) | [![E3-1 전산학부 branch](img/326-branch.webp)](img/326-branch.webp) | [![E3-1 전산학부 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=202)](https://www.kaist.ac.kr/site/map/index.html?mng_no=202) |
 
-[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=202) · [지도 외곽선](https://www.openstreetmap.org/way/543304604)
+[현재 브랜치 여섯 시점](views/326.webp) · [KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=202) · [지도 외곽선](https://www.openstreetmap.org/way/543304604)
 
 ## E3-2 전기및전자공학부
 
@@ -74,7 +76,7 @@
 | --- | --- | --- |
 | [![E3-2 전기및전자공학부 main](img/324-main.webp)](img/324-main.webp) | [![E3-2 전기및전자공학부 branch](img/324-branch.webp)](img/324-branch.webp) | [![E3-2 전기및전자공학부 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=203)](https://www.kaist.ac.kr/site/map/index.html?mng_no=203) |
 
-[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=203) · [지도 외곽선](https://www.openstreetmap.org/way/543304602)
+[현재 브랜치 여섯 시점](views/324.webp) · [KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=203) · [지도 외곽선](https://www.openstreetmap.org/way/543304602)
 
 ## E3-3 미래융합소자동
 
@@ -84,7 +86,7 @@
 | --- | --- | --- |
 | [![E3-3 미래융합소자동 main](img/18-main.webp)](img/18-main.webp) | [![E3-3 미래융합소자동 branch](img/18-branch.webp)](img/18-branch.webp) | [![E3-3 미래융합소자동 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=204)](https://www.kaist.ac.kr/site/map/index.html?mng_no=204) |
 
-[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=204) · [지도 외곽선](https://www.openstreetmap.org/way/49931564)
+[현재 브랜치 여섯 시점](views/18.webp) · [KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=204) · [지도 외곽선](https://www.openstreetmap.org/way/49931564)
 
 ## E3-4 새늘동
 
@@ -94,7 +96,7 @@
 | --- | --- | --- |
 | [![E3-4 새늘동 main](img/17-main.webp)](img/17-main.webp) | [![E3-4 새늘동 branch](img/17-branch.webp)](img/17-branch.webp) | [![E3-4 새늘동 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=221)](https://www.kaist.ac.kr/site/map/index.html?mng_no=221) |
 
-[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=221) · [지도 외곽선](https://www.openstreetmap.org/way/49931563)
+[현재 브랜치 여섯 시점](views/17.webp) · [KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=221) · [지도 외곽선](https://www.openstreetmap.org/way/49931563)
 
 ## E3-5 크래프톤SoC빌딩
 
@@ -104,7 +106,7 @@
 | --- | --- | --- |
 | [![E3-5 크래프톤SoC빌딩 main](img/503-main.webp)](img/503-main.webp) | [![E3-5 크래프톤SoC빌딩 branch](img/503-branch.webp)](img/503-branch.webp) | [![E3-5 크래프톤SoC빌딩 실제 사진](https://news.kaist.ac.kr/_prog/download/?editor_image=/images/000096/photo1.jpg_1.jpg)](https://news.kaist.ac.kr/news/html/news/?mng_no=46670&mode=V) |
 
-[KAIST 준공 사진](https://news.kaist.ac.kr/news/html/news/?mng_no=46670&mode=V) · [지도 외곽선](https://www.openstreetmap.org/way/1524577593)
+[현재 브랜치 여섯 시점](views/503.webp) · [KAIST 준공 사진](https://news.kaist.ac.kr/news/html/news/?mng_no=46670&mode=V) · [지도 외곽선](https://www.openstreetmap.org/way/1524577593)
 
 ## E3 북측 연결부
 
@@ -114,7 +116,7 @@
 | --- | --- | --- |
 | [![E3 북측 연결부 main](img/322-main.webp)](img/322-main.webp) | [![E3 북측 연결부 branch](img/322-branch.webp)](img/322-branch.webp) | [![E3 북측 연결부 실제 사진](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=127.36448189%2C36.36851412%2C127.36490582%2C36.36885778&bboxSR=4326&imageSR=3857&format=jpg&size=140%2C140&f=image)](https://www.arcgis.com/apps/mapviewer/index.html?center=127.3646939,36.3686859&level=19&basemap=satellite) |
 
-[Esri 항공사진](https://www.arcgis.com/apps/mapviewer/index.html?center=127.3646939,36.3686859&level=19&basemap=satellite) · [지도 외곽선](https://www.openstreetmap.org/way/543304600)
+[현재 브랜치 여섯 시점](views/322.webp) · [Esri 항공사진](https://www.arcgis.com/apps/mapviewer/index.html?center=127.3646939,36.3686859&level=19&basemap=satellite) · [지도 외곽선](https://www.openstreetmap.org/way/543304600)
 
 ## E3 연구동 사이 연결부
 
@@ -124,7 +126,7 @@
 | --- | --- | --- |
 | [![E3 연구동 사이 연결부 main](img/325-main.webp)](img/325-main.webp) | [![E3 연구동 사이 연결부 branch](img/325-branch.webp)](img/325-branch.webp) | [![E3 연구동 사이 연결부 실제 사진](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=127.36508970%2C36.36859942%2C127.36569366%2C36.36908901&bboxSR=4326&imageSR=3857&format=jpg&size=200%2C200&f=image)](https://www.arcgis.com/apps/mapviewer/index.html?center=127.3653917,36.3688442&level=19&basemap=satellite) |
 
-[Esri 항공사진](https://www.arcgis.com/apps/mapviewer/index.html?center=127.3653917,36.3688442&level=19&basemap=satellite) · [지도 외곽선](https://www.openstreetmap.org/way/543304603)
+[현재 브랜치 여섯 시점](views/325.webp) · [Esri 항공사진](https://www.arcgis.com/apps/mapviewer/index.html?center=127.3653917,36.3688442&level=19&basemap=satellite) · [지도 외곽선](https://www.openstreetmap.org/way/543304603)
 
 ## E3 동측 연결동
 
@@ -134,7 +136,7 @@
 | --- | --- | --- |
 | [![E3 동측 연결동 main](img/327-main.webp)](img/327-main.webp) | [![E3 동측 연결동 branch](img/327-branch.webp)](img/327-branch.webp) | [![E3 동측 연결동 실제 사진](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=127.36540320%2C36.36817662%2C127.36608859%2C36.36873223&bboxSR=4326&imageSR=3857&format=jpg&size=227%2C227&f=image)](https://www.arcgis.com/apps/mapviewer/index.html?center=127.3657459,36.3684544&level=19&basemap=satellite) |
 
-[Esri 항공사진](https://www.arcgis.com/apps/mapviewer/index.html?center=127.3657459,36.3684544&level=19&basemap=satellite) · [지도 외곽선](https://www.openstreetmap.org/way/543304606)
+[현재 브랜치 여섯 시점](views/327.webp) · [Esri 항공사진](https://www.arcgis.com/apps/mapviewer/index.html?center=127.3657459,36.3684544&level=19&basemap=satellite) · [지도 외곽선](https://www.openstreetmap.org/way/543304606)
 
 ## E3 북측 별동
 
@@ -144,17 +146,17 @@
 | --- | --- | --- |
 | [![E3 북측 별동 main](img/323-main.webp)](img/323-main.webp) | [![E3 북측 별동 branch](img/323-branch.webp)](img/323-branch.webp) | [![E3 북측 별동 실제 사진](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=127.36450696%2C36.36843406%2C127.36561260%2C36.36933033&bboxSR=4326&imageSR=3857&format=jpg&size=367%2C367&f=image)](https://www.arcgis.com/apps/mapviewer/index.html?center=127.3650598,36.3688822&level=19&basemap=satellite) |
 
-[Esri 항공사진](https://www.arcgis.com/apps/mapviewer/index.html?center=127.3650598,36.3688822&level=19&basemap=satellite) · [지도 외곽선](https://www.openstreetmap.org/way/543304601)
+[현재 브랜치 여섯 시점](views/323.webp) · [Esri 항공사진](https://www.arcgis.com/apps/mapviewer/index.html?center=127.3650598,36.3688822&level=19&basemap=satellite) · [지도 외곽선](https://www.openstreetmap.org/way/543304601)
 
 ## E4 홍&박 KI빌딩
 
-연못 쪽 1·2층 기둥과 경사로 위로 3개 유리층이 돌출한다. 게임에서 보행 높이와 지붕 채광부를 확인했다. 넓은 대지에서 기둥 하부의 노출 높이는 지형에 따라 다르다.
+간삼건축 전경과 근접 사진에서 확인한 연못 쪽 흰 2층 회랑, 넓은 계단과 원기둥, 그 위 3개 유리층을 대조했다. 유리 색은 층 사이에서 세로로 이어지고 일부 환기창은 밖으로 열린다. 지붕 채광창과 녹색 옥상의 설비 군은 항공사진으로 위치를 맞췄다. 처마 밑 그늘과 수목 뒤는 일부 가려진다.
 
 | main | 현재 브랜치 | 실제 사진 · 외관 |
 | --- | --- | --- |
 | [![E4 홍&박 KI빌딩 main](img/403-main.webp)](img/403-main.webp) | [![E4 홍&박 KI빌딩 branch](img/403-branch.webp)](img/403-branch.webp) | [![E4 홍&박 KI빌딩 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=5)](https://www.kaist.ac.kr/site/map/index.html?mng_no=5) |
 
-[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=5) · [지도 외곽선](https://www.openstreetmap.org/way/687286872)
+[현재 브랜치 여섯 시점](views/403.webp) · [KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=5) · [지도 외곽선](https://www.openstreetmap.org/way/687286872)
 
 ## E5 교직원회관
 
@@ -164,7 +166,7 @@
 | --- | --- | --- |
 | [![E5 교직원회관 main](img/54-main.webp)](img/54-main.webp) | [![E5 교직원회관 branch](img/54-branch.webp)](img/54-branch.webp) | [![E5 교직원회관 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=6)](https://www.kaist.ac.kr/site/map/index.html?mng_no=6) |
 
-[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=6) · [지도 외곽선](https://www.openstreetmap.org/way/78058737)
+[현재 브랜치 여섯 시점](views/54.webp) · [KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=6) · [지도 외곽선](https://www.openstreetmap.org/way/78058737)
 
 ## E6 자연과학동
 
@@ -174,7 +176,7 @@
 | --- | --- | --- |
 | [![E6 자연과학동 main](img/83-main.webp)](img/83-main.webp) | [![E6 자연과학동 branch](img/83-branch.webp)](img/83-branch.webp) | [![E6 자연과학동 실제 사진](https://panorama.pstatic.net/image/txbjV5-DtZFiOkFSoOGMcg/512/T/l)](https://map.naver.com/p?c=17.00,0,0,0,dh&p=txbjV5-DtZFiOkFSoOGMcg,321,8,80,Float) |
 
-[네이버 거리뷰](https://map.naver.com/p?c=17.00,0,0,0,dh&p=txbjV5-DtZFiOkFSoOGMcg,321,8,80,Float) · [추가 참고 자료](https://mathsci.kaist.ac.kr/newsletter/wp-content/uploads/2022/06/15%ED%98%B8-2022%EB%85%84-5%EC%9B%94-%ED%99%88%ED%8E%98%EC%9D%B4%EC%A7%80-%EC%97%85%EB%A1%9C%EB%93%9C%EC%9A%A9.pdf) · [지도 외곽선](https://www.openstreetmap.org/way/223624108)
+[현재 브랜치 여섯 시점](views/83.webp) · [네이버 거리뷰](https://map.naver.com/p?c=17.00,0,0,0,dh&p=txbjV5-DtZFiOkFSoOGMcg,321,8,80,Float) · [추가 참고 자료](https://mathsci.kaist.ac.kr/newsletter/wp-content/uploads/2022/06/15%ED%98%B8-2022%EB%85%84-5%EC%9B%94-%ED%99%88%ED%8E%98%EC%9D%B4%EC%A7%80-%EC%97%85%EB%A1%9C%EB%93%9C%EC%9A%A9.pdf) · [지도 외곽선](https://www.openstreetmap.org/way/223624108)
 
 ## E6-1 수리과학과
 
@@ -184,7 +186,7 @@
 | --- | --- | --- |
 | [![E6-1 수리과학과 main](img/16-main.webp)](img/16-main.webp) | [![E6-1 수리과학과 branch](img/16-branch.webp)](img/16-branch.webp) | [![E6-1 수리과학과 실제 사진](https://panorama.pstatic.net/image/iPHiQjA7pE3O0K8vs_Pm0w/512/T/l)](https://map.naver.com/p?c=17.00,0,0,0,dh&p=iPHiQjA7pE3O0K8vs_Pm0w,9,8,80,Float) |
 
-[네이버 거리뷰](https://map.naver.com/p?c=17.00,0,0,0,dh&p=iPHiQjA7pE3O0K8vs_Pm0w,9,8,80,Float) · [추가 참고 자료](https://mathsci.kaist.ac.kr/newsletter/wp-content/uploads/2022/06/15%ED%98%B8-2022%EB%85%84-5%EC%9B%94-%ED%99%88%ED%8E%98%EC%9D%B4%EC%A7%80-%EC%97%85%EB%A1%9C%EB%93%9C%EC%9A%A9.pdf) · [지도 외곽선](https://www.openstreetmap.org/way/49931562)
+[현재 브랜치 여섯 시점](views/16.webp) · [네이버 거리뷰](https://map.naver.com/p?c=17.00,0,0,0,dh&p=iPHiQjA7pE3O0K8vs_Pm0w,9,8,80,Float) · [추가 참고 자료](https://mathsci.kaist.ac.kr/newsletter/wp-content/uploads/2022/06/15%ED%98%B8-2022%EB%85%84-5%EC%9B%94-%ED%99%88%ED%8E%98%EC%9D%B4%EC%A7%80-%EC%97%85%EB%A1%9C%EB%93%9C%EC%9A%A9.pdf) · [지도 외곽선](https://www.openstreetmap.org/way/49931562)
 
 ## E6-2 물리학과
 
@@ -194,7 +196,7 @@
 | --- | --- | --- |
 | [![E6-2 물리학과 main](img/47-main.webp)](img/47-main.webp) | [![E6-2 물리학과 branch](img/47-branch.webp)](img/47-branch.webp) | [![E6-2 물리학과 실제 사진](https://panorama.pstatic.net/image/RKWwGUNMabqfn77UYWrOLw/512/T/l)](https://map.naver.com/p?c=17.00,0,0,0,dh&p=RKWwGUNMabqfn77UYWrOLw,57,8,80,Float) |
 
-[네이버 거리뷰](https://map.naver.com/p?c=17.00,0,0,0,dh&p=RKWwGUNMabqfn77UYWrOLw,57,8,80,Float) · [지도 외곽선](https://www.openstreetmap.org/way/78058730)
+[현재 브랜치 여섯 시점](views/47.webp) · [네이버 거리뷰](https://map.naver.com/p?c=17.00,0,0,0,dh&p=RKWwGUNMabqfn77UYWrOLw,57,8,80,Float) · [지도 외곽선](https://www.openstreetmap.org/way/78058730)
 
 ## E6-3 생명과학과
 
@@ -204,7 +206,7 @@
 | --- | --- | --- |
 | [![E6-3 생명과학과 main](img/46-main.webp)](img/46-main.webp) | [![E6-3 생명과학과 branch](img/46-branch.webp)](img/46-branch.webp) | [![E6-3 생명과학과 실제 사진](https://panorama.pstatic.net/image/vR_V8rqlV6ChoZ_mDphCEw/512/T/l)](https://map.naver.com/p?c=17.00,0,0,0,dh&p=vR_V8rqlV6ChoZ_mDphCEw,332,8,80,Float) |
 
-[네이버 거리뷰](https://map.naver.com/p?c=17.00,0,0,0,dh&p=vR_V8rqlV6ChoZ_mDphCEw,332,8,80,Float) · [지도 외곽선](https://www.openstreetmap.org/way/78058729)
+[현재 브랜치 여섯 시점](views/46.webp) · [네이버 거리뷰](https://map.naver.com/p?c=17.00,0,0,0,dh&p=vR_V8rqlV6ChoZ_mDphCEw,332,8,80,Float) · [지도 외곽선](https://www.openstreetmap.org/way/78058729)
 
 ## E6-4 화학과
 
@@ -214,7 +216,7 @@
 | --- | --- | --- |
 | [![E6-4 화학과 main](img/48-main.webp)](img/48-main.webp) | [![E6-4 화학과 branch](img/48-branch.webp)](img/48-branch.webp) | [![E6-4 화학과 실제 사진](https://panorama.pstatic.net/image/ldSUrvpB1oPzh1g5zi2vcw/512/T/r)](https://map.naver.com/p?p=ldSUrvpB1oPzh1g5zi2vcw,178.2,-2.1,42.4,Float) |
 
-[네이버 거리뷰](https://map.naver.com/p?p=ldSUrvpB1oPzh1g5zi2vcw,178.2,-2.1,42.4,Float) · [지도 외곽선](https://www.openstreetmap.org/way/78058731)
+[현재 브랜치 여섯 시점](views/48.webp) · [네이버 거리뷰](https://map.naver.com/p?p=ldSUrvpB1oPzh1g5zi2vcw,178.2,-2.1,42.4,Float) · [지도 외곽선](https://www.openstreetmap.org/way/78058731)
 
 ## E6-5 궁리실험관
 
@@ -224,17 +226,17 @@
 | --- | --- | --- |
 | [![E6-5 궁리실험관 main](img/49-main.webp)](img/49-main.webp) | [![E6-5 궁리실험관 branch](img/49-branch.webp)](img/49-branch.webp) | [![E6-5 궁리실험관 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=231)](https://www.kaist.ac.kr/site/map/index.html?mng_no=231) |
 
-[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=231) · [지도 외곽선](https://www.openstreetmap.org/way/78058732)
+[현재 브랜치 여섯 시점](views/49.webp) · [KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=231) · [지도 외곽선](https://www.openstreetmap.org/way/78058732)
 
 ## E6-6 기초과학동
 
-기초과학동 금속 스크린과 층별 수평 창은 화학과에서 바라본 전경과 대조했다. 6층 창띠와 1층 사람 높이를 확인했다. 자료가 잘린 반대편 하부는 근사했다.
+북쪽 거리뷰의 은빛 세로 핀, 반대편 화학과 전경의 파란 가로 차양과 동쪽 분홍 석재 벽의 세로 틈을 구분했다. 사진에 잘린 뒤편 하부와 루버 단면은 추정했다.
 
 | main | 현재 브랜치 | 실제 사진 · 부분 |
 | --- | --- | --- |
 | [![E6-6 기초과학동 main](img/170-main.webp)](img/170-main.webp) | [![E6-6 기초과학동 branch](img/170-branch.webp)](img/170-branch.webp) | [![E6-6 기초과학동 실제 사진](https://chem.kaist.ac.kr/public/images/sub/sub01/campusmap/building/img02.jpg)](https://chem.kaist.ac.kr/map) |
 
-[KAIST 화학과 사진](https://chem.kaist.ac.kr/map) · [지도 외곽선](https://www.openstreetmap.org/way/476920766)
+[현재 브랜치 여섯 시점](views/170.webp) · [KAIST 화학과 사진](https://chem.kaist.ac.kr/map) · [지도 외곽선](https://www.openstreetmap.org/way/476920766)
 
 ## E7 의과학연구센터
 
@@ -244,7 +246,7 @@
 | --- | --- | --- |
 | [![E7 의과학연구센터 main](img/55-main.webp)](img/55-main.webp) | [![E7 의과학연구센터 branch](img/55-branch.webp)](img/55-branch.webp) | [![E7 의과학연구센터 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=64)](https://www.kaist.ac.kr/site/map/index.html?mng_no=64) |
 
-[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=64) · [지도 외곽선](https://www.openstreetmap.org/way/78058738)
+[현재 브랜치 여섯 시점](views/55.webp) · [KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=64) · [지도 외곽선](https://www.openstreetmap.org/way/78058738)
 
 ## E8 세종관
 
@@ -254,17 +256,17 @@
 | --- | --- | --- |
 | [![E8 세종관 main](img/69-main.webp)](img/69-main.webp) | [![E8 세종관 branch](img/69-branch.webp)](img/69-branch.webp) | [![E8 세종관 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=9)](https://www.kaist.ac.kr/site/map/index.html?mng_no=9) |
 
-[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=9) · [지도 외곽선](https://www.openstreetmap.org/way/78058763)
+[현재 브랜치 여섯 시점](views/69.webp) · [KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=9) · [지도 외곽선](https://www.openstreetmap.org/way/78058763)
 
 ## E9 학술문화관
 
-연못 쪽으로 긴 쐐기 모양 열람실이 돌출하고 어두운 단부 유리가 깊이 들어간다. 하부 보행층 기둥, 사람과 돌출 매스의 높이 차이를 전체 전경에서 비교했다.
+연못 쪽 돌출 열람실에는 깊은 끝창과 경사진 밑면이 보인다. 흰 격자 개구부의 깊이, 아래층의 기둥과 난간, 반대쪽 동판 벽의 작은 사각 창은 설계자 사진에서 확인했다. 상공 사진을 따라 지붕에 반복 채광 띠를 배치했다. 격자와 작은 창의 수는 사진상 비례로 맞췄다.
 
 | main | 현재 브랜치 | 실제 사진 · 외관 |
 | --- | --- | --- |
 | [![E9 학술문화관 main](img/466-main.webp)](img/466-main.webp) | [![E9 학술문화관 branch](img/466-branch.webp)](img/466-branch.webp) | [![E9 학술문화관 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=10)](https://www.kaist.ac.kr/site/map/index.html?mng_no=10) |
 
-[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=10) · [지도 외곽선](https://www.openstreetmap.org/way/1215432908)
+[현재 브랜치 여섯 시점](views/466.webp) · [KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=10) · [지도 외곽선](https://www.openstreetmap.org/way/1215432908)
 
 ## E10 중앙창고
 
@@ -274,7 +276,7 @@
 | --- | --- | --- |
 | [![E10 중앙창고 main](img/53-main.webp)](img/53-main.webp) | [![E10 중앙창고 branch](img/53-branch.webp)](img/53-branch.webp) | [![E10 중앙창고 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=11)](https://www.kaist.ac.kr/site/map/index.html?mng_no=11) |
 
-[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=11) · [지도 외곽선](https://www.openstreetmap.org/way/78058736)
+[현재 브랜치 여섯 시점](views/53.webp) · [KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=11) · [지도 외곽선](https://www.openstreetmap.org/way/78058736)
 
 ## E10 부속 창고
 
@@ -284,7 +286,7 @@ L자 작은 창고 전면의 낮은 문 두 개와 각 문 위 작은 차양이 
 | --- | --- | --- |
 | [![E10 부속 창고 main](img/514-main.webp)](img/514-main.webp) | [![E10 부속 창고 branch](img/514-branch.webp)](img/514-branch.webp) | [![E10 부속 창고 실제 사진](https://panorama.pstatic.net/image/UBB2cMg7KSTf4w3P-3LnLw/512/T/r)](https://map.naver.com/p?c=17.00,0,0,0,dh&p=UBB2cMg7KSTf4w3P-3LnLw,38,8,80,Float) |
 
-[네이버 거리뷰](https://map.naver.com/p?c=17.00,0,0,0,dh&p=UBB2cMg7KSTf4w3P-3LnLw,38,8,80,Float) · [지도 외곽선](https://www.openstreetmap.org/way/1525077033)
+[현재 브랜치 여섯 시점](views/514.webp) · [네이버 거리뷰](https://map.naver.com/p?c=17.00,0,0,0,dh&p=UBB2cMg7KSTf4w3P-3LnLw,38,8,80,Float) · [지도 외곽선](https://www.openstreetmap.org/way/1525077033)
 
 ## E11 창의학습관
 
@@ -294,7 +296,7 @@ L자 작은 창고 전면의 낮은 문 두 개와 각 문 위 작은 차양이 
 | --- | --- | --- |
 | [![E11 창의학습관 main](img/65-main.webp)](img/65-main.webp) | [![E11 창의학습관 branch](img/65-branch.webp)](img/65-branch.webp) | [![E11 창의학습관 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=12)](https://www.kaist.ac.kr/site/map/index.html?mng_no=12) |
 
-[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=12) · [지도 외곽선](https://www.openstreetmap.org/way/78058753)
+[현재 브랜치 여섯 시점](views/65.webp) · [KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=12) · [지도 외곽선](https://www.openstreetmap.org/way/78058753)
 
 ## E12 중앙기계실
 
@@ -304,7 +306,7 @@ L자 작은 창고 전면의 낮은 문 두 개와 각 문 위 작은 차양이 
 | --- | --- | --- |
 | [![E12 중앙기계실 main](img/52-main.webp)](img/52-main.webp) | [![E12 중앙기계실 branch](img/52-branch.webp)](img/52-branch.webp) | [![E12 중앙기계실 실제 사진](https://panorama.pstatic.net/image/efZ9MznKVRB81DnrCvm42w/512/T/l)](https://map.naver.com/p?c=17.00,0,0,0,dh&p=efZ9MznKVRB81DnrCvm42w,135,8,80,Float) |
 
-[네이버 거리뷰](https://map.naver.com/p?c=17.00,0,0,0,dh&p=efZ9MznKVRB81DnrCvm42w,135,8,80,Float) · [지도 외곽선](https://www.openstreetmap.org/way/78058735)
+[현재 브랜치 여섯 시점](views/52.webp) · [네이버 거리뷰](https://map.naver.com/p?c=17.00,0,0,0,dh&p=efZ9MznKVRB81DnrCvm42w,135,8,80,Float) · [지도 외곽선](https://www.openstreetmap.org/way/78058735)
 
 ## E13 인공위성연구센터
 
@@ -314,7 +316,7 @@ L자 작은 창고 전면의 낮은 문 두 개와 각 문 위 작은 차양이 
 | --- | --- | --- |
 | [![E13 인공위성연구센터 main](img/51-main.webp)](img/51-main.webp) | [![E13 인공위성연구센터 branch](img/51-branch.webp)](img/51-branch.webp) | [![E13 인공위성연구센터 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=67)](https://www.kaist.ac.kr/site/map/index.html?mng_no=67) |
 
-[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=67) · [지도 외곽선](https://www.openstreetmap.org/way/78058734)
+[현재 브랜치 여섯 시점](views/51.webp) · [KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=67) · [지도 외곽선](https://www.openstreetmap.org/way/78058734)
 
 ## E14 본관
 
@@ -324,7 +326,7 @@ L자 작은 창고 전면의 낮은 문 두 개와 각 문 위 작은 차양이 
 | --- | --- | --- |
 | [![E14 본관 main](img/26-main.webp)](img/26-main.webp) | [![E14 본관 branch](img/26-branch.webp)](img/26-branch.webp) | [![E14 본관 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=13)](https://www.kaist.ac.kr/site/map/index.html?mng_no=13) |
 
-[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=13) · [지도 외곽선](https://www.openstreetmap.org/way/49931915)
+[현재 브랜치 여섯 시점](views/26.webp) · [KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=13) · [지도 외곽선](https://www.openstreetmap.org/way/49931915)
 
 ## E15 대강당
 
@@ -334,7 +336,7 @@ L자 작은 창고 전면의 낮은 문 두 개와 각 문 위 작은 차양이 
 | --- | --- | --- |
 | [![E15 대강당 main](img/63-main.webp)](img/63-main.webp) | [![E15 대강당 branch](img/63-branch.webp)](img/63-branch.webp) | [![E15 대강당 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=14)](https://www.kaist.ac.kr/site/map/index.html?mng_no=14) |
 
-[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=14) · [지도 외곽선](https://www.openstreetmap.org/way/78058751)
+[현재 브랜치 여섯 시점](views/63.webp) · [KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=14) · [지도 외곽선](https://www.openstreetmap.org/way/78058751)
 
 ## E16 정문술빌딩
 
@@ -344,17 +346,17 @@ L자 작은 창고 전면의 낮은 문 두 개와 각 문 위 작은 차양이 
 | --- | --- | --- |
 | [![E16 정문술빌딩 main](img/64-main.webp)](img/64-main.webp) | [![E16 정문술빌딩 branch](img/64-branch.webp)](img/64-branch.webp) | [![E16 정문술빌딩 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=15)](https://www.kaist.ac.kr/site/map/index.html?mng_no=15) |
 
-[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=15) · [지도 외곽선](https://www.openstreetmap.org/way/78058752)
+[현재 브랜치 여섯 시점](views/64.webp) · [KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=15) · [지도 외곽선](https://www.openstreetmap.org/way/78058752)
 
 ## E16-1 양분순빌딩
 
-굽은 분홍빛 장변의 아래층, 윗층 중앙 아트리움, 양옆의 작은 창이 보인다. 실제 보도와 만나는 남서측 입구에 2.18m 문·고정 옆창을 두고 큰 돌출 차양을 걷어냈다.
+남서쪽 거리에서 왼쪽 장밋빛 석재 벽이 위층까지 솟아 앞으로 돌출되고 작은 창이 길게 나 있다. 그 오른쪽은 둥근 기둥이 받치는 안쪽 회랑과 곡면 유리벽으로 이어진다. 사진에 잘린 후면 개별 창 위치는 확인되지 않았다.
 
 | main | 현재 브랜치 | 실제 사진 · 외관 |
 | --- | --- | --- |
 | [![E16-1 양분순빌딩 main](img/121-main.webp)](img/121-main.webp) | [![E16-1 양분순빌딩 branch](img/121-branch.webp)](img/121-branch.webp) | [![E16-1 양분순빌딩 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=68)](https://www.kaist.ac.kr/site/map/index.html?mng_no=68) |
 
-[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=68) · [지도 외곽선](https://www.openstreetmap.org/way/468727832)
+[현재 브랜치 여섯 시점](views/121.webp) · [KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=68) · [지도 외곽선](https://www.openstreetmap.org/way/468727832)
 
 ## E18 대전질환모델동물센터
 
@@ -364,7 +366,7 @@ L자 작은 창고 전면의 낮은 문 두 개와 각 문 위 작은 차양이 
 | --- | --- | --- |
 | [![E18 대전질환모델동물센터 main](img/37-main.webp)](img/37-main.webp) | [![E18 대전질환모델동물센터 branch](img/37-branch.webp)](img/37-branch.webp) | [![E18 대전질환모델동물센터 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=70)](https://www.kaist.ac.kr/site/map/index.html?mng_no=70) |
 
-[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=70) · [지도 외곽선](https://www.openstreetmap.org/way/78058717)
+[현재 브랜치 여섯 시점](views/37.webp) · [KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=70) · [지도 외곽선](https://www.openstreetmap.org/way/78058717)
 
 ## E19 나노종합기술원
 
@@ -374,7 +376,7 @@ L자 작은 창고 전면의 낮은 문 두 개와 각 문 위 작은 차양이 
 | --- | --- | --- |
 | [![E19 나노종합기술원 main](img/19-main.webp)](img/19-main.webp) | [![E19 나노종합기술원 branch](img/19-branch.webp)](img/19-branch.webp) | [![E19 나노종합기술원 실제 사진](https://www.nnfc.re.kr/images/kor/sub04/sub04_02_02_img01.jpg)](https://www.nnfc.re.kr/kor/sub04_02_02.do) |
 
-[나노종합기술원 연구동 사진](https://www.nnfc.re.kr/kor/sub04_02_02.do) · [지도 외곽선](https://www.openstreetmap.org/way/49931569)
+[현재 브랜치 여섯 시점](views/19.webp) · [나노종합기술원 연구동 사진](https://www.nnfc.re.kr/kor/sub04_02_02.do) · [지도 외곽선](https://www.openstreetmap.org/way/49931569)
 
 ## E20 계룡관
 
@@ -384,7 +386,7 @@ L자 작은 창고 전면의 낮은 문 두 개와 각 문 위 작은 차양이 
 | --- | --- | --- |
 | [![E20 계룡관 main](img/79-main.webp)](img/79-main.webp) | [![E20 계룡관 branch](img/79-branch.webp)](img/79-branch.webp) | [![E20 계룡관 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=71)](https://www.kaist.ac.kr/site/map/index.html?mng_no=71) |
 
-[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=71) · [지도 외곽선](https://www.openstreetmap.org/way/219437011)
+[현재 브랜치 여섯 시점](views/79.webp) · [KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=71) · [지도 외곽선](https://www.openstreetmap.org/way/219437011)
 
 ## E21 KAIST 클리닉
 
@@ -394,7 +396,7 @@ L자 작은 창고 전면의 낮은 문 두 개와 각 문 위 작은 차양이 
 | --- | --- | --- |
 | [![E21 KAIST 클리닉 main](img/78-main.webp)](img/78-main.webp) | [![E21 KAIST 클리닉 branch](img/78-branch.webp)](img/78-branch.webp) | [![E21 KAIST 클리닉 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=18)](https://www.kaist.ac.kr/site/map/index.html?mng_no=18) |
 
-[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=18) · [지도 외곽선](https://www.openstreetmap.org/way/195638213)
+[현재 브랜치 여섯 시점](views/78.webp) · [KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=18) · [지도 외곽선](https://www.openstreetmap.org/way/195638213)
 
 ## E22 기초과학연구원 KAIST 캠퍼스
 
@@ -404,7 +406,7 @@ L자 작은 창고 전면의 낮은 문 두 개와 각 문 위 작은 차양이 
 | --- | --- | --- |
 | [![E22 기초과학연구원 KAIST 캠퍼스 main](img/509-main.webp)](img/509-main.webp) | [![E22 기초과학연구원 KAIST 캠퍼스 branch](img/509-branch.webp)](img/509-branch.webp) | [![E22 기초과학연구원 KAIST 캠퍼스 실제 사진](https://panorama.pstatic.net/image/RD5A_bHTGnq0iiTlG9dlfA/512/T/l)](https://map.naver.com/p?c=17.00,0,0,0,dh&p=RD5A_bHTGnq0iiTlG9dlfA,58,8,80,Float) |
 
-[네이버 거리뷰 · 저층 유리 입면](https://map.naver.com/p?c=17.00,0,0,0,dh&p=RD5A_bHTGnq0iiTlG9dlfA,58,8,80,Float) · [IBS 공식 단지 전경](https://www.ibs.re.kr/kor/sub01_01_08_01.do) · [지도 외곽선](https://www.openstreetmap.org/way/1524854835)
+[현재 브랜치 여섯 시점](views/509.webp) · [네이버 거리뷰 · 저층 유리 입면](https://map.naver.com/p?c=17.00,0,0,0,dh&p=RD5A_bHTGnq0iiTlG9dlfA,58,8,80,Float) · [IBS 공식 단지 전경](https://www.ibs.re.kr/kor/sub01_01_08_01.do) · [지도 외곽선](https://www.openstreetmap.org/way/1524854835)
 
 ## KAIST 미술관
 
@@ -414,7 +416,7 @@ L자 작은 창고 전면의 낮은 문 두 개와 각 문 위 작은 차양이 
 | --- | --- | --- |
 | [![KAIST 미술관 main](img/513-main.webp)](img/513-main.webp) | [![KAIST 미술관 branch](img/513-branch.webp)](img/513-branch.webp) | [![KAIST 미술관 실제 사진](https://www.kaist.ac.kr/_prog/download/?editor_image=/images/000087/photo1_4.jpg)](https://www.kaist.ac.kr/news/html/news/?mng_no=42510&mode=V) |
 
-[KAIST 미술관 개관 사진](https://www.kaist.ac.kr/news/html/news/?mng_no=42510&mode=V) · [지도 외곽선](https://www.openstreetmap.org/way/1524994428)
+[현재 브랜치 여섯 시점](views/513.webp) · [KAIST 미술관 개관 사진](https://www.kaist.ac.kr/news/html/news/?mng_no=42510&mode=V) · [지도 외곽선](https://www.openstreetmap.org/way/1524994428)
 
 ## 카이스트약국
 
@@ -424,7 +426,7 @@ L자 작은 창고 전면의 낮은 문 두 개와 각 문 위 작은 차양이 
 | --- | --- | --- |
 | [![카이스트약국 main](img/500-main.webp)](img/500-main.webp) | [![카이스트약국 branch](img/500-branch.webp)](img/500-branch.webp) | [![카이스트약국 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=240)](https://www.kaist.ac.kr/site/map/index.html?mng_no=240) |
 
-[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=240) · [지도 외곽선](https://www.openstreetmap.org/way/1524538450)
+[현재 브랜치 여섯 시점](views/500.webp) · [KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=240) · [지도 외곽선](https://www.openstreetmap.org/way/1524538450)
 
 ## 캘리포니아 베이커리&카페
 
@@ -434,7 +436,7 @@ L자 작은 창고 전면의 낮은 문 두 개와 각 문 위 작은 차양이 
 | --- | --- | --- |
 | [![캘리포니아 베이커리&카페 main](img/505-main.webp)](img/505-main.webp) | [![캘리포니아 베이커리&카페 branch](img/505-branch.webp)](img/505-branch.webp) | [![캘리포니아 베이커리&카페 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=381)](https://www.kaist.ac.kr/site/map/index.html?mng_no=381) |
 
-[KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=381) · [지도 외곽선](https://www.openstreetmap.org/way/1524702805)
+[현재 브랜치 여섯 시점](views/505.webp) · [KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=381) · [지도 외곽선](https://www.openstreetmap.org/way/1524702805)
 
 ## 폐기물 처리장 및 냉각가스 보관소
 
@@ -444,4 +446,4 @@ L자 작은 창고 전면의 낮은 문 두 개와 각 문 위 작은 차양이 
 | --- | --- | --- |
 | [![폐기물 처리장 및 냉각가스 보관소 main](img/472-main.webp)](img/472-main.webp) | [![폐기물 처리장 및 냉각가스 보관소 branch](img/472-branch.webp)](img/472-branch.webp) | [![폐기물 처리장 및 냉각가스 보관소 실제 사진](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=127.36747233%2C36.36784669%2C127.36789627%2C36.36819035&bboxSR=4326&imageSR=3857&format=jpg&size=140%2C140&f=image)](https://www.arcgis.com/apps/mapviewer/index.html?center=127.3676843,36.3680185&level=19&basemap=satellite) |
 
-[Esri 항공사진](https://www.arcgis.com/apps/mapviewer/index.html?center=127.3676843,36.3680185&level=19&basemap=satellite) · [지도 외곽선](https://www.openstreetmap.org/way/1290618742)
+[현재 브랜치 여섯 시점](views/472.webp) · [Esri 항공사진](https://www.arcgis.com/apps/mapviewer/index.html?center=127.3676843,36.3680185&level=19&basemap=satellite) · [지도 외곽선](https://www.openstreetmap.org/way/1290618742)

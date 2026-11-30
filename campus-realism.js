@@ -218,7 +218,7 @@
             draw([[a[0],y,a[1]],[b[0],y,b[1]],[b[0],y+h,b[1]],[a[0],y+h,a[1]]],c);
             draw([[x,y+h,z],[a[0],y+h,a[1]],[b[0],y+h,b[1]]],c); a=b; }
         },
-        sign(text,x,y,z,maxWidth,h,colors={}) {if(text && h>0 && maxWidth>0) signs.push({text,world,x,y,z,maxWidth,h,colors});} };
+        sign(text,x,y,z,maxWidth,h,colors={},normal=[0,-1]) {if(text && h>0 && maxWidth>0) signs.push({text,world,x,y,z,maxWidth,h,colors,normal});} };
       if (!spec.custom) {
         const format=formats[spec.style] || formats.stone;
         const kind=finishes[spec.finish] ?? format[3];
@@ -324,8 +324,10 @@
       if(y+h>size-2){flush();reset();}
       if(s.colors.paper!==null){pen.fillStyle=s.colors.paper || "#253538";pen.fillRect(x,y,w,h);}
       pen.fillStyle=s.colors.ink || "#f9f8ed";pen.fillText(s.text,x+6,y+h/2);
-      const scale=Math.min(s.maxWidth/w,s.h/h), l=s.x-w*scale/2,r=s.x+w*scale/2,b=s.y-h*scale/2,t=s.y+h*scale/2;
-      face(buf,[[l,b],[r,b],[r,t],[l,t]].map(([a,v])=>s.world(a,v,s.z-.008)),"#fff");
+      const scale=Math.min(s.maxWidth/w,s.h/h), half=w*scale/2, b=s.y-h*scale/2,t=s.y+h*scale/2;
+      const [nx,nz]=s.normal;
+      face(buf,[[-half,b],[half,b],[half,t],[-half,t]].map(([u,v])=>
+        s.world(s.x-u*nz+.008*nx,v,s.z+u*nx+.008*nz)),"#fff");
       buf.uv.splice(-8,8,x/size,1-(y+h)/size,(x+w)/size,1-(y+h)/size,(x+w)/size,1-y/size,x/size,1-y/size);
       x+=w+4;
     }

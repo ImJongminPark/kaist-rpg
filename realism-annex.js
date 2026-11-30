@@ -279,14 +279,27 @@
   shell([1534507353],"utility","#c4c1b5","#829a91",2,7.6);
 
   // 주차장 정면의 좁은 검은 창띠, 큰 셔터와 차양. 나머지 면은 같은 층선을 공유한다.
-  add([49931908],{style:"ribbon",bay:3.5,floors:3,height:12.6,
-    front:85,wall:"#9296a5",roof:"#7e8485",trim:"#9ea0ad",glass:"#35404c",
-    openings:{sill:.43,head:.72,width:.88,bay:2.8,sash:"single"},
+  add([49931908],{style:"panel",floors:3,height:12.6,front:85,
+    wall:"#848591",roof:"#83838b",trim:"#90909a",glass:"#393b49",
+    openings:{sill:.48,head:.70,width:.72,bay:2.45,sash:"single"},elevations:{front:{blank:true}},
     detail(c){
-      shutter(c,c.width*.19,Math.min(5.4,c.width*.34),3.45,"#9ba7aa");
-      const x=-c.width*.30,foot=c.groundAt(x,-.65);
+      const w=c.width;
+      for(let story=1;story<=2;story++){
+        const y=story*4.12+1.54,left=-w*.31,right=w*.50;
+        c.box((left+right)/2,y,-.035,right-left,.99,.09,"#434452","glass");
+        for(let x=left+.08,i=0;x<right-.20;x+=1.48,i++){
+          const width=Math.min(1.34,right-x);
+          if(i%4===1)c.box(x+width/2,y+.02,-.10,width,.97,.06,"#777782","panel");
+          else windowBay(c,x+width/2,y+.23,-.10,width,.69,1);
+        }
+      }
+      const sx=w*.18;
+      shutter(c,sx,Math.min(5.05,w*.32),4.32,"#8d9198");
+      c.box(sx,4.51,-.53,Math.min(6.0,w*.36),.24,1.12,"#c8cbcc");
+      const x=-w*.30,foot=c.groundAt(x,-.65);
       glazedEntrance(c,x,foot+.04,-.14,1.57,2.17);
       c.box(x,foot+2.36,-.55,2.28,.15,1.13,"#c7cbc8","paint");
+      for(const pos of [-.12,.38])windowBay(c,pos*w,1.09,-.10,w*.11,1.10,2);
     }});
   add([78058748],{style:"panel",roof:"#a4a6a0",glass:"#638088",trim:"#d2d0c7",bay:3.5,floors:1,height:4.5,
     plain:true,wall:"#c0c2bf"});
@@ -302,10 +315,28 @@
       for(const side of [-1,1])c.box(cx+side*(w/2+.38),landing,-.75,.67,2.90,1.5,"#a3a29c");
       c.box(cx,landing+2.90,-.88,w+1.65,.6,1.85,"#c2c1bd");
     }});
-  add([468197980],{style:"utility",wall:"#b5b0a8",roof:"#929780",glass:"#638088",trim:"#b5b0a8",bay:3.5,floors:1,height:4,plain:true,
-    front:"N",detail(c){
-    windowBay(c,0,1.12,-.075,2.35,.85);
-    for(const x of [-.36,.33])c.box(c.width*x,0,-.12,.13,3.63,.15,"#95928b");
+  // The north retaining wall has a person-sized opening onto the sheltered paving.
+  add([468197980],{custom:true,openPassage:true,skirt:false,front:"N",floors:1,height:3.45,detail(c){
+    const {l,r,a,b}=dimensions(c),entrance=c.localPoint(397.0,-497.65)[0];
+    const doorWidth=2.75,foot=c.walkAt(entrance,a-.25),head=foot+2.32,top=foot+c.height;
+    const left=entrance-doorWidth/2,right=entrance+doorWidth/2;
+    const base=Math.min(foot,...c.polygon.map(([x,z])=>c.groundAt(x,z)))-.24;
+    const wall="#a69f94",depth=b-a;
+    // From the northern path the opening frames the IT building across the courtyard.
+    for(const z of [a+.16,b-.16]){
+      for(const [lo,hi] of [[l,left],[right,r]])
+        c.pier((lo+hi)/2,base,z,hi-lo,top-base,.32,wall,"stone");
+      c.box(entrance,head,z,doorWidth,top-head,.32,wall,"stone");
+    }
+    for(const x of [l+.16,r-.16])c.pier(x,base,(a+b)/2,.32,top-base,depth,wall,"stone");
+    c.box((l+r)/2,top-.16,(a+b)/2,r-l,.16,depth,"#83886d");
+    c.box((l+r)/2,top,(a+b)/2,r-l-.70,.10,depth-.65,"#707f59");
+    const stations=Math.ceil(depth/1.5);
+    const pavement=(x,z)=>[x,c.groundAt(x,z)+.018,z];
+    for(let i=0;i<stations;i++){
+      const z0=a+depth*i/stations,z1=a+depth*(i+1)/stations;
+      c.face([pavement(left,z0),pavement(right,z0),pavement(right,z1),pavement(left,z1)],"#aaa7a0","stone");
+    }
   }});
   add([1524521675],{style:"utility",roof:"#949b93",glass:"#638088",trim:"#b6bab3",bay:3.5,floors:1,height:3.6,plain:true,
     front:331,wall:"#d0d3ca",detail(c){windowBay(c,0,1.32,-.05,1.46,.83);}});
@@ -396,11 +427,23 @@
     outline(c,0,3.4,"#b9bab9","#9a9c97");
     const n=Math.max(2,Math.floor(c.width/4));
     for(let i=0;i<n;i++)windowBay(c,c.width*((i+.5)/n-.5),.32,-.055,c.width/n*.76,1.92,3);
-    for(let i=0;i<=n;i++){const x=c.width*(i/n-.5);c.box(x,3.40,.15,.062,1.05,.062,"#767c7c");}
-    for(const y of [3.8,4.4])c.box(0,y,.15,c.width,.051,.06,"#797c7a");
-    for(const side of [-1,1])c.box(side*c.width*.5,3.4,c.depth*.5,.45,3.3,c.depth,"#bfc0bb");
-    for(let x=-c.width/2;x<=c.width/2;x+=2.1)c.box(x,6.58,c.depth*.42,.19,.22,c.depth*.84,"#747c7e");
-    c.box(0,6.6,0,c.width+.42,.59,.60,"#50585e");c.box(0,6.6,c.depth*.8,c.width,.28,.45,"#686d70");
+    for(let i=0;i<=n*2;i++){
+      const x=c.width*(i/(n*2)-.5);
+      c.box(x,3.4,.15,.048,1.04,.048,"#626768");
+    }
+    for(const y of [3.61,3.94,4.39])c.box(0,y,.15,c.width,.045,.05,"#626768");
+    c.box(0,3.35,c.depth*.43,c.width,.12,c.depth*.86,"#979997");
+    for(const side of [-1,1]){
+      c.box(side*(c.width/2-.24),3.4,c.depth*.63,.48,3.25,c.depth*.73,"#b8b6b3","stone");
+      c.box(side*c.width*.50,6.38,c.depth*.43,.45,.63,c.depth*.88,"#45494f");
+    }
+    for(let x=-c.width/2+.65;x<c.width/2;x+=1.18){
+      c.box(x,6.59,c.depth*.43,.095,.19,c.depth*.84,"#717577");
+    }
+    for(const x of [-.34,0,.34])c.box(c.width*x,6.34,c.depth*.43,.44,.39,c.depth*.84,"#44484e");
+    c.box(0,6.36,-.06,c.width+.44,.63,.66,"#43484e");
+    c.box(0,6.36,c.depth*.86,c.width+.3,.63,.48,"#53565a");
+    c.box(c.width*.31,.15,-.12,.095,3.06,.12,"#777c7c");
   }});
   add([1526087617],{anchor:[95.52,496.2],roof:"#9aa791",bay:3.5,
     front:188,floors:4,height:16.5,style:"glass",wall:"#dadbd7",glass:"#719db1",trim:"#d4d9d5",
@@ -424,19 +467,39 @@
     front:327,wall:"#d3d4cc",glass:"#75918a",height:4.18,
     openings:{sill:.33,head:.71,width:.55},elevations:{front:{blank:true}},
     detail(c){mappedDoor(c,-22.73,42.26,1.75);windowBay(c,-c.width*.07,.50,-.13,c.width*.69,1.78,4);c.box(0,2.92,-.49,c.width*.91,.24,.95,"#a6aca5");}});
-  add([1527207787],{front:146,custom:true,floors:1,height:1.85,detail(c){
-    const {l,r,a,b}=dimensions(c),cx=(l+r)/2,cz=(a+b)/2,top=1.14,apex=[cx,1.85,cz];
-    outline(c,0,.30,"#adafa8","#9d9d97");outline(c,.30,top,"#76818a","#7e878c");
+  add([1527207787],{front:146,custom:true,floors:1,height:1.46,detail(c){
+    const {l,r,a,b}=dimensions(c),cx=(l+r)/2,cz=(a+b)/2;
+    outline(c,0,.31,"#b4b2ae","#a6a5a3");
+    outline(c,.31,.89,"#61676b","#999d9f");
     const p=c.polygon;
     for(let i=0;i<p.length;i++){
-      const u=p[i],v=p[(i+1)%p.length],len=Math.hypot(v[0]-u[0],v[1]-u[1]),panes=Math.max(2,Math.round(len/1.1));
-      for(let j=0;j<panes;j++){
-        const at=t=>[u[0]+(v[0]-u[0])*t,top,u[1]+(v[1]-u[1])*t];
-        c.face([at(j/panes),at((j+.94)/panes),apex],"#566578","glass");
-        c.face([at((j+.94)/panes),at((j+1)/panes),apex],"#c2c6c6","paint");
+      const u=p[i],v=p[(i+1)%p.length],len=Math.hypot(v[0]-u[0],v[1]-u[1]);
+      // Rectangular cap and two courses of glass. The hip bars stop at the cap.
+      const at=(t,h)=>{
+        const x=u[0]+(v[0]-u[0])*t,z=u[1]+(v[1]-u[1])*t;
+        return [cx+(x-cx)*(1-.74*h),.89+.57*h,cz+(z-cz)*(1-.79*h)];
+      };
+      const bays=Math.max(2,Math.round(len/1.0));
+      for(let j=0;j<bays;j++)for(const h of [0,.48]){
+        const h2=h===0?.48:1,t=j/bays,t2=(j+1)/bays;
+        c.face([at(t,h),at(t2,h),at(t2,h2),at(t,h2)],"#c3c8c9");
+        const panel=[at(t+.008,h+.018),at(t2-.008,h+.018),at(t2-.008,h2-.018),at(t+.008,h2-.018)];
+        panel.forEach(q=>q[1]+=.006);c.face(panel,"#404f69","glass");
+      }
+      const lower=(t,y,out)=>{
+        const x=u[0]+(v[0]-u[0])*t,z=u[1]+(v[1]-u[1])*t;
+        return [x+(x-cx)*out,y,z+(z-cz)*out];
+      };
+      for(let j=0;j<bays;j++){
+        const t=(j+.08)/bays,t2=(j+.92)/bays;
+        c.face([lower(t,.41,.016),lower(t2,.41,.016),lower(t2,.79,.016),lower(t,.79,.016)],"#42494f","glass");
+        if(j===bays-1)for(let k=0;k<5;k++){
+          const y=.44+k*.064;
+          c.face([lower(t,y,.025),lower(t2,y,.025),lower(t2,y+.025,.025),lower(t,y+.025,.025)],"#939899");
+        }
       }
     }
-    windowBay(c,0,.43,-.07,c.width*.89,.54,4);
+    c.box(cx,1.435,cz,(r-l)*.26,.025,(b-a)*.21,"#657078","glass");
   }});
   add([1527207788],{anchor:[-156.17,-26.78],roof:"#949996",trim:"#b6bbc0",bay:3.5,floors:3,height:12,
     front:143,style:"stone",wall:"#bab8b1",glass:"#5c849b",openings:{width:.61,sill:.23,head:.80},

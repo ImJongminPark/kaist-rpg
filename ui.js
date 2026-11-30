@@ -52,9 +52,17 @@
     const D = K.D, [X0, Z0, X1, Z1] = D.bounds, c = document.createElement("canvas"); c.width = c.height = 1024;
     const g = c.getContext("2d"), s = 1024 / Math.max(X1 - X0, Z1 - Z0), tx = x => (x - X0) * s, tz = z => (z - Z0) * s;
     g.fillStyle = "#e8efe0"; g.fillRect(0, 0, 1024, 1024);
+    g.fillStyle = "#84b5c0";
+    for (const water of K.waterBodies) {
+      g.beginPath();
+      for (const ring of [water.outer,...water.holes]) {
+        ring.forEach(([x,z],i) => i ? g.lineTo(tx(x),tz(z)) : g.moveTo(tx(x),tz(z)));
+        g.closePath();
+      }
+      g.fill("evenodd");
+    }
     g.strokeStyle = "#ffffff"; g.lineWidth = 2;
     for (const r of D.r) { if (!/primary|secondary|tertiary|residential|service|unclassified/.test(r.t)) continue; g.beginPath(); r.p.forEach((p, i) => i ? g.lineTo(tx(p[0]), tz(p[1])) : g.moveTo(tx(p[0]), tz(p[1]))); g.stroke(); }
-    for (const a of D.a) if (/water/.test(a.t)) { g.fillStyle = "#8cc4e0"; g.beginPath(); a.p.forEach((p, i) => i ? g.lineTo(tx(p[0]), tz(p[1])) : g.moveTo(tx(p[0]), tz(p[1]))); g.fill(); }
     for (const B of K.buildings) {
       g.fillStyle = B.b.in ? "#9aa7b8" : "#c8c6c0"; g.beginPath();
       for (const ring of [B.p,...B.holes]) {

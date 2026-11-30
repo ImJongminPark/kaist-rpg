@@ -17,7 +17,7 @@
   }
 
   // 내부는 0, 외부는 가장 가까운 변까지의 수평 거리.
-  function outsideDistance(x, z, ring) {
+  function outsideDistance(x, z, ring, signed = false) {
     let inside = false,
       closest = Infinity;
     for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
@@ -31,7 +31,7 @@
         ez = z - az - t * dz;
       closest = Math.min(closest, ex * ex + ez * ez);
     }
-    return inside ? 0 : Math.sqrt(closest);
+    return inside ? (signed ? -Math.sqrt(closest) : 0) : Math.sqrt(closest);
   }
 
   window.KaistTerrainGrades = function (data) {
@@ -96,8 +96,24 @@
       grade(rings, () => level, shoulder, feather);
     }
 
-    const pond = data.a.find((a) => a.n === "오리연못" && a.t === "water");
-    if (pond) plateau([pond.p], cell, cell + 9);
+    const waterBodies = window.KaistCampusWater.survey(data, raw, medianTerrain);
+    for (const body of waterBodies) {
+      // Keep bank vertices below the surface within one grid diagonal, even
+      // where a pond tip falls entirely between the 12m DEM sample posts.
+      grade(
+        [body.outer],
+        (x, z) => {
+          let d = outsideDistance(x, z, body.outer, true);
+          for (const island of body.holes) d = Math.max(d, -outsideDistance(x, z, island, true));
+          const below = clip(-d / 13, 0, 1) * body.depth;
+          const rise = clip((d - cell) / 8, 0, 1) * 0.46;
+          const shelf = body.name === "연못" ? 0.24 : body.name === "탄동천" ? 0.16 : 0.055;
+          return body.levelAt(x, z) - shelf - below + rise;
+        },
+        cell,
+        body.name === "탄동천" ? 8 : cell + 4
+      );
+    }
 
     // 수목에 붙은 도로의 DEM 단면은 보도 폭 안에서 1 m 넘게 치솟기도 한다.
     // 거리뷰에서 평탄하게 보이는 두 직선 구간만 양쪽 도로 접속점의 지표로 잇는다.
@@ -259,6 +275,97 @@
       grade([lawn], (x, z) => level - 0.018 * (x - 530) + 0.005 * (z + 278), 6, 24);
     }
 
+    // The north abutment is approached along the same grade across the two
+    // footways and the goose crossing. Keep the water side of the abutment open.
+    const duckPond = waterBodies.find((body) => body.name === "오리연못");
+    if (duckPond) {
+      const start = [86.2, 182.4],
+        end = [110.4, 230.8];
+      const run = Math.hypot(end[0] - start[0], end[1] - start[1]);
+      const ax = (end[0] - start[0]) / run,
+        az = (end[1] - start[1]) / run;
+      const flank = (p, s) => [p[0] - az * s, p[1] + ax * s];
+      const ring = [flank(start, 9), flank(end, 9), flank(end, -9), flank(start, -9)];
+      const north = hAt(...start),
+        south = duckPond.levelAt(...end) + 1.38;
+      grade(
+        [ring],
+        (x, z) => {
+          const bank = outsideDistance(x, z, duckPond.outer, true);
+          const mix = clip((bank - 7) / 10, 0, 1);
+          const along = clip(((x - start[0]) * ax + (z - start[1]) * az) / run, 0, 1);
+          const target = north + (south - north) * along;
+          return hAt(x, z) + (target - hAt(x, z)) * mix;
+        },
+        3,
+        12
+      );
+    }
+
+    // Where two independent river shores meet, the final bank grade must
+    // satisfy both profiles. The low-water bed is shared at the confluence.
+    const rivers = waterBodies.filter((b) => b.name === "유성천" || b.name === "갑천");
+    for (const body of rivers) {
+      grade(
+        [body.outer],
+        (x, z) => {
+          if (body.holes.some((ring) => outsideDistance(x, z, ring, true) < -cell)) return hAt(x, z);
+          return Math.min(hAt(x, z), body.levelAt(x, z) - 0.065);
+        },
+        cell,
+        0.01
+      );
+    }
+
+    // The 14m-wide duck island is smaller than two DEM cells. Subdivide just
+    // the island cells; the visible dry ground and its height queries use the
+    // same triangles. The outer margin keeps adjoining open water clear.
+    const tiles = new Map();
+    for (const body of waterBodies)
+      for (const ring of body.holes) {
+        const subdivisions = body.name === "오리연못" ? 8 : 4,
+          margin = cell / subdivisions;
+        const columns = ring.map((p) => (p[0] - x0) / dx),
+          rows = ring.map((p) => (p[1] - z0) / dz);
+        const left = clip(Math.floor(Math.min(...columns)), 0, side - 2),
+          right = clip(Math.floor(Math.max(...columns)), 0, side - 2);
+        const top = clip(Math.floor(Math.min(...rows)), 0, side - 2),
+          bottom = clip(Math.floor(Math.max(...rows)), 0, side - 2);
+        for (let row = top; row <= bottom; row++)
+          for (let col = left; col <= right; col++) {
+            const key = row * side + col;
+            let tile = tiles.get(key);
+            if (!tile) tile = { col, row, subdivisions, y: new Float32Array((subdivisions + 1) ** 2), raised: [] };
+            for (let j = 0; j <= subdivisions; j++)
+              for (let i = 0; i <= subdivisions; i++) {
+                const x = x0 + (col + i / subdivisions) * dx,
+                  z = z0 + (row + j / subdivisions) * dz;
+                const k = j * (subdivisions + 1) + i,
+                  original = hAt(x, z);
+                const inland = -outsideDistance(x, z, ring, true) - margin;
+                const weight = clip(inland / 3.5, 0, 1),
+                  level = body.levelAt(x, z) + 0.53;
+                const y = original + Math.max(0, level - original) * weight;
+                if (!tile.raised[k]) tile.y[k] = original;
+                if (y > tile.y[k] + 0.002) {
+                  tile.y[k] = y;
+                  tile.raised[k] = true;
+                }
+              }
+            if (tile.raised.length) tiles.set(key, tile);
+          }
+      }
+    const islandHeight = (x, z) => {
+      const u = clip((x - x0) / dx, 0, side - 1),
+        v = clip((z - z0) / dz, 0, side - 1),
+        col = Math.min(side - 2, Math.floor(u)),
+        row = Math.min(side - 2, Math.floor(v));
+      const tile = tiles.get(row * side + col);
+      return tile
+        ? sample(tile.y, tile.subdivisions + 1, (u - col) * tile.subdivisions, (v - row) * tile.subdivisions)
+        : hAt(x, z);
+    };
+
     function geometry(T) {
       const g = new T.PlaneGeometry(x1 - x0, z1 - z0, side - 1, side - 1);
       g.rotateX(-Math.PI / 2);
@@ -268,9 +375,43 @@
           const i = row * side + col;
           position.setXYZ(i, x0 + col * dx, heights[i], z0 + row * dz);
         }
+      const pos = Array.from(position.array),
+        uv = Array.from(g.attributes.uv.array),
+        indices = [];
+      for (let row = 0; row < side - 1; row++)
+        for (let col = 0; col < side - 1; col++) {
+          if (tiles.has(row * side + col)) continue;
+          const first = 6 * (row * (side - 1) + col);
+          for (let i = 0; i < 6; i++) indices.push(g.index.array[first + i]);
+        }
+      for (const tile of tiles.values()) {
+        const first = pos.length / 3,
+          subdivisions = tile.subdivisions,
+          stride = subdivisions + 1;
+        for (let j = 0; j <= subdivisions; j++)
+          for (let i = 0; i <= subdivisions; i++) {
+            const cx = tile.col + i / subdivisions,
+              cz = tile.row + j / subdivisions;
+            pos.push(x0 + cx * dx, tile.y[j * stride + i], z0 + cz * dz);
+            uv.push(cx / (side - 1), 1 - cz / (side - 1));
+          }
+        for (let j = 0; j < subdivisions; j++)
+          for (let i = 0; i < subdivisions; i++) {
+            const a = j * stride + i,
+              b = a + 1,
+              c = a + stride,
+              d = c + 1;
+            indices.push(first + a, first + c, first + b);
+            indices.push(first + b, first + c, first + d);
+          }
+      }
+      g.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
+      g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
+      g.deleteAttribute("normal");
+      g.setIndex(indices);
       g.computeVertexNormals();
       return g;
     }
-    return { base, hAt, geometry };
+    return { base, hAt: islandHeight, geometry, waterBodies };
   };
 })();
