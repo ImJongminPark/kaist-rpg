@@ -402,9 +402,9 @@ L자 작은 창고 전면의 낮은 문 두 개와 각 문 위 작은 차양이 
 
 | main | 현재 브랜치 | 실제 사진 · 외관 |
 | --- | --- | --- |
-| [![E22 기초과학연구원 KAIST 캠퍼스 main](img/509-main.webp)](img/509-main.webp) | [![E22 기초과학연구원 KAIST 캠퍼스 branch](img/509-branch.webp)](img/509-branch.webp) | [![E22 기초과학연구원 KAIST 캠퍼스 실제 사진](https://www.ibs.re.kr/images/kor/sub02/s0212_img.jpg)](https://www.ibs.re.kr/kor/sub01_01_08_01.do) |
+| [![E22 기초과학연구원 KAIST 캠퍼스 main](img/509-main.webp)](img/509-main.webp) | [![E22 기초과학연구원 KAIST 캠퍼스 branch](img/509-branch.webp)](img/509-branch.webp) | [![E22 기초과학연구원 KAIST 캠퍼스 실제 사진](https://panorama.pstatic.net/image/RD5A_bHTGnq0iiTlG9dlfA/512/T/l)](https://map.naver.com/p?c=17.00,0,0,0,dh&p=RD5A_bHTGnq0iiTlG9dlfA,58,8,80,Float) |
 
-[IBS 공식 사진](https://www.ibs.re.kr/kor/sub01_01_08_01.do) · [지도 외곽선](https://www.openstreetmap.org/way/1524854835)
+[네이버 거리뷰 · 저층 유리 입면](https://map.naver.com/p?c=17.00,0,0,0,dh&p=RD5A_bHTGnq0iiTlG9dlfA,58,8,80,Float) · [IBS 공식 단지 전경](https://www.ibs.re.kr/kor/sub01_01_08_01.do) · [지도 외곽선](https://www.openstreetmap.org/way/1524854835)
 
 ## KAIST 미술관
 
