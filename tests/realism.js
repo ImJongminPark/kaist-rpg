@@ -84,6 +84,12 @@ module.exports = async ({browser,base}) => {
       if (K.walkHeightAt(x,z)-(K.roadAt(x,z)?.surfaceY ?? K.hAt(x,z))<.04)
         throw Error("536번 첫 단 가장자리가 보행면에 잠김");
     }
+    // 계단 앞 도로와 이어지는 14m 구간에서 국소 정지가 짧은 급경사를 만들면 안 된다.
+    for (let m=0;m<14;m++) {
+      const x=-153.4+m*.29, z=-22.8+m*.957;
+      if (Math.abs(K.hAt(x+.29,z+.957)-K.hAt(x,z))>.075)
+        throw Error("536번 차량 진입로 종단 단절");
+    }
     await checkStaircase("68번 부속동",[-203.423,-332.348],
       [[-203.421,-332.553],[-203.418,-332.903],[-203.415,-333.253]],
       [-203.409,-334.008],[-201.010,-333.847]);
