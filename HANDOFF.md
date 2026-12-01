@@ -24,6 +24,12 @@ KAIST 대전 본원 3D 오픈월드 RPG. 관악 RPG(yj-yu/gwanak-rpg, 서울대)
 | `tools/build_campus.py` | campus.json 만들기(건물 이름에서 "(E3)" 번호 분리, 종류 정규식, 고도 튀는 값 보정) |
 | `tests/run.js`, `tests/boot.js` | Playwright 스모크(데스크톱, 휴대폰 영어판) |
 
+## 멀티플레이
+
+Node 서버는 게임 파일과 `/ws`를 같은 주소에서 제공합니다. GitHub Pages에서 별도 서버를 기본값으로 연결하려면 저장소의 Actions 변수 `KAIST_SERVER`에 공개 WSS 주소를 지정하고 Pages를 배포합니다. [서버 실행과 검증](server/README.md)
+
+`net.js`는 원격 플레이어, 방 접속과 재접속, 주먹 타격과 체력을 처리합니다. `campus-session.js`는 보행자, 주변 차량, 오리의 상태를 방에 전달합니다. 방을 맡은 브라우저가 주변 AI를 진행하고 운전 중인 차량은 운전자가 조작합니다. 경험치, 퀘스트, 수배와 알바 진행은 각 플레이어의 게임에서 관리합니다.
+
 ## campus.json 스키마 (관악 RPG와 같음)
 `origin [lon,lat]`, `bounds [x0,z0,x1,z1]`, `hm {n, v}`(북서에서 동쪽으로, 줄은 남쪽으로), `b` 건물 `{n,en,d,fl,h,hs,p,c,k,in,mat,col,rcol,osm}`, `r` 길 `{t,n,p,tu}`, `a` 면 `{t,n,p}`, `poi {t,n,en,c}`, `campus` 경계 다각형, `attr`.
 저장 파일은 건물 번호(`d`)나 `osm` id로 건물을 가리킨다(배열 순서에 기대지 않기).
@@ -33,5 +39,4 @@ KAIST 대전 본원 3D 오픈월드 RPG. 관악 RPG(yj-yu/gwanak-rpg, 서울대)
 2. 오리연못 거위, 오리 NPC와 "거위에게 길 비켜 주기" 같은 가벼운 이벤트
 3. 셔틀(캠퍼스 순환), 식당 메뉴, 수업 시간표(공개 자료만)
 4. 역할 고르기(학생, 대학원생, 교직원, 방문객)와 역할별 퀘스트
-5. 멀티플레이: 관악 RPG `server/`(Cloudflare Worker + Durable Object)와 `net.js`를 옮겨 오면 된다. `config.js`의 `KAIST_SERVER`
-6. PWA(sw.js, manifest), 첫 화면 용량 예산 검사(tools/loadsize.js) — 관악 RPG에서 가져오기
+5. PWA(sw.js, manifest), 첫 화면 용량 예산 검사(tools/loadsize.js) — 관악 RPG에서 가져오기

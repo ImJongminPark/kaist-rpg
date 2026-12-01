@@ -72,39 +72,28 @@ module.exports = async ({browser, base}) => {
     await page.evaluate(() => {
       const K = __g;
       window.duck = K.combat.targets.find(b => b.kind === "duck" && !b.swimming);
-      // Select a navigable approach on the bank, clear of the duck at the start.
-      for (let i = 0; i < 16; i++) {
-        const a = i * Math.PI / 8, sx = Math.sin(a), sz = Math.cos(a);
-        const x = duck.position.x - (car.spec.length / 2 + 3) * sx;
-        const z = duck.position.z - (car.spec.length / 2 + 3) * sz;
-        let blocked = false;
-        for (let along = -car.spec.length / 2; along <= car.spec.length / 2 + 4; along += 1)
-          for (const side of [-1.22, 0, 1.22])
-            blocked ||= K.player.blocked(x + sx * along + sz * side, z + sz * along - sx * side);
-        if (blocked) continue;
-        car.x = x; car.z = z; car.yaw = a; car.speed = 0;
-        car.mesh.position.set(x, K.walkHeightAt(x, z) + .035, z);
-        car.mesh.rotation.y = a;
-        break;
-      }
-      if (Math.hypot(car.x - duck.position.x, car.z - duck.position.z) > 9) throw Error("No clear approach to duck");
+      // Start the encounter at the flat bend of the bank duck's actual patrol.
+      // Elsewhere on the loop an accelerating shuttle can reach the water first.
+      const start = duck.path.getPointAt(0);
+      duck.station = 0;
+      duck.position.set(start.x, K.walkHeightAt(start.x, start.z), start.z);
+      car.x = start.x; car.z = start.z - car.spec.length / 2 - 2;
+      car.yaw = 0; car.speed = 0;
+      car.mesh.position.set(car.x, K.walkHeightAt(car.x, car.z) + .035, car.z);
+      car.mesh.rotation.y = car.yaw;
+      step(1);
       window.blasts = 0;
       K.on("vehicleExplosion", e => { if (e.vehicle === car) blasts++; });
-      window.hits = [];
-      const onHit = duck.onVehicleHit;
-      duck.onVehicleHit = event => {
-        const hit = onHit.call(duck, event);
-        if (hit) hits.push(event.byPlayer);
-        return hit;
-      };
     });
     await page.keyboard.down("w");
     const contact = await page.evaluate(() => {
-      for (let i = 0; i < 240 && !hits.length; i++) step(1);
-      return {hits, hp: car.hp};
+      const before = duck.hp;
+      for (let i = 0; i < 240 && duck.hp === before; i++) step(1);
+      return {damage: before - duck.hp, struckByBus: duck.recoil?.vehicle === car, speed: car.speed, hp: car.hp};
     });
     await page.keyboard.up("w");
-    assert.deepEqual(contact.hits, [true], "a moving player shuttle makes one contact with the duck");
+    assert.ok(contact.damage > 0 && contact.speed > 0 && contact.struckByBus,
+      "the moving player shuttle damages the duck and transfers momentum: " + JSON.stringify(contact));
     assert.equal(contact.hp, 25, "a duck's retaliation starts after it reaches the bodywork");
     await page.keyboard.down("Space");
     const destroyed = await page.evaluate(() => {

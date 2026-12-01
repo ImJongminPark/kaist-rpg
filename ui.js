@@ -174,6 +174,11 @@
       mark(unit.car, "#b32945", 3.8);
       if (unit.officer?.visible) mark(unit.officer.position, "#b32945", 2.2);
     }
+    for (const peer of K.net?.peers.values() || []) {
+      const p = peer.position;
+      g.beginPath(); g.arc((p.x - P.pos.x) * k, (p.z - P.pos.z) * k, 3.5, 0, 2 * Math.PI);
+      g.fillStyle = "#6337aa"; g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 1; g.stroke();
+    }
     g.rotate(Math.PI - P.yaw);
     g.fillStyle = "#e5383b"; g.beginPath(); g.moveTo(0, -7); g.lineTo(5, 5); g.lineTo(-5, 5); g.closePath(); g.fill();
     g.restore();
@@ -245,7 +250,7 @@
       $("b-punch").textContent = active ? L("제동", "Brake") : L("주먹", "Punch");
     }
     updateDriveControl();
-    if (!K.rpg.state.xp) setTimeout(help, 400);
+    if (!K.rpg.state.xp) setTimeout(() => { if (!$("multiplayer").open) help(); }, 400);
 
     K.on("xp", stat);
     K.on("levelup", e => toast(L(`레벨 업! Lv.${e.level}  ${e.title}`, `Level up! Lv.${e.level}  ${e.title}`), true));

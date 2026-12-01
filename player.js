@@ -16,9 +16,12 @@
       hand: new T.SphereGeometry(.115, 8, 6)
     };
     const fabrics = new Map();
-    function part(shape, color) {
+    function fabric(color) {
       if (!fabrics.has(color)) fabrics.set(color, new T.MeshStandardMaterial({ color, roughness: .8 }));
-      return new T.Mesh(shapes[shape], fabrics.get(color));
+      return fabrics.get(color);
+    }
+    function part(shape, color) {
+      return new T.Mesh(shapes[shape], fabric(color));
     }
     function makeStudent(jacket = "#1a5fb4") {
       const g = new T.Group();
@@ -51,6 +54,13 @@
       return g;
     }
     K.makeStudent = makeStudent;
+    K.setStudentJacket = (mesh, color) => {
+      const previous = mesh.userData.body?.material;
+      if (!previous) return null;
+      const next = color.isMaterial ? color : fabric(color);
+      mesh.traverse(part => { if (part.material === previous) part.material = next; });
+      return previous;
+    };
 
     // 시작 위치: 본관(E14) 앞, 없으면 캠퍼스 중심
     const start = K.buildings.find(B => B.b.d === "E14") || K.buildings.find(B => B.b.in) || { c: [0, 0] };

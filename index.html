@@ -30,11 +30,22 @@
   </div>
   <div id="toasts"></div>
   <div id="card" hidden></div>
-  <div id="menu"><button id="b-help" aria-label="도움말">?</button><button id="b-lang">EN</button></div>
+  <div id="menu"><button id="b-multi" type="button">멀티</button><button id="b-help" aria-label="도움말">?</button><button id="b-lang">EN</button></div>
   <div id="stick" hidden><i></i></div>
   <button id="b-act" hidden>E</button>
   <button id="b-punch" hidden></button>
 </div>
+<dialog id="multiplayer">
+  <form id="room-form">
+    <header><h2 id="mp-title"></h2><button id="mp-close" type="button">×</button></header>
+    <label><span id="mp-room-label"></span><input id="mp-room" required maxlength="40" pattern="[a-zA-Z0-9_\-]{1,40}" autocomplete="off" autocapitalize="none" value="campus"></label>
+    <label><span id="mp-name-label"></span><input id="mp-name" maxlength="20" autocomplete="off"></label>
+    <details id="mp-network"><summary id="mp-server-label"></summary><input id="mp-server" type="url" autocapitalize="none" autocomplete="off" placeholder="wss://…/ws"><small id="mp-server-help"></small></details>
+    <p id="mp-status" role="status"></p>
+    <div class="actions"><button id="mp-share" type="button" hidden></button><button id="mp-leave" type="button" hidden></button><button id="mp-join" type="submit"></button></div>
+    <input id="mp-invite" readonly hidden>
+  </form>
+</dialog>
 <div id="overwork" role="alert" hidden><strong id="overwork-title"></strong></div>
 <div id="attr"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://esa-worldcover.org/en/data-access" title="© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium" target="_blank" rel="noopener">© ESA WorldCover 2021</a> · <a href="https://registry.opendata.aws/dataforgood-fb-forestsv2/" target="_blank" rel="noopener">WRI / Meta</a></div>
 <script src="three.min.js"></script>
@@ -62,6 +73,9 @@
 <script src="campus-waterbirds.js"></script>
 <script src="shuttle-job.js"></script>
 <script src="rpg.js"></script>
+<script src="net.js"></script>
+<script src="campus-session.js"></script>
+<script src="multiplayer-menu.js"></script>
 <script src="ui.js"></script>
 <script src="main.js"></script>
 </body>

@@ -41,5 +41,28 @@ module.exports = async ({browser, base}) => {
       assert.deepEqual(b.visits, Array.from({length: 11}, (_, i) => (b.start + i) % 11), JSON.stringify(b));
       assert.ok(b.dwells.every(Boolean), "each stop has a stationary dwell");
     }
+
+    // Approach the W11 bend simultaneously. Without a clear entry gap the
+    // bus's nose pins an oncoming sedan even though both drivers are braking.
+    await page.reload();
+    await page.waitForFunction(() => window.__g?.vehicles, null, {timeout: 90000});
+    const progress = await page.evaluate(() => {
+      const K = __g, hooks = K.frameHooks.splice(0);
+      const bus = K.vehicles.shuttles[1], sedan = K.vehicles.fleet.find(v => v.type === "sedan" && v.route.id === "west");
+      const pair = [bus, sedan];
+      bus.nextStop = bus.route.stops.findIndex(stop => stop.id === "W11");
+      const starts = pair.map(v => {
+        v.s = v.route.nearest(-507.2, -162.3) - 35;
+        v.wait = 0; v.speed = v === bus ? 8 : 9;
+        const p = v.route.at(v.s), ahead = v.route.at(v.s + 1);
+        Object.assign(v, p); v.yaw = Math.atan2(ahead.x - p.x, ahead.z - p.z);
+        v.mesh.position.set(p.x, K.walkHeightAt(p.x, p.z) + .035, p.z);
+        v.mesh.rotation.y = v.yaw;
+        return v.s;
+      });
+      for (let frame = 0; frame < 60 * 25; frame++) for (const hook of hooks) hook(1 / 60);
+      return pair.map((v, i) => (v.s - starts[i] + v.route.length) % v.route.length);
+    });
+    assert.ok(progress.every(m => m > 55), "both vehicles clear the W11 bend: " + JSON.stringify(progress));
   } finally { await page.close(); }
 };

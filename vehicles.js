@@ -21,19 +21,31 @@
   const westLoop = [[-20.3,14.1],[-117.7,-81],[-156.4,-110.7],[-345.5,-196.6],[-507.2,-162.3],
     [-230,571.7],[-203.5,621.3],[-149,700.1],[-140.5,713.3],[-25.5,618.8],[218.8,425.1],
     [227.7,419.3],[150.3,310.9],[136.9,284.3],[110.4,230.8],[-20.3,14.1]];
+  // University Road 291ma-gil and 291ra-gil link the dorms, design district and auditorium.
+  const northLoop = [[-191.8,-382.7],[-92.4,-496.8],[3.7,-496.1],[223.9,-495.4],[273,-495.3],
+    [296.4,-482.4],[312.7,-465.5],[393.9,-381.9],[255.5,-275.8],[170.7,-275.8],[133.1,-260.4],
+    [98.1,-232.2],[25.9,-179.6],[-108.5,-92.5],[-117.7,-81],[-156.4,-110.7],[-397.4,-250.7],
+    [-419.2,-383.9],[-191.8,-382.7]];
+  // Local streets around N26/N28, the clinic's one-way entrance and the W1 engineering district.
+  const researchLoop = [[9.6,-636.1],[179.6,-624.3],[179.2,-559.5],[39.8,-558.4],[8.8,-561.1],[9.6,-636.1]];
+  const clinicLoop = [[472.6,9.3],[623,-88.6],[759.7,59.4],[759.4,62.9],[641.2,139.5],
+    [608.2,95.1],[550.6,127.9],[472.6,9.3]];
+  const southwestLoop = [[-25.5,618.8],[-245.5,420.3],[-293.5,450.9],[-230,571.7],[-203.5,621.3],
+    [-149,700.1],[-140.5,713.3],[-25.5,618.8]];
   const forecourtLoop = [[-20.3,14.1],[-7.6,6.4],[65.1,-41.8],[46.6,-48.6],[26.5,-16.2],
     [-7.6,6.4],[-20.3,14.1],[-61.8,-31.8],[-82.4,-8.6],[-53.7,34],[-27.4,17.5],[-20.3,14.1]];
   function makeRoute(id,roads,junctions) {
     // The mapped cherry-blossom road at the north cafeteria carries OLEV through a pedestrian zone.
-    const streets = roads.filter(r => r.t === "unclassified" || r.t === "service" || id === "olev" &&
-      (r.t === "residential" || r.t === "living_street" || r.t === "pedestrian" && r.n === "대학로291번길"));
+    const streets = roads.filter(r => r.t === "unclassified" || r.t === "service" || r.t === "residential" || id === "olev" &&
+      (r.t === "living_street" || r.t === "pedestrian" && r.n === "대학로291번길"));
     const center = [], insets = [];
+    const localStreets=id==="research" || id==="clinic";
     for (let i = 1; i < junctions.length; i++) {
       const [a,b] = junctions.slice(i - 1,i + 1);
       const matches = (point, node) => point[0] === node[0] && point[1] === node[1];
       const street = streets.find(r => r.p.some(p => matches(p,a)) && r.p.some(p => matches(p,b)));
       if (!street) throw new Error("Campus vehicle route is disconnected at " + a);
-      const serviceInset=id==="olev" ? .65 : 1.12;
+      const serviceInset=id==="olev" || localStreets ? .65 : 1.12;
       const inset=street.t==="service" ? serviceInset : street.t==="pedestrian" ? .30 : 1.55;
       const from = street.p.findIndex(p => matches(p,a)), to = street.p.findIndex(p => matches(p,b));
       for (let j = from; j !== to; j += Math.sign(to - from)) {
@@ -58,7 +70,7 @@
     const points = [];
     for (let i = 0; i < count; i++) {
       const p = lane[i], prev = lane[(i+count-1)%count], next = lane[(i+1)%count];
-      const radius = Math.min(5, Math.hypot(p[0]-prev[0],p[1]-prev[1])*.42, Math.hypot(p[0]-next[0],p[1]-next[1])*.42);
+      const radius = Math.min(localStreets ? 3 : 5, Math.hypot(p[0]-prev[0],p[1]-prev[1])*.42, Math.hypot(p[0]-next[0],p[1]-next[1])*.42);
       const before = unit(p,prev), after = unit(p,next);
       for (let j = 0; j <= 4; j++) {
         const t = j/4, u = 1-t;
@@ -366,6 +378,10 @@
     const P = K.player, T = K.T;
     const east = makeRoute("east",K.D.r,eastLoop);
     const west = makeRoute("west",K.D.r,westLoop);
+    const north = makeRoute("north",K.D.r,northLoop);
+    const research = makeRoute("research",K.D.r,researchLoop);
+    const clinic = makeRoute("clinic",K.D.r,clinicLoop);
+    const southwest = makeRoute("southwest",K.D.r,southwestLoop);
     const forecourt = makeRoute("forecourt",K.D.r,forecourtLoop);
     const olev=K.createShuttleRoute(K.D.r,makeRoute), stops=olev.stops;
     const fleet = [], models = new Map();
@@ -450,17 +466,30 @@
       spawn(type,forecourt,(driveway+offset+forecourt.length)%forecourt.length);
     }
 
+    // Stagger the additional cars along long circuits. The small forecourt uses its original spacing.
+    for (const [route, slots] of [
+      [east, [.32, .82]], [west, [.21, .36, .79]], [north, [.06, .29, .54, .78]],
+      [research, [.07, .32, .57, .82]], [clinic, [.06, .22, .39, .56, .72, .89]],
+      [southwest, [.03, .22, .41, .64, .84]], [west, [.28, .45]], [north, [.91]]
+    ]) {
+      const types = ["sedan", "compact", "suv"];
+      slots.forEach((fraction, i) => spawn(types[i % types.length], route, route.length * fraction));
+    }
+
     function local(x,z,yaw,side,along) {
       return {x:x+Math.cos(yaw)*side+Math.sin(yaw)*along,z:z-Math.sin(yaw)*side+Math.cos(yaw)*along};
     }
     function contains(v,x,z,padding=0) {
-      const dx=x-v.x, dz=z-v.z, sin=Math.sin(v.yaw), cos=Math.cos(v.yaw);
-      return Math.abs(dx*cos-dz*sin) < v.spec.width/2+padding && Math.abs(dx*sin+dz*cos) < v.spec.length/2+padding;
+      const dx=x-v.x, dz=z-v.z, w=v.spec.width/2+padding, l=v.spec.length/2+padding;
+      if (dx*dx+dz*dz>w*w+l*l) return false;
+      const sin=Math.sin(v.yaw), cos=Math.cos(v.yaw);
+      return Math.abs(dx*cos-dz*sin) < w && Math.abs(dx*sin+dz*cos) < l;
     }
     // Separating axes of both oriented rectangles, including cross traffic.
     function intersects(v,x,z,yaw,other,padding=.10) {
       const dx=other.x-x, dz=other.z-z;
-      if (Math.hypot(dx,dz) > (v.spec.length+other.spec.length)*.6+2*padding) return false;
+      const range=(v.spec.width+v.spec.length+other.spec.width+other.spec.length)/2+4*padding;
+      if (dx*dx+dz*dz>range*range) return false;
       const relative=yaw-other.yaw, c=Math.abs(Math.cos(relative)), s=Math.abs(Math.sin(relative));
       const aw=v.spec.width/2+padding, al=v.spec.length/2+padding, bw=other.spec.width/2+padding, bl=other.spec.length/2+padding;
       const side = angle => Math.abs(dx*Math.cos(angle)-dz*Math.sin(angle));
@@ -738,7 +767,7 @@
       return null;
     }
     function hitBody(v,point,amount,reach) {
-      if (!v.hp || !v.mesh.visible || amount<=0) return false;
+      if (!v.hp || (!v.mesh.visible && !K.net?.isHost) || amount<=0) return false;
       const panel=bodyPoint(v,point);
       if (panel.distanceToSquared(point)>reach*reach ||
           K.buildingAt((point.x+panel.x)/2,(point.z+panel.z)/2,true)) return false;
@@ -746,14 +775,18 @@
       loseCondition(v,amount,dx/length,dz/length);
       return true;
     }
+    function showSmoke(v) {
+      if (v.smoke) return;
+      v.smoke=new T.InstancedMesh(smokeShape,smokeMat,5);
+      v.smoke.frustumCulled=false; v.mesh.add(v.smoke); v.smokeTime=0;
+    }
     function loseCondition(v,amount,nx,nz) {
+      const owner=K.ambient?.remoteDriver(v);
+      if (owner && K.net.isHost) { K.net.hurtCar(owner,amount); return; }
       const loss=Math.min(v.hp,amount);
       if (!loss) return;
       v.hp-=loss; dent(v,nx,nz,100*loss/v.maxHp);
-      if (v.hp<=v.maxHp*.35 && !v.smoke) {
-        v.smoke=new T.InstancedMesh(smokeShape,smokeMat,5);
-        v.smoke.frustumCulled=false; v.mesh.add(v.smoke); v.smokeTime=0;
-      }
+      if (v.hp<=v.maxHp*.35) showSmoke(v);
       if (!v.hp) explode(v);
     }
     function blastExposure(v,x,y,z) {
@@ -778,7 +811,7 @@
       }
       return null;
     }
-    function explode(v) {
+    function markWreck(v) {
       v.exploded=true; v.driver=false; v.speed=0; v.mode="wreck"; coasting.delete(v);
       v.mesh.traverse(part=>{
         if (!part.isMesh || part===v.smoke) return;
@@ -787,6 +820,9 @@
         else part.material=burnedTrim;
       });
       v.occupant.visible=false;
+    }
+    function explode(v) {
+      markWreck(v);
       ignite(v);
       const seated=v===active || (transition?.vehicle===v &&
         (transition.phase==="exit-open" || transition.phase==="close" || contains(v,P.pos.x,P.pos.z)));
@@ -837,7 +873,7 @@
     function velocity(v) {
       return v.impact || {vx:Math.sin(v.yaw)*v.speed+(v.recoil?.vx || 0),vz:Math.cos(v.yaw)*v.speed+(v.recoil?.vz || 0)};
     }
-    function collide(v,x,z,yaw,o) {
+    function collide(v,x,z,yaw,o,reported=false) {
       const {nx,nz}=contactNormal(v,x,z,yaw,o);
       const dx=x-o.x, dz=z-o.z;
       // Either car can reach contact first this frame. An oncoming patrol still
@@ -850,9 +886,9 @@
         striker=ram ? patrol : active;
       }
       if (striker===o) transferImpulse(o,v,-nx,-nz,-dx,-dz,ram);
-      else transferImpulse(v,o,nx,nz,dx,dz,ram);
+      else transferImpulse(v,o,nx,nz,dx,dz,ram,reported);
     }
-    function transferImpulse(v,o,nx,nz,dx,dz,ram) {
+    function transferImpulse(v,o,nx,nz,dx,dz,ram,reported=false) {
       const a=velocity(v), b=velocity(o);
       const closing=(a.vx-b.vx)*nx+(a.vz-b.vz)*nz;
       if (closing<=0) return;
@@ -864,25 +900,33 @@
       const dv=impulse/m, otherDv=impulse/n, incoming=v.speed;
       const vx=b.vx+nx*otherDv, vz=b.vz+nz*otherDv;
       const offset=clamp((dx*nz-dz*nx)/(o.spec.length*.5),-1,1);
+      const forwarded=K.ambient?.reportCrash(v,o,incoming);
       const before=o.impact;
-      o.recoil=null; // The skid takes over the total velocity, including small contacts.
-      const lift=Math.min(8,Math.max(0,otherDv-5.4)*.45);
-      coasting.delete(o);
-      o.impact={vx,vz,vy:Math.max(lift,before?.vy || 0),height:before?.height || 0,
-        spin:clamp((before?.spin || 0)+offset*otherDv*.18,-3.6,3.6),
-        pitch:clamp(-(nx*Math.sin(o.yaw)+nz*Math.cos(o.yaw))*.43,-.43,.43),
-        roll:clamp((nx*Math.cos(o.yaw)-nz*Math.sin(o.yaw))*.55,-.55,.55),
-        resume:before?.resume || o.mode};
-      if (o.mode!=="wreck" && o!==active) o.mode="skidding";
-      o.speed=Math.hypot(vx,vz);
+      if (!forwarded) {
+        o.recoil=null; // The skid takes over the total velocity, including small contacts.
+        const lift=Math.min(8,Math.max(0,otherDv-5.4)*.45);
+        coasting.delete(o);
+        o.impact={vx,vz,vy:Math.max(lift,before?.vy || 0),height:before?.height || 0,
+          spin:clamp((before?.spin || 0)+offset*otherDv*.18,-3.6,3.6),
+          pitch:clamp(-(nx*Math.sin(o.yaw)+nz*Math.cos(o.yaw))*.43,-.43,.43),
+          roll:clamp((nx*Math.cos(o.yaw)-nz*Math.sin(o.yaw))*.55,-.55,.55),
+          resume:before?.resume || o.mode};
+        if (o.mode!=="wreck" && o!==active) o.mode="skidding";
+        o.speed=Math.hypot(vx,vz);
+        const otherDriver=K.ambient?.remoteDriver(o);
+        if (otherDriver && K.net.isHost) {
+          K.net.pushCar(otherDriver,K.vehicles.networkId(o),o.impact);
+          o.impact=null;
+        }
+      }
       if (v.impact) { a.vx-=nx*dv; a.vz-=nz*dv; }
       else v.speed-=dv*(nx*Math.sin(v.yaw)+nz*Math.cos(v.yaw));
       // A patrol's push bumper absorbs its own impact and concentrates the
       // damage on the target. The motion still follows the two vehicle masses.
       const strikerPercent=impactSeverity(ram ? dv*.48 : dv);
       const targetPercent=impactSeverity(ram ? Math.max(otherDv,closing*.9) : otherDv);
-      loseCondition(v,Math.round(v.maxHp*strikerPercent/100),nx,nz);
-      loseCondition(o,Math.round(o.maxHp*targetPercent/100),-nx,-nz);
+      if (!reported) loseCondition(v,Math.round(v.maxHp*strikerPercent/100),nx,nz);
+      if (!forwarded) loseCondition(o,Math.round(o.maxHp*targetPercent/100),-nx,-nz);
       if ((v===active || o===active) && closing>1.2) {
         // Passive police contact against a stopped player is not a new offense.
         const other=v===active ? o : v;
@@ -983,7 +1027,7 @@
     function nearest() {
       let best=null, gap=3.25;
       for (const v of fleet) {
-        if (v.police || v.impact || !v.hp) continue;
+        if (v.police || v.impact || !v.hp || K.ambient?.remoteDriver(v)) continue;
         for (const side of [1,-1]) {
           const d = door(v,side,.28);
           const distance=Math.hypot(d.x-P.pos.x,d.z-P.pos.z);
@@ -1190,7 +1234,28 @@
         }
       }
     }
+    let claimedCar=null, pendingClaim=false;
+    K.on("netStatus", ({state})=>{
+      // A background tab may reconnect without a single animation frame in between.
+      if (state!=="online") { claimedCar=null; pendingClaim=false; return; }
+      const v=active || transition?.vehicle, key=v && K.vehicles.networkId?.(v);
+      if (!key || claimedCar || pendingClaim) return;
+      pendingClaim=true;
+      K.net.claimVehicle(key,granted=>{
+        pendingClaim=false;
+        if (granted) {
+          if (active===v || transition?.vehicle===v) claimedCar=v;
+          else K.net.releaseVehicle(key,v);
+        } else if (active===v || transition?.vehicle===v) {
+          const exit=landing(v);
+          releasePlayer();
+          if (exit) P.pos.set(exit.x,K.walkHeightAt(exit.x,exit.z),exit.z);
+          else P.respawn();
+        }
+      });
+    });
     function interact() {
+      if (pendingClaim) return true;
       if (transition || K.combat.recovering) return true;
       if (active) {
         if (active.speed || active.type==="shuttle") { beginExit(active); return true; }
@@ -1201,7 +1266,18 @@
       }
       const v=nearest();
       if (!v) return false;
-      beginEntry(v); return true;
+      const key=K.net?.online && K.vehicles.networkId(v);
+      if (key) {
+        pendingClaim=true;
+        K.net.claimVehicle(key, granted=>{
+          pendingClaim=false;
+          if (!granted) { K.toast?.(L("이미 다른 플레이어가 타고 있습니다.","Another player has this vehicle.")); return; }
+          if (!active && !transition && !K.combat.down && nearest()===v) beginEntry(v);
+          if (transition?.vehicle===v) claimedCar=v;
+          else K.net.releaseVehicle(key,v);
+        });
+      } else beginEntry(v);
+      return true;
     }
     // The passenger keeps some forward momentum after letting go of the door.
     // Store the takeoff frame so the character is independent of the rolling car.
@@ -1310,15 +1386,24 @@
       place(v);
     }
     function update(dt) {
+      if (claimedCar && active!==claimedCar && transition?.vehicle!==claimedCar) {
+        K.net.releaseVehicle(K.vehicles.networkId(claimedCar),claimedCar);
+        claimedCar=null;
+      }
       ageBlasts(dt);
       for (const v of fleet) {
         for (const other of v.contacts) if (!intersects(v,v.x,v.z,v.yaw,other,.45)) v.contacts.delete(other);
+        if (K.ambient?.replica(v)) {
+          if (v.smoke && v.mesh.visible) updateSmoke(v,dt);
+          continue;
+        }
         if (v.recoil) stepRecoil(v,dt);
         if (v.impact) slide(v,dt);
         else if (v.mode==="rejoining") rejoin(v,dt);
         if (v.smoke && v.mesh.visible) updateSmoke(v,dt);
       }
       for (const v of coasting) {
+        if (K.ambient?.replica(v)) { coasting.delete(v); continue; }
         v.speed=towards(v.speed,0,dt*(2.9+.055*Math.abs(v.speed)));
         moveVehicle(v,dt,0);
         if (!v.speed) {
@@ -1432,7 +1517,40 @@
       if (!v.impact) { v.speed=0; v.mode=v.hp ? "parked" : "wreck"; }
       showPose(P.pos,P.pos.y,P.yaw,0,0,0); P.speed=0;
     }
-    K.vehicles={ bodyPoint, hitBody, birdImpact, fleet, shuttle, shuttles, stops, get active() { return active; }, get transition() { return transition; },
+    function setSharedCondition(v,hp) {
+      if (v.hp===hp) return;
+      v.hp=hp;
+      if (!hp && !v.exploded) markWreck(v);
+      if (hp<=v.maxHp*.35) showSmoke(v);
+      if (hp && v.exploded) {
+        // Joining another room may restore a car that was wrecked in this one.
+        const model=models.get(v.model), parts=[];
+        model.traverse(o=>parts.push(o));
+        let i=0;
+        v.mesh.traverse(o=>{const original=parts[i++]; if (original && o.isMesh) {o.material=original.material;o.visible=original.visible;}});
+        v.exploded=false;
+      }
+      if (hp>v.maxHp*.35 && v.smoke) { v.mesh.remove(v.smoke);v.smoke.dispose();v.smoke=null; }
+    }
+    function resumeAmbientCar(v) {
+      if (v===active || v===transition?.vehicle || K.ambient?.remoteDriver(v)) return;
+      v.pass=null; v.backFor=0; v.elevationAt=null; v.contacts.clear();
+      if (v.mode==="coasting") coasting.add(v);
+      else if (v.mode==="skidding" || v.mode==="rejoining") {
+        // Reacquire the lane from the last shared position after the old host leaves.
+        v.impact={resume:v.driver ? "traffic" : "parked"};
+        finishSkid(v);
+      } else if (v.mode==="player" || v.mode==="boarding") {
+        v.mode=v.hp ? "parked" : "wreck"; v.speed=0; setDoorOpen(v,0);
+      }
+    }
+    function reportedCrash(v,o,speed) {
+      // A driver stops at the first overlap. Allow for one network sample of motion.
+      if (Math.hypot(v.x-o.x,v.z-o.z)>(v.spec.length+o.spec.length)*.52+Math.min(3,Math.abs(speed)*.15)) return;
+      const previous=v.speed;
+      v.speed=speed; collide(v,v.x,v.z,v.yaw,o,true); v.speed=previous;
+    }
+    K.vehicles={ setSharedCondition, resumeAmbientCar, reportedCrash, hurtSharedCar:(v,n)=>loseCondition(v,n,0,1), bodyPoint, hitBody, birdImpact, fleet, shuttle, shuttles, stops, get active() { return active; }, get transition() { return transition; },
       prompt, interact, animateEntry, drive, occupiedAt, update, createPatrol, movePatrol, removePatrol, releasePlayer,
       dispatchShuttle, shuttleDoorTime, setDoorOpen, canOpenDoor: v=>canOpen(v,v.mesh.userData.doorSide) };
     // If an abandoned car occupies a lane, move out and rejoin gradually.
@@ -1541,12 +1659,18 @@
 
     // Reserve the crossing before entering. Turning across the opposing lane
     // must not strand a bus and a turning car nose to nose in the intersection.
-    const crossings=[[-117.7,-81],[-61.8,-31.8],[-20.3,14.1],[26.5,-16.2],[222,422],[150.3,310.9]].map(([x,z])=>({x,z,owner:null}));
+    // The longer clearances cover the shuttle's swept body at bends and junctions
+    // where the ordinary routes cross it, including the tight W11 and KISTI turns.
+    const crossings=[[-117.7,-81],[-61.8,-31.8],[-20.3,14.1],[26.5,-16.2],[222,422],[150.3,310.9],
+      [25.9,-179.6,17],[194.4,-78.4,17],[472.6,9.3,17],[550.6,127.9,17],[408.4,343.8,17],
+      [-25.5,618.8,17],[-140.5,713.3,17],[-293.5,450.9,17],[-507.2,-162.3,17],[-345.5,-196.6,17]
+    ].map(([x,z,clearance=8])=>({x,z,clearance,owner:null}));
     function yieldAtCrossing(v,next) {
       for (const cross of crossings) {
-        const range=8+v.spec.length/2, current=Math.hypot(v.x-cross.x,v.z-cross.z);
-        const after=Math.hypot(next.x-cross.x,next.z-cross.z);
-        if (after>=range || after>=current) continue;
+        const range=cross.clearance+v.spec.length/2;
+        const dx=next.x-cross.x, dz=next.z-cross.z, after=dx*dx+dz*dz;
+        if (after>=range*range) continue;
+        if (after>=(v.x-cross.x)**2+(v.z-cross.z)**2) continue;
         if (cross.owner && cross.owner!==v) return true;
         cross.owner=v;
       }
@@ -1558,11 +1682,12 @@
         const o=cross.owner;
         if (!o) continue;
         cross.idle=o.speed<.1 ? (cross.idle||0)+dt : 0;
-        if (o.mode!=="traffic" || cross.idle>1.8 || Math.hypot(o.x-cross.x,o.z-cross.z)>9+o.spec.length/2) {
+        if (o.mode!=="traffic" || cross.idle>1.8 || Math.hypot(o.x-cross.x,o.z-cross.z)>cross.clearance+1+o.spec.length/2) {
           cross.owner=null; cross.idle=0;
         }
       }
       for (const v of fleet) {
+        if (K.ambient?.replica(v)) continue;
         if (v.mode !== "traffic") { v.mesh.visible=true; continue; }
         // A stationary bus still needs to reappear when the player approaches.
         if (!v.speed) displayTraffic(v);
@@ -1575,7 +1700,7 @@
         const route=v.route, isBus=v.type==="shuttle";
         const stop = isBus && route.stops[v.nextStop];
         const remaining=stop ? (stop.s-v.s+route.length)%route.length : Infinity;
-        const cruise=isBus ? 8 : route===forecourt ? 5 : 9;
+        const cruise=isBus ? 8 : route===forecourt ? 5 : route===research || route===clinic ? 7 : 9;
         const target=Math.min(cruise,Math.sqrt(2*2.8*remaining));
         const speed=towards(v.speed,target,dt*(target<v.speed ? 3.2 : v.spec.accel));
         const gap=v.spec.length*.5+1.8+speed*.8;
@@ -1584,7 +1709,14 @@
         const onFoot=!active && Math.hypot(P.pos.x-ahead.x,P.pos.z-ahead.z)<1.55;
         const advance=Math.min(speed*dt,remaining);
         const s=(v.s+advance)%route.length, next=lanePose(v,s);
-        const playerInPath=!active && contains({...v,...next},P.pos.x,P.pos.z,.4);
+        const nextBody={...next,spec:v.spec};
+        let playerInPath=!active && contains(nextBody,P.pos.x,P.pos.z,.4);
+        if (K.net?.isHost && !playerInPath) {
+          for (const peer of K.net.peers.values()) {
+            if (peer.hp && !peer.pose.vehicle && (Math.hypot(peer.position.x-ahead.x,peer.position.z-ahead.z)<1.55 ||
+                contains(nextBody,peer.position.x,peer.position.z,.4))) { playerInPath=true; break; }
+          }
+        }
         const doorInPath=leaf && intersects(v,next.x,next.z,next.yaw,leaf);
         if (occupied || onFoot || playerInPath || doorInPath || K.waterbirds?.shouldYield(v) ||
             fleet.some(o => o!==v && intersects(v,next.x,next.z,next.yaw,o)) || yieldAtCrossing(v,next)) {
