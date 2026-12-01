@@ -8,16 +8,71 @@
   {"t":"학부 신입생은 학과 없이 입학해 1년 동안 여러 분야를 들어 본 뒤 전공을 고른다.","en":"Undergraduates enter without a department and choose a major after a year of trying different fields."},
   {"t":"2009년 한국정보통신대학교와 합쳐지면서 대전 문지동에 문지캠퍼스가 생겼다.","en":"In 2009 KAIST merged with the Information and Communications University, which became the Munji campus in Daejeon."},
   {"t":"캠퍼스 가까이에 갑천이 흐르고, 다리를 건너면 1993년 대전 엑스포가 열렸던 엑스포과학공원 쪽이다.","en":"The Gapcheon stream runs near campus. Cross the bridge and you head toward Expo Science Park, site of the 1993 Daejeon Expo."},
-  {"t":"많은 전공 수업이 영어로 열린다. 그래서 과제 마감 공지도 영어로 오는 날이 많다.","en":"Many major courses are taught in English, so deadline notices often arrive in English too."}
+  {"t":"많은 전공 수업이 영어로 열린다. 그래서 과제 마감 공지도 영어로 오는 날이 많다.","en":"Many major courses are taught in English, so deadline notices often arrive in English too."},
+  {"t":"1973년에 첫 석사과정 신입생이 들어왔고, 1975년에 첫 석사학위가 나왔다. 처음에는 대학원만 있는 학교였다.","en":"The first master's students enrolled in 1973 and the first master's degrees were awarded in 1975. In the beginning this was a graduate-only school."},
+  {"t":"학부 과정은 1984년 대덕에 세워진 한국과학기술대학에서 시작됐다. 1989년에 두 학교가 합쳐지면서 지금의 모습이 됐다.","en":"The undergraduate program began at the Korea Institute of Technology, founded in Daedeok in 1984. The two schools merged in 1989 into what you see today."},
+  {"t":"학년과 학과 구분 없이 입학하는 무학년, 무학과 제도는 1986년에 국내에서 처음 도입됐다.","en":"Admission without a fixed year or department was introduced here in 1986, the first such system in Korea."},
+  {"t":"딸기파티는 1995년에 학교 주변 딸기 농가를 돕자고 시작했다. 지금도 4월 벚꽃 철이면 학과, 동아리, 연구실마다 잔디에 둘러앉아 딸기를 먹는다.","en":"The Strawberry Party began in 1995 to help strawberry farms near campus. Every April, when the cherry blossoms are out, departments, clubs and labs still sit on the grass and eat strawberries."},
+  {"t":"KAIST와 POSTECH의 학생대제전은 2002년에 시작했다. 원정 온 학교 이름을 앞에 쓰는 것이 원칙이라, 대전에서 열리는 해에는 포카전이라고 부른다.","en":"The KAIST-POSTECH student festival began in 2002. By custom the visiting school is named first, so in the years it is held in Daejeon it is called Po-KA-jeon."},
+  {"t":"학생대제전의 별명은 사이언스 워다. 2025년에는 해킹, 인공지능, 과학퀴즈, 야구, 축구, 농구, e스포츠 일곱 종목을 겨뤘고, 네 종목을 먼저 따는 쪽이 이겼다.","en":"The festival's nickname is the Science War. In 2025 the two schools competed in hacking, AI, science quiz, baseball, soccer, basketball and e-sports, and whoever took four events won."},
+  {"t":"2015년 6월, KAIST의 인간형 로봇 휴보가 미국 포모나에서 열린 재난 대응 로봇 대회에서 우승했다. 24개 팀 가운데 과제 여덟 개를 44분 28초에 모두 끝냈다.","en":"In June 2015 KAIST's humanoid robot HUBO won a disaster-response robotics challenge in Pomona, California. Out of 24 teams, it finished all eight tasks in 44 minutes 28 seconds."},
+  {"t":"그 대회에서 로봇이 한 일은 운전하기, 차에서 내리기, 문 열기, 밸브 돌리기, 벽에 구멍 뚫기, 계단 오르기 같은 것이었다. 사람에게는 쉽고 로봇에게는 어려운 일들이다.","en":"The robot's tasks in that challenge included driving, getting out of the car, opening a door, turning a valve, drilling through a wall and climbing stairs. Easy for people, hard for robots."},
+  {"t":"외국인 학생회가 여는 국제 음식 축제는 매년 5월에 열린다. 스무 나라쯤의 음식 예순 가지 남짓이 한자리에 나온다.","en":"The International Food Festival, run by the international students' association, is held every May. Around sixty dishes from some twenty countries share one venue."},
+  {"t":"학교는 한 해의 축제를 이렇게 소개한다. 봄날의 딸기, 초여름의 태울석림제, 한가을의 학생대제전.","en":"The university sums up its festival year like this: strawberries in spring, Taeul Seongnim Festival in early summer, and the match against POSTECH in mid-autumn."},
+  {"t":"1996년에는 KAIST 부설로 고등과학원이 세워졌다. 수학과 이론과학을 연구하는 곳이다.","en":"In 1996 the Korea Institute for Advanced Study was founded under KAIST, a home for mathematics and theoretical science."},
+  {"t":"대전 본원의 주소는 대학로 291이다. 택배 주소 칸에 가장 자주 적게 되는 숫자다.","en":"The main campus address is 291 Daehak-ro. It is the number you will type most often into delivery forms."}
  ],
  "kind": {
-  "lecture": [{"t":"강의실 문 앞에서 오늘 퀴즈가 있었는지 기억을 더듬는다.","en":"At the classroom door you try to remember whether today had a quiz."},{"t":"복도 게시판에 세미나 포스터가 겹겹이 붙어 있다.","en":"Seminar posters are layered thick on the hallway board."}],
-  "lab": [{"t":"실험실 불은 늦게까지 켜져 있다. 누군가의 논문이 여기서 자라고 있다.","en":"The lab lights stay on late. Someone's paper is growing in here."},{"t":"안전 수칙 표지판이 반짝인다. 보안경부터 쓰자.","en":"The safety sign gleams. Goggles first."}],
-  "dorm": [{"t":"기숙사 앞 택배 보관함이 오늘도 가득하다.","en":"The parcel lockers outside the dorm are full again."},{"t":"창문 몇 개에서 밤샘 공부의 불빛이 새어 나온다.","en":"A few windows glow with all-nighter study lamps."}],
-  "food": [{"t":"식당 메뉴판 앞에서 잠깐 인생 최대의 고민을 한다.","en":"In front of the menu board you face the biggest decision of the day."},{"t":"점심시간 줄이 길다. 조리실 분들 손이 바쁘게 움직인다.","en":"The lunch line is long. The kitchen crew are moving fast."}],
-  "library": [{"t":"조용한 열람실. 키보드 소리마저 작게 친다.","en":"A quiet reading room. Even keyboards are typed softly here."}],
-  "club": [{"t":"동아리 홍보 현수막이 바람에 펄럭인다.","en":"Club banners flap in the wind."}],
-  "admin": [{"t":"학교 살림을 꾸리는 곳. 서류 한 장 뒤에 많은 사람의 손이 있다.","en":"This is where the school is run. Many hands are behind a single form."}],
-  "other": [{"t":"캠퍼스의 작은 구석. 지나다니는 사람만 아는 지름길이 있을지도.","en":"A quiet corner of campus. Maybe there is a shortcut only regulars know."}]
+  "lecture": [
+   {"t":"강의실 문 앞에서 오늘 퀴즈가 있었는지 기억을 더듬는다.","en":"At the classroom door you try to remember whether today had a quiz."},
+   {"t":"복도 게시판에 세미나 포스터가 겹겹이 붙어 있다.","en":"Seminar posters are layered thick on the hallway board."},
+   {"t":"칠판에 지난 시간의 수식이 반쯤 지워진 채 남아 있다. 지운 사람도 끝까지 이해하지는 못한 듯하다.","en":"Half-erased equations from the last class are still on the board. Whoever erased them did not seem to follow them to the end either."},
+   {"t":"자판기 앞에 줄이 있다. 3교시를 버티게 해 주는 것은 결국 캔커피다.","en":"There is a line at the vending machine. In the end, canned coffee is what gets people through third period."},
+   {"t":"강의실 뒷문이 살짝 열려 있다. 지각한 사람을 위한 조용한 배려다.","en":"The back door of the classroom is left slightly open, a quiet kindness for latecomers."},
+   {"t":"엘리베이터 옆 계단에 '한 층은 걸어서'라는 안내가 붙어 있다. 오늘은 5층이라 못 본 척한다.","en":"A sign by the stairs says to walk if it is one floor. Today it is the fifth floor, so you pretend not to see it."},
+   {"t":"복도 끝 창가에서 누군가 조별 과제 역할을 나누고 있다. 발표는 서로 양보하는 분위기다.","en":"By the window at the end of the hall a team is dividing up project roles. Everyone is politely offering the presentation to someone else."},
+   {"t":"게시판의 중간고사 일정표 앞에서 발걸음이 잠깐 느려진다.","en":"Your steps slow down for a moment in front of the midterm schedule on the board."}
+  ],
+  "lab": [
+   {"t":"실험실 불은 늦게까지 켜져 있다. 누군가의 논문이 여기서 자라고 있다.","en":"The lab lights stay on late. Someone's paper is growing in here."},
+   {"t":"안전 수칙 표지판이 반짝인다. 보안경부터 쓰자.","en":"The safety sign gleams. Goggles first."},
+   {"t":"문에 '실험 중, 노크해 주세요'라고 붙어 있다. 종이는 몇 학기째 그대로다.","en":"A note on the door says an experiment is in progress, please knock. The paper has been there for several semesters."},
+   {"t":"복도에 택배 상자가 쌓여 있다. 시약인지 간식인지는 열어 봐야 안다.","en":"Parcels are stacked in the hallway. You cannot tell reagents from snacks until you open them."},
+   {"t":"새벽인데 장비 돌아가는 소리가 난다. 기계는 퇴근이 없다.","en":"It is dawn and a machine is still humming. Equipment does not go home."}
+  ],
+  "dorm": [
+   {"t":"기숙사 앞 택배 보관함이 오늘도 가득하다.","en":"The parcel lockers outside the dorm are full again."},
+   {"t":"창문 몇 개에서 밤샘 공부의 불빛이 새어 나온다.","en":"A few windows glow with all-nighter study lamps."},
+   {"t":"세탁실 건조기 앞에 주인을 기다리는 빨래가 있다. 타이머는 한참 전에 끝났다.","en":"Laundry waits for its owner in front of the dryer. The timer ran out a long time ago."},
+   {"t":"로비에서 배달 음식을 기다리는 사람들이 서로 모른 척 같은 쪽을 보고 있다.","en":"People waiting for delivery in the lobby all look the same way while pretending not to notice each other."},
+   {"t":"복도에서 누군가의 알람이 울린다. 주인만 못 듣는 모양이다.","en":"Someone's alarm is ringing down the hall. The owner seems to be the only one who cannot hear it."}
+  ],
+  "food": [
+   {"t":"식당 메뉴판 앞에서 잠깐 인생 최대의 고민을 한다.","en":"In front of the menu board you face the biggest decision of the day."},
+   {"t":"점심시간 줄이 길다. 조리실 분들 손이 바쁘게 움직인다.","en":"The lunch line is long. The kitchen crew are moving fast."},
+   {"t":"오늘의 메뉴가 붙었다. 어제 본 것 같은데 이름이 조금 다르다.","en":"Today's menu is posted. It looks like yesterday's with a slightly different name."},
+   {"t":"식판을 반납하는 줄에서 다음 수업까지 남은 시간을 계산한다.","en":"In the tray return line you work out how many minutes are left before the next class."}
+  ],
+  "library": [
+   {"t":"조용한 열람실. 키보드 소리마저 작게 친다.","en":"A quiet reading room. Even keyboards are typed softly here."},
+   {"t":"서가 사이에서 책 한 권을 꺼냈다가 다시 꽂는다. 오늘 읽을 양은 이미 정해져 있다.","en":"You pull a book off the shelf and slide it back. Today's reading is already decided."},
+   {"t":"창가 자리에 오후 햇빛이 든다. 공부가 잘되는 자리이자 졸음이 잘 오는 자리다.","en":"Afternoon sun falls on the window seats. They are the best seats for studying and for dozing off."}
+  ],
+  "club": [
+   {"t":"동아리 홍보 현수막이 바람에 펄럭인다.","en":"Club banners flap in the wind."},
+   {"t":"연습실에서 같은 네 마디가 계속 반복된다. 조금씩 나아지고 있다.","en":"The same four bars keep repeating from the practice room. They are slowly getting better."},
+   {"t":"신입 부원 모집 포스터가 지난 학기 것 위에 겹쳐 붙어 있다.","en":"A new recruiting poster is taped over last semester's."}
+  ],
+  "admin": [
+   {"t":"학교 살림을 꾸리는 곳. 서류 한 장 뒤에 많은 사람의 손이 있다.","en":"This is where the school is run. Many hands are behind a single form."},
+   {"t":"민원 창구 번호표를 뽑았다. 앞에 세 명, 점심시간까지 십 분이다.","en":"You take a number at the service desk. Three people ahead, ten minutes until the lunch break."},
+   {"t":"게시판에 학사 일정이 붙어 있다. 수강 변경 기간은 늘 생각보다 짧다.","en":"The academic calendar is on the board. The add/drop period is always shorter than you thought."}
+  ],
+  "other": [
+   {"t":"캠퍼스의 작은 구석. 지나다니는 사람만 아는 지름길이 있을지도.","en":"A quiet corner of campus. Maybe there is a shortcut only regulars know."},
+   {"t":"건물 뒤편에 자전거가 줄지어 서 있다. 몇 대는 졸업한 주인을 아직 기다린다.","en":"Bicycles are lined up behind the building. A few are still waiting for owners who graduated."},
+   {"t":"벤치에 누군가 두고 간 우산이 있다. 대전 날씨는 가끔 예고 없이 바뀐다.","en":"Someone left an umbrella on the bench. Daejeon weather sometimes changes without notice."},
+   {"t":"길가 화단 옆으로 오리 한 마리가 지나간다. 이 캠퍼스에서 통행 우선권이 가장 높다.","en":"A duck walks past the flower bed. It holds the highest right of way on this campus."}
+  ]
  }
 }
