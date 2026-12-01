@@ -19,7 +19,7 @@ function vehicleHp(n) {
 
 // Packed rows match the client simulation's fixed actor lists. Reject a partial
 // frame as a whole so a promoted host never starts with mismatched actor indices.
-const groups = { people: [160, 16, 15], birds: [96, 14, 6], cars: [96, 14, 7] };
+const groups = { people: [160, 16, 15], birds: [192, 14, 6], cars: [96, 14, 7] };
 const birdModes = new Set(["patrol","chase","rest","return"]);
 const carModes = new Set(["parked","traffic","skidding","rejoining","boarding","player","coasting","wreck","patrol"]);
 const flag = v => v === 0 || v === 1;
@@ -54,7 +54,20 @@ function worldFrame(frame) {
   if (!frame.pond.every((v, i) => i === 1 ? label(v) : simple(v))
       || !between(frame.pond[0],0,30) || !between(frame.pond[2],0,100) || !between(frame.pond[3],0,100)
       || !flag(frame.pond[4]) || !flag(frame.pond[5])) return null;
-  return { people: frame.people, birds: frame.birds, cars: frame.cars, pond: frame.pond };
+  const world = { people: frame.people, birds: frame.birds, cars: frame.cars, pond: frame.pond };
+  if (frame.birdAlerts !== undefined) {
+    if (!Array.isArray(frame.birdAlerts) || frame.birdAlerts.length > 32) return null;
+    const districts = new Set();
+    for (const alert of frame.birdAlerts) {
+      if (!Array.isArray(alert) || alert.length !== 3) return null;
+      const [district, remaining, player] = alert;
+      if (!Number.isInteger(district) || !between(district,1,32) || districts.has(district)
+          || !between(remaining,0,18) || !label(player)) return null;
+      districts.add(district);
+    }
+    world.birdAlerts = frame.birdAlerts;
+  }
+  return world;
 }
 
 function canStrike(a, b, now) {

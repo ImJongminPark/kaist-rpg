@@ -101,6 +101,21 @@ test("shared campus frames survive authority migration; untrusted peers cannot r
   assert.notEqual(s.enter("새 접속",token).member.id,id);
 });
 
+test("a new host inherits the expanded flocks and their separate chase targets", () => {
+  const s = scene(), host = s.enter("host"), guest = s.enter("guest");
+  const birds = Array.from({length:158}, (_, i) => [i,20,0,0,84,0,"patrol",0,0,0,0,0,0,0]);
+  const birdAlerts = [[1,17,host.member.id],[17,12,guest.member.id]];
+  const world = {...frame(), birds, birdAlerts};
+  host.send({t:"world",world});
+  assert.deepEqual(guest.latest("world").world,world);
+  s.tick(125);
+  host.send({t:"world",world:{...world,birdAlerts:[birdAlerts[0],birdAlerts[0]]}});
+  assert.deepEqual(s.room.world.birdAlerts,birdAlerts);
+  host.leave();
+  assert.equal(s.room.host,guest.member.id);
+  assert.deepEqual(guest.latest("world").world,world);
+});
+
 test("a driver's crash report reaches the host only for local cars, and the host can push the actual driver", () => {
   const s=scene(), host=s.enter("host"), driver=s.enter("driver"), other=s.enter("other");
   const row = x => [x,20,0,0,300,0,0,"parked",0,0,0,0,0,0];

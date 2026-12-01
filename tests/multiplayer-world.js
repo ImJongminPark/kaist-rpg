@@ -41,8 +41,10 @@ module.exports = async ({browser}) => {
         gaps:[Math.abs(K.combat.pedestrians[0].position.x-w.people[0][0]),
           Math.abs(K.waterbirds.flock[0].position.z-w.birds[0][2]),Math.abs(K.vehicles.fleet[0].x-w.cars[0][0])]};
     });
-    assert.equal(first.birds, 56, "the room relays every pond bird");
-    assert.ok(first.people >= 20 && first.cars >= 10 && first.guest, JSON.stringify(first));
+    assert.equal(first.birds, 158, "the room relays the pond and campus flocks");
+    assert.equal(first.people, 96);
+    assert.equal(first.cars, 39); // 36 moving cars, two shuttles and the parked sedan.
+    assert.ok(first.guest);
     assert.ok(first.gaps.every(n => n < .02), "pedestrian, bird and car positions match the received host frame");
 
     // Leave the host far outside this pedestrian's update radius. Only the guest is nearby.
@@ -205,7 +207,7 @@ module.exports = async ({browser}) => {
     await wait(guest,hp => document.querySelector("#enemy-hp").value===hp-5 &&
       document.querySelector("#enemy-name").textContent.endsWith("condition"), carHP);
 
-    // Only the guest visits the pond. Its presence must keep every free-roaming flock moving.
+    // The host is far away. All the guest's local birds should keep moving smoothly.
     const visit = await guest.evaluate(() => {
       const K = __g, {x,z} = K.waterbirds.crossing.center;
       K.player.pos.set(x, K.walkHeightAt(x,z), z);
@@ -215,7 +217,7 @@ module.exports = async ({browser}) => {
     for (let i=0; i<4; i++) await pulse(4);
     const birds = () => __g.waterbirds.flock.map(b => ({
       kind:b.kind, hp:b.hp, mode:b.mode, swimming:b.swimming,
-      waiting:b.crossingIndex !== undefined, x:b.position.x, z:b.position.z
+      district:b.district.id, waiting:b.crossingIndex !== undefined, x:b.position.x, z:b.position.z
     }));
     const before = await host.evaluate(birds);
     for (let i=0; i<5; i++) await pulse(4);
@@ -227,10 +229,34 @@ module.exports = async ({browser}) => {
       const {x,z,...state} = bird, {x:gx,z:gz,...remote} = replica[i];
       assert.deepEqual(remote, state, "same bird and activity at room index " + i);
       assert.ok(Math.hypot(x-gx,z-gz)<.15, "both players see the same bird position at index " + i);
-      if (!bird.waiting) assert.ok(Math.hypot(x-before[i].x,z-before[i].z)>.08, "stationary patrol at index " + i);
+      if (bird.district===0 && !bird.waiting) assert.ok(Math.hypot(x-before[i].x,z-before[i].z)>.08, "stationary patrol at index " + i);
+    }
+    // Strike an adult duck from the new, far eastern flock through the guest's normal input.
+    const target = await guest.evaluate(() => {
+      const K=__g;
+      const bird=K.waterbirds.flock.reduce((east,b)=>b.position.x>east.position.x ? b : east);
+      const p=bird.position;
+      K.player.pos.set(p.x, K.walkHeightAt(p.x,p.z-.75), p.z-.75);
+      K.player.yaw=0; K.player.cam.yaw=Math.PI;
+      return {district:bird.district.id,guest:K.net.id};
+    });
+    assert.ok(target.district>0);
+    await pulse(); await pulse();
+    await guest.keyboard.press("f"); await guest.evaluate(() => tick(7));
+    await wait(host, ({district,guest}) => __g.waterbirds.flockAlerts().some(
+      ([id,seconds,who])=>id===district && seconds>0 && who===guest), target);
+    await pulse(); await pulse();
+    for (const p of both) {
+      const {local,elsewhere}=await p.evaluate(id=>{
+        const chasers=__g.waterbirds.flock.filter(b=>b.mode==="chase");
+        return {local:chasers.filter(b=>b.district.id===id).length,elsewhere:chasers.some(b=>b.district.id!==id)};
+      },target.district);
+      assert.equal(local,6); assert.equal(elsewhere,false);
     }
     await host.close();
     await wait(guest, () => __g.net.isHost && !__g.net.peers.size);
+    assert.ok(await guest.evaluate(({district,guest})=>__g.waterbirds.flockAlerts().some(
+      ([id,seconds,who])=>id===district && seconds>0 && who===guest),target),"the promoted guest inherits its active local flock");
     assert.equal(await guest.evaluate(() => __g.combat.pedestrians[0].hp),victimHP-22,"new host inherits actor damage");
     assert.deepEqual(errors,[]);
   } finally {

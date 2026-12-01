@@ -24,7 +24,7 @@ window.KRPG.onBuilt(K => {
         round(b.station),b.mode,bool(b.swimming),bool(b.flying),round(b.pitch),round(b.hop),round(b.stride),round(b.gait),round(b.rest)]),
       cars: cars.map(v => [round(v.x),round(v.mesh.position.y),round(v.z),round(v.yaw),v.hp,round(v.s),round(v.speed),
         v.mode,bool(v.driver),round(v.doorOpen),v.nextStop || 0,round(v.wait),round(v.mesh.rotation.x),round(v.mesh.rotation.z)]),
-      pond: W.roomState()
+      pond: W.roomState(), birdAlerts: W.flockAlerts()
     };
   }
   function owner(v) { return net.online && net.vehicleOwner(V.networkId(v)); }
@@ -52,6 +52,7 @@ window.KRPG.onBuilt(K => {
   const period = .125;
   function apply(world, from, t) {
     W.applyRoomState(world.pond);
+    W.applyFlockAlerts(world.birdAlerts || []);
     for (const [group,list] of Object.entries(groups)) {
       const rows = world[group];
       for (let i=0;i<list.length && i<rows.length;i++) {

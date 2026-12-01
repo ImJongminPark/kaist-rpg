@@ -8,12 +8,14 @@ module.exports = async ({browser, base}) => {
     const result = await page.evaluate(() => {
       const K = __g, people = K.combat.pedestrians;
       const cars = K.vehicles.fleet.filter(v => v.mode === "traffic" && v.type !== "shuttle");
-      const north = cars.filter(v => v.route.id === "north"), route = north[0]?.route;
+      const districts = ["north", "research", "clinic", "southwest"];
+      const districtCars = cars.filter(v => districts.includes(v.route.id));
+      const routes = new Set(districtCars.map(v => v.route));
       const errors = [], driveable = new Set(["unclassified", "residential", "service"]);
-      if (route) for (let s = 0; s < route.length; s += 1) {
+      for (const route of routes) for (let s = 0; s < route.length; s += 1) {
         const {x, z} = route.at(s);
         if (!driveable.has(K.roadAt(x, z)?.type) || K.buildingAt(x, z, true)) {
-          errors.push("north traffic lane leaves the street at " + s); break;
+          errors.push(route.id + " traffic lane leaves the street at " + s); break;
         }
       }
 
@@ -26,12 +28,13 @@ module.exports = async ({browser, base}) => {
           if (K.player.blocked(x, z)) { errors.push("blocked walking route " + JSON.stringify(a)); break; }
         }
       }
-      const hubs = ["E14", "E9", "W4-3", "N11", "N3", "E21"].map(id => {
+      const hubs = ["E14", "E9", "W4-3", "N11", "N3", "E21", "N19", "N27", "W9", "W1-3", "E18"].map(id => {
         const {c} = K.buildings.find(B => B.b.in && B.b.d === id);
         return people.filter(p => Math.hypot(p.position.x - c[0], p.position.z - c[1]) < 85).length;
       });
 
       const flock = K.waterbirds.flock, census = {ducks: 0, ducklings: 0, geese: 0};
+      const roamingDucks = flock.filter(b => b.kind === "duck" && !b.swimming && b.district.id > 0);
       const swimmingPaths = new Set(), walkingPaths = new Set(), pondSections = new Set();
       const footways = new Set(["footway", "pedestrian", "path", "cycleway", "track", "steps"]);
       const zebra = K.waterbirds.crossing.center;
@@ -64,23 +67,26 @@ module.exports = async ({browser, base}) => {
       // Exercise a previously quiet district in the actual frame loop.
       const person = newcomers.find(p => p.position.x > 700);
       const hooks = K.frameHooks.splice(0);
-      const start = person?.position.clone(), stations = north.map(v => v.s);
+      const start = person?.position.clone(), stations = districtCars.map(v => v.s);
       if (start) {
         K.player.pos.copy(start); K.player.pos.x += 3;
         for (let i = 0; i < 180; i++) for (const hook of hooks) hook(1 / 60);
       }
       return {people: people.length, profiles: new Set(newcomers.map(p => p.name())).size, hubs,
-        cars: cars.length, north: north.length, moving: north.filter((v, i) => v.s > stations[i] + 1).length,
+        cars: cars.length, movingRoutes: [...new Set(districtCars.filter((v, i) =>
+          (v.s - stations[i] + v.route.length) % v.route.length > 1).map(v => v.route.id))].sort(),
         census, offshoreGroups: swimmingPaths.size, shoreGroups: walkingPaths.size, birds: flock.length,
+        roamingAdults: roamingDucks.length, duckDistricts: new Set(roamingDucks.map(b => b.district.id)).size,
         occupiedSections: pondSections.size,
         walked: start ? person.position.distanceTo(start) : 0, errors};
     });
     assert.deepEqual(result.errors, []);
-    assert.ok(result.people >= 45 && result.profiles >= 4 && result.hubs.every(n => n >= 2), JSON.stringify(result));
+    assert.ok(result.people >= 96 && result.profiles >= 4 && result.hubs.every(n => n >= 2), JSON.stringify(result));
     assert.ok(result.walked > 1, "clinic pedestrians walk on their mapped paths");
-    assert.ok(result.cars >= 18 && result.north >= 4 && result.moving === result.north, JSON.stringify(result));
-    assert.deepEqual(result.census, {ducks: 23, ducklings: 10, geese: 23});
-    assert.equal(result.birds, 56);
+    assert.ok(result.cars >= 36, JSON.stringify(result));
+    assert.deepEqual(result.movingRoutes, ["clinic", "north", "research", "southwest"]);
+    assert.ok(result.roamingAdults > result.people && result.duckDistricts >= 17, JSON.stringify(result));
+    assert.deepEqual(result.census, {ducks: 125, ducklings: 10, geese: 23});
     assert.ok(result.offshoreGroups >= 8 && result.shoreGroups >= 5, JSON.stringify(result));
     assert.ok(result.occupiedSections >= 8, "flocks start in separate 30 metre sections of the pond and shore");
   } finally { await page.close(); }

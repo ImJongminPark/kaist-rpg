@@ -383,7 +383,11 @@
     // Fixed bearings and array order give every client the same initial residents.
     const footTraffic = [["E14", 5], ["E9", 4], ["E11", 3], ["E3", 3], ["E1", 2],
       ["E5", 2], ["E21", 2], ["N11", 4], ["N13-1", 3], ["N3", 3], ["N17", 2],
-      ["N1", 2], ["W2", 3], ["W4-3", 3], ["W5-4", 2], ["W1-1", 2]];
+      ["N1", 2], ["W2", 3], ["W4-3", 3], ["W5-4", 2], ["W1-1", 2],
+      ["N19", 2], ["N21", 2], ["N27", 2], ["N28", 2], ["N23", 2], ["N6", 2],
+      ["W7", 2], ["W11", 2], ["W9", 2], ["W4-1", 2],
+      ["E13", 2], ["E18", 2], ["E22", 2], ["E8", 2], ["E19", 2],
+      ["W1-3", 2], ["E2", 2], ["E3-5", 2]];
     const meetingPlaces = new Set(["E14", "E9", "N11", "N13-1", "N3", "W2", "W4-3"]);
     for (const [id, count] of footTraffic) {
       const b = K.buildings.find(B => B.b.in && B.b.d === id);

@@ -26,6 +26,12 @@
     [296.4,-482.4],[312.7,-465.5],[393.9,-381.9],[255.5,-275.8],[170.7,-275.8],[133.1,-260.4],
     [98.1,-232.2],[25.9,-179.6],[-108.5,-92.5],[-117.7,-81],[-156.4,-110.7],[-397.4,-250.7],
     [-419.2,-383.9],[-191.8,-382.7]];
+  // Local streets around N26/N28, the clinic's one-way entrance and the W1 engineering district.
+  const researchLoop = [[9.6,-636.1],[179.6,-624.3],[179.2,-559.5],[39.8,-558.4],[8.8,-561.1],[9.6,-636.1]];
+  const clinicLoop = [[472.6,9.3],[623,-88.6],[759.7,59.4],[759.4,62.9],[641.2,139.5],
+    [608.2,95.1],[550.6,127.9],[472.6,9.3]];
+  const southwestLoop = [[-25.5,618.8],[-245.5,420.3],[-293.5,450.9],[-230,571.7],[-203.5,621.3],
+    [-149,700.1],[-140.5,713.3],[-25.5,618.8]];
   const forecourtLoop = [[-20.3,14.1],[-7.6,6.4],[65.1,-41.8],[46.6,-48.6],[26.5,-16.2],
     [-7.6,6.4],[-20.3,14.1],[-61.8,-31.8],[-82.4,-8.6],[-53.7,34],[-27.4,17.5],[-20.3,14.1]];
   function makeRoute(id,roads,junctions) {
@@ -33,12 +39,13 @@
     const streets = roads.filter(r => r.t === "unclassified" || r.t === "service" || r.t === "residential" || id === "olev" &&
       (r.t === "living_street" || r.t === "pedestrian" && r.n === "대학로291번길"));
     const center = [], insets = [];
+    const localStreets=id==="research" || id==="clinic";
     for (let i = 1; i < junctions.length; i++) {
       const [a,b] = junctions.slice(i - 1,i + 1);
       const matches = (point, node) => point[0] === node[0] && point[1] === node[1];
       const street = streets.find(r => r.p.some(p => matches(p,a)) && r.p.some(p => matches(p,b)));
       if (!street) throw new Error("Campus vehicle route is disconnected at " + a);
-      const serviceInset=id==="olev" ? .65 : 1.12;
+      const serviceInset=id==="olev" || localStreets ? .65 : 1.12;
       const inset=street.t==="service" ? serviceInset : street.t==="pedestrian" ? .30 : 1.55;
       const from = street.p.findIndex(p => matches(p,a)), to = street.p.findIndex(p => matches(p,b));
       for (let j = from; j !== to; j += Math.sign(to - from)) {
@@ -63,7 +70,7 @@
     const points = [];
     for (let i = 0; i < count; i++) {
       const p = lane[i], prev = lane[(i+count-1)%count], next = lane[(i+1)%count];
-      const radius = Math.min(5, Math.hypot(p[0]-prev[0],p[1]-prev[1])*.42, Math.hypot(p[0]-next[0],p[1]-next[1])*.42);
+      const radius = Math.min(localStreets ? 3 : 5, Math.hypot(p[0]-prev[0],p[1]-prev[1])*.42, Math.hypot(p[0]-next[0],p[1]-next[1])*.42);
       const before = unit(p,prev), after = unit(p,next);
       for (let j = 0; j <= 4; j++) {
         const t = j/4, u = 1-t;
@@ -372,6 +379,9 @@
     const east = makeRoute("east",K.D.r,eastLoop);
     const west = makeRoute("west",K.D.r,westLoop);
     const north = makeRoute("north",K.D.r,northLoop);
+    const research = makeRoute("research",K.D.r,researchLoop);
+    const clinic = makeRoute("clinic",K.D.r,clinicLoop);
+    const southwest = makeRoute("southwest",K.D.r,southwestLoop);
     const forecourt = makeRoute("forecourt",K.D.r,forecourtLoop);
     const olev=K.createShuttleRoute(K.D.r,makeRoute), stops=olev.stops;
     const fleet = [], models = new Map();
@@ -457,7 +467,11 @@
     }
 
     // Stagger the additional cars along long circuits. The small forecourt uses its original spacing.
-    for (const [route, slots] of [[east, [.32, .82]], [west, [.21, .36, .79]], [north, [.06, .29, .54, .78]]]) {
+    for (const [route, slots] of [
+      [east, [.32, .82]], [west, [.21, .36, .79]], [north, [.06, .29, .54, .78]],
+      [research, [.07, .32, .57, .82]], [clinic, [.06, .22, .39, .56, .72, .89]],
+      [southwest, [.03, .22, .41, .64, .84]], [west, [.28, .45]], [north, [.91]]
+    ]) {
       const types = ["sedan", "compact", "suv"];
       slots.forEach((fraction, i) => spawn(types[i % types.length], route, route.length * fraction));
     }
@@ -466,13 +480,16 @@
       return {x:x+Math.cos(yaw)*side+Math.sin(yaw)*along,z:z-Math.sin(yaw)*side+Math.cos(yaw)*along};
     }
     function contains(v,x,z,padding=0) {
-      const dx=x-v.x, dz=z-v.z, sin=Math.sin(v.yaw), cos=Math.cos(v.yaw);
-      return Math.abs(dx*cos-dz*sin) < v.spec.width/2+padding && Math.abs(dx*sin+dz*cos) < v.spec.length/2+padding;
+      const dx=x-v.x, dz=z-v.z, w=v.spec.width/2+padding, l=v.spec.length/2+padding;
+      if (dx*dx+dz*dz>w*w+l*l) return false;
+      const sin=Math.sin(v.yaw), cos=Math.cos(v.yaw);
+      return Math.abs(dx*cos-dz*sin) < w && Math.abs(dx*sin+dz*cos) < l;
     }
     // Separating axes of both oriented rectangles, including cross traffic.
     function intersects(v,x,z,yaw,other,padding=.10) {
       const dx=other.x-x, dz=other.z-z;
-      if (Math.hypot(dx,dz) > (v.spec.length+other.spec.length)*.6+2*padding) return false;
+      const range=(v.spec.width+v.spec.length+other.spec.width+other.spec.length)/2+4*padding;
+      if (dx*dx+dz*dz>range*range) return false;
       const relative=yaw-other.yaw, c=Math.abs(Math.cos(relative)), s=Math.abs(Math.sin(relative));
       const aw=v.spec.width/2+padding, al=v.spec.length/2+padding, bw=other.spec.width/2+padding, bl=other.spec.length/2+padding;
       const side = angle => Math.abs(dx*Math.cos(angle)-dz*Math.sin(angle));
@@ -1642,12 +1659,18 @@
 
     // Reserve the crossing before entering. Turning across the opposing lane
     // must not strand a bus and a turning car nose to nose in the intersection.
-    const crossings=[[-117.7,-81],[-61.8,-31.8],[-20.3,14.1],[26.5,-16.2],[222,422],[150.3,310.9]].map(([x,z])=>({x,z,owner:null}));
+    // The longer clearances cover the shuttle's swept body at bends and junctions
+    // where the ordinary routes cross it, including the tight W11 and KISTI turns.
+    const crossings=[[-117.7,-81],[-61.8,-31.8],[-20.3,14.1],[26.5,-16.2],[222,422],[150.3,310.9],
+      [25.9,-179.6,17],[194.4,-78.4,17],[472.6,9.3,17],[550.6,127.9,17],[408.4,343.8,17],
+      [-25.5,618.8,17],[-140.5,713.3,17],[-293.5,450.9,17],[-507.2,-162.3,17],[-345.5,-196.6,17]
+    ].map(([x,z,clearance=8])=>({x,z,clearance,owner:null}));
     function yieldAtCrossing(v,next) {
       for (const cross of crossings) {
-        const range=8+v.spec.length/2, current=Math.hypot(v.x-cross.x,v.z-cross.z);
-        const after=Math.hypot(next.x-cross.x,next.z-cross.z);
-        if (after>=range || after>=current) continue;
+        const range=cross.clearance+v.spec.length/2;
+        const dx=next.x-cross.x, dz=next.z-cross.z, after=dx*dx+dz*dz;
+        if (after>=range*range) continue;
+        if (after>=(v.x-cross.x)**2+(v.z-cross.z)**2) continue;
         if (cross.owner && cross.owner!==v) return true;
         cross.owner=v;
       }
@@ -1659,7 +1682,7 @@
         const o=cross.owner;
         if (!o) continue;
         cross.idle=o.speed<.1 ? (cross.idle||0)+dt : 0;
-        if (o.mode!=="traffic" || cross.idle>1.8 || Math.hypot(o.x-cross.x,o.z-cross.z)>9+o.spec.length/2) {
+        if (o.mode!=="traffic" || cross.idle>1.8 || Math.hypot(o.x-cross.x,o.z-cross.z)>cross.clearance+1+o.spec.length/2) {
           cross.owner=null; cross.idle=0;
         }
       }
@@ -1677,7 +1700,7 @@
         const route=v.route, isBus=v.type==="shuttle";
         const stop = isBus && route.stops[v.nextStop];
         const remaining=stop ? (stop.s-v.s+route.length)%route.length : Infinity;
-        const cruise=isBus ? 8 : route===forecourt ? 5 : 9;
+        const cruise=isBus ? 8 : route===forecourt ? 5 : route===research || route===clinic ? 7 : 9;
         const target=Math.min(cruise,Math.sqrt(2*2.8*remaining));
         const speed=towards(v.speed,target,dt*(target<v.speed ? 3.2 : v.spec.accel));
         const gap=v.spec.length*.5+1.8+speed*.8;
@@ -1686,7 +1709,7 @@
         const onFoot=!active && Math.hypot(P.pos.x-ahead.x,P.pos.z-ahead.z)<1.55;
         const advance=Math.min(speed*dt,remaining);
         const s=(v.s+advance)%route.length, next=lanePose(v,s);
-        const nextBody={...v,...next};
+        const nextBody={...next,spec:v.spec};
         let playerInPath=!active && contains(nextBody,P.pos.x,P.pos.z,.4);
         if (K.net?.isHost && !playerInPath) {
           for (const peer of K.net.peers.values()) {
