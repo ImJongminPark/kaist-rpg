@@ -1,5 +1,5 @@
 /* n10-forecourt.js: 교양분관(N10) 남쪽 앞마당의 소품. 신학관에서 교분으로 걸어올 때 보이는 쪽이다.
-   벤치와 책상, 가로등, 둥근 관목, 낮은 벽돌 화단, 자전거 거치대 두 곳.
+   출입문, 벤치와 책상, 가로등, 둥근 관목, 낮은 벽돌 화단, 자전거 거치대 두 곳.
    건물 앞 보도와 그 아래 보도 사이의 빈 띠(z -437 ~ -433), 그리고 그 남쪽 잔디에만 놓고 보도와 계단 자리는 비워 둔다.
    모두 꼭짓점 색으로 칠해 메시 하나로 합친다(그리기 호출 1번). 건물 모델과 텍스처는 건드리지 않는다.
    걸어서 통과하지 못하게 K.buildingAt 의 보행 판정(pedestrian=true)에만 소품 자리를 더한다. */
@@ -113,6 +113,20 @@ window.KRPG.onBuilt(K => {
     for (const [gx, gy] of [[-.55, 4.32], [0, 4.55], [.55, 4.32]]) { bar([gx, 4.1, 0], [gx, gy - .18, 0], .04, "#1d2023"); add(new T.SphereGeometry(.2, 10, 8), "#f4f1e4", gx, gy, 0); }
     blocks.push([x - .2, z - .2, x + .2, z + .2]);
   })(-56, -435.2);
+
+  // 남쪽 출입문: 앞마당 보도가 닿는 자리에 유리문 네 짝, 위쪽 고정창, 기둥 두 개가 받치는 차양
+  (function entrance(x, wallZ) {
+    place(x, wallZ + .8); base.multiply(m.makeTranslation(0, 0, -.8)); // 벽면이 z=0, 바깥이 +z, 높이는 문 앞 땅 기준
+    const frame = "#2f3539", glass = "#3d5b66", cream = "#cfc4ad", stone = "#bdb8ab", metal = "#c9ced2";
+    box(3.9, 3.25, .1, frame, 0, 1.6, .06); // 뒤판
+    box(4.6, .16, 1.9, stone, 0, .06, .95); box(5.0, .1, 2.3, stone, 0, -.02, 1.1); // 문 앞 단 두 개
+    for (const px of [-1.35, -.45, .45, 1.35]) box(.82, 2.25, .05, glass, px, 1.3, .13);
+    for (const px of [-1.8, -.9, 0, .9, 1.8]) box(.08, 2.45, .09, frame, px, 1.3, .14);
+    box(3.7, .1, .09, frame, 0, 2.5, .14); box(3.6, .5, .05, glass, 0, 2.82, .13); box(3.7, .1, .09, frame, 0, 3.12, .14);
+    for (const px of [-.1, .1]) bar([px, 1.0, .19], [px, 1.5, .19], .04, metal); // 손잡이
+    box(5.0, .16, 2.0, cream, 0, 3.32, 1.0); box(5.0, .3, .12, cream, 0, 3.16, 1.94); // 차양
+    for (const px of [-2.25, 2.25]) { add(new T.CylinderGeometry(.13, .13, 3.2, 10), cream, px, 1.64, 1.8); blocks.push([x + px - .2, wallZ + 1.6, x + px + .2, wallZ + 2.0]); }
+  })(-54, -439.3);
 
   const geo = new T.BufferGeometry();
   geo.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
