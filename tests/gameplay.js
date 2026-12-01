@@ -226,8 +226,18 @@ module.exports = async ({ browser, base }) => {
       assert.ok(later.every(([x, z], i) => Math.hypot(x - buses[i][0], z - buses[i][1]) > 5), "each shuttle leaves its starting point");
       await step(360); // Let the flock return to its routes before the next fight.
       assert.equal(await read(() => duck.hp), await read(() => duck.maxHp));
+      // Isolate the XP duel after the flock fight. A duckling can otherwise
+      // step between the player and the adult and take one of the four punches.
+      await read(() => {
+        for (const bird of flock) {
+          if (bird === duck) continue;
+          bird.hp = 0; bird.mode = "rest"; bird.rest = 10;
+        }
+      });
+      const duelHP = await read(() => duck.maxHp);
       for (let i = 0; i < 4; i++) {
         await read(() => faceActor(duck)); await punch(); await step(16);
+        assert.equal(await read(() => duck.hp), Math.max(0, duelHP - (i + 1) * 22));
       }
       assert.equal(await read(() => duck.hp), 0);
       assert.equal(await read(() => __g.rpg.state.xp), 115, "winning against a duck awards XP");

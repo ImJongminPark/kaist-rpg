@@ -85,7 +85,11 @@ module.exports = async ({browser, base}) => {
       K.on("vehicleExplosion", e => { if (e.vehicle === car) blasts++; });
       window.hits = [];
       const onHit = duck.onVehicleHit;
-      duck.onVehicleHit = event => { hits.push(event.byPlayer); onHit.call(duck, event); };
+      duck.onVehicleHit = event => {
+        const hit = onHit.call(duck, event);
+        if (hit) hits.push(event.byPlayer);
+        return hit;
+      };
     });
     await page.keyboard.down("w");
     const contact = await page.evaluate(() => {

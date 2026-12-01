@@ -248,7 +248,9 @@
       const x = p.x - (fromX + dx / 2), z = p.z - (fromZ + dz / 2);
       const cx = x * cos - z * sin, cz = x * sin + z * cos;
       const sx = dx * cos - dz * sin, sz = dx * sin + dz * cos;
-      const within = Math.abs(p.y - v.mesh.position.y) < 1.65 &&
+      const above = p.y - v.mesh.position.y;
+      const overlapsHeight = actor.bodyRadius ? above > -1 && above < v.spec.height + actor.bodyRadius : Math.abs(above) < 1.65;
+      const within = overlapsHeight &&
         Math.abs(cx) <= halfW + Math.abs(sx) / 2 && Math.abs(cz) <= halfL + Math.abs(sz) / 2 &&
         Math.abs(cx * sz - cz * sx) <= halfW * Math.abs(sz) + halfL * Math.abs(sx);
       if (!within) { if (wasTouching) touching.delete(v); return false; }
@@ -274,7 +276,10 @@
         const dx = (forwardX + side * lateral * forwardZ) / length;
         const dz = (forwardZ - side * lateral * forwardX) / length;
         if (actor.onVehicleHit) {
-          actor.onVehicleHit({ vehicle: v, kmh, dx, dz, byPlayer });
+          // A bird checks its actual body against the moving bumper/tyres.
+          // Keep testing broad-phase overlaps until the surfaces really touch.
+          if (actor.onVehicleHit({ vehicle: v, kmh, dx, dz, byPlayer, fromX, fromZ })===false)
+            contacts.get(actor).delete(v);
           return;
         }
         const launch = speed >= 5;

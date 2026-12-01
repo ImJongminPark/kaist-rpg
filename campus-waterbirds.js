@@ -88,6 +88,7 @@
     geometry.setAttribute("color",new T.Float32BufferAttribute(colors,3));
     geometry.setIndex(indices); geometry.computeVertexNormals();
     geometry.userData.billTip=billTip;
+    geometry.userData.headCenter=new T.Vector3(0,crown-.077,headZ+.020);
     return geometry;
   }
 
@@ -205,15 +206,25 @@
         kind,path,scale,station,offset,speed,length:path.getLength(),phase:i*2.17,
         approachAngle:i*Math.PI*(3-Math.sqrt(5)),
         position:new T.Vector3(), yaw:0, swimming:path===ducks || path===geese, mode:"patrol", trail:[],
-        radius:kind==="young"?.32:.45, maxHp, hp:maxHp, flinch:0, rest:0,
+        radius:kind==="young"?.32:.45, bodyRadius:.21*scale, massKg:kind==="young"?.24:kind==="duck"?1.4:4.8,
+        velocity:new T.Vector3(), recoil:null, maxHp, hp:maxHp, flinch:0, rest:0,
         attackPhase:"approach", attackTarget:null, course:new T.Vector3(), runSpeed:0,
         pitch:0, hop:0, stride:i*2.17, phaseTime:0, waterline:(kind==="young"?.258:.269)*scale,
         get hitHeight() { return scale*(this.swimming ? .18 : .42); },
         name:()=>kind==="duck"?I18N.L("오리","Duck"):kind==="young"?I18N.L("새끼 오리","Duckling"):I18N.L("거위","Goose"),
-        onVehicleHit({kmh,byPlayer}) {
-          // A charging bird resolves its own contact with the bodywork.
-          if(!byPlayer || this.hp<=0 || this.mode==="chase" || this.flying)return;
-          this.onHit(Math.max(4,Math.min(38,Math.round(kmh*.65))));
+        onVehicleHit(event) {
+          const v=event.vehicle;
+          if(!this.hp)return false;
+          const belly=bodyCenter.copy(this.position);
+          belly.y+=this.hop+.35*this.scale-(this.swimming?this.waterline:0);
+          const outgoing=bodyImpact(this,v,belly,event);
+          if(!outgoing)return false;
+          if(this.mode==="patrol")remember(this);
+          bump(this,v,outgoing);
+          // Vehicle motion is stepped first. The bird starts at the contact site
+          // and travels with its new velocity for the remaining part of this tick.
+          this.recoil.remaining=event.remaining;
+          return true;
         },
         onHit(amount) {
           bird.hp=Math.max(0,bird.hp-amount);
@@ -258,6 +269,7 @@
       const batch=bodies.get(bird.kind);
       bird.mesh=batch.mesh;bird.index=batch.next++;
       bird.billTip=batch.mesh.geometry.userData.billTip.clone().multiplyScalar(bird.scale);
+      bird.headCenter=batch.mesh.geometry.userData.headCenter.clone().multiplyScalar(bird.scale);
     }
     const feet=instances("pond-webbed-feet",footGeometry(),
       new T.MeshStandardMaterial({color:"#cc8038",roughness:.86,side:T.DoubleSide}),flock.length*2);
@@ -432,7 +444,7 @@
       if(p.y>floor+.015)return false;
       p.y=floor;bird.flying=false;bird.swimming=wet;return true;
     }
-    const bill=new T.Vector3();
+    const bill=new T.Vector3(),bodyCenter=new T.Vector3(),head=new T.Vector3(),oldPosition=new T.Vector3(),incoming=new T.Vector3();
     function billTip(bird) {
       // Use the same scale, lean and hop as the rendered body.
       const c=Math.cos(bird.pitch),s=Math.sin(bird.pitch);
@@ -440,6 +452,97 @@
       const y=c*bird.billTip.y-s*bird.billTip.z-(bird.swimming?bird.waterline:0);
       return bill.set(bird.position.x+Math.sin(bird.yaw)*forward,bird.position.y+bird.hop+y,
         bird.position.z+Math.cos(bird.yaw)*forward);
+    }
+
+    function recoilFrom(bird,v,outgoing,strike) {
+      if(bird.mode==="patrol")bird.mode="return";
+      if(!strike) { bird.attackPhase="approach";bird.pitch=0; }
+      // Keep the outgoing velocity until feet, water drag or wingbeats take over.
+      // Flight restarts sooner after a glancing bill strike than a full bumper hit.
+      bird.velocity.copy(outgoing);
+      bird.recoil={vehicle:v,age:0,duration:strike?.16:Math.min(.7,.23+outgoing.length()*.023),airborne:false};
+    }
+
+    function drift(bird,dt) {
+      const p=bird.position,velocity=bird.velocity,kick=bird.recoil;
+      dt*=kick.remaining ?? 1;
+      kick.remaining=1;
+      const slices=Math.max(1,Math.ceil(velocity.length()*dt/.22));
+      const step=dt/slices;
+      for(let i=0;i<slices;i++) {
+        kick.age+=step;
+        const x=p.x+velocity.x*step,z=p.z+velocity.z*step;
+        // Take small steps along the impulse so a wall can arrest the slide.
+        if(K.buildingAt(x,z,true)) { velocity.x=0;velocity.z=0; }
+        else { p.x=x;p.z=z; }
+        const water=K.waterAt(p.x,p.z),road=water===null?null:K.roadAt(p.x,p.z);
+        const deck=(road?.bridge || road?.waterCrossing) && p.y>=road.surfaceY-.25;
+        const wet=water!==null && !deck, floor=wet?water:K.walkHeightAt(p.x,p.z);
+        p.y=Math.max(floor,p.y+velocity.y*step);
+        kick.airborne=p.y>floor+.025;
+        bird.swimming=wet && !kick.airborne;
+        if(!kick.airborne && velocity.y<=0)velocity.y=0;
+        else velocity.y-=9.81*step;
+        const drag=bird.swimming?4.5:kick.airborne?.32:2.5;
+        const damping=Math.exp(-drag*step);
+        velocity.x*=damping;velocity.z*=damping;
+      }
+      // The body tips while the momentum still carries it away from contact.
+      bird.pitch=T.MathUtils.clamp(-velocity.y*.065,-.58,.58);
+      if(bird.mode==="chase")remember(bird);
+      if(kick.age>=kick.duration && (!kick.airborne || bird.flying)) {
+        bird.recoil=null;bird.pitch=0;
+      }
+    }
+
+    function bodyImpact(bird,v,belly,sweep) {
+      // The torso can pass below a bus sill while the raised head meets its
+      // bumper. Both probes follow the actual mesh dimensions and orientation.
+      const c=Math.cos(bird.pitch),s=Math.sin(bird.pitch);
+      const forward=c*bird.headCenter.z+s*bird.headCenter.y;
+      head.set(belly.x+Math.sin(bird.yaw)*forward,
+        belly.y+c*bird.headCenter.y-s*bird.headCenter.z-.35*bird.scale,
+        belly.z+Math.cos(bird.yaw)*forward);
+      return K.vehicles.birdImpact(v,head,bird.massKg,bird.velocity,.083*bird.scale,sweep) ||
+        K.vehicles.birdImpact(v,belly,bird.massKg,bird.velocity,bird.bodyRadius,sweep);
+    }
+
+    function bump(bird,v,outgoing) {
+      // Either body can take the last step into contact. Attribute a road hit only
+      // when the driver's chassis is actually travelling into the struck surface.
+      if(v===K.vehicles.active && bird.recoil?.vehicle!==v) {
+        const dx=outgoing.x-bird.velocity.x,dy=outgoing.y-bird.velocity.y,dz=outgoing.z-bird.velocity.z;
+        const vx=v.impact?.vx ?? Math.sin(v.yaw)*v.speed+(v.recoil?.vx || 0);
+        const vz=v.impact?.vz ?? Math.cos(v.yaw)*v.speed+(v.recoil?.vz || 0);
+        const normalSpeed=(vx*dx+vz*dz)/Math.hypot(dx,dy,dz);
+        if(normalSpeed>.25)bird.onHit(Math.max(4,Math.min(38,Math.round(normalSpeed*3.6*.65))));
+      }
+      recoilFrom(bird,v,outgoing,false);
+    }
+
+    function sweptBirdContact(bird,start,height) {
+      const p=bird.position,dx=p.x-start.x,dy=p.y-start.y,dz=p.z-start.z;
+      const endHeight=bird.hop+.35*bird.scale-(bird.swimming?bird.waterline:0);
+      const distance=Math.hypot(dx,dy+endHeight-height,dz);
+      if(distance<.001)return;
+      const slices=Math.ceil(distance/.17);
+      for(const v of K.vehicles.fleet) {
+        if(!v.mesh.visible || !v.hp)continue;
+        const radius=Math.hypot(v.spec.width,v.spec.length)/2+bird.bodyRadius;
+        if(Math.abs(v.x-(start.x+p.x)/2)>radius+Math.abs(dx)/2 ||
+           Math.abs(v.z-(start.z+p.z)/2)>radius+Math.abs(dz)/2)continue;
+        // Both a walking bird and one sent skidding can run into a parked car.
+        for(let i=1;i<=slices;i++) {
+          const t=i/slices;
+          bodyCenter.set(start.x+t*dx,start.y+height+t*(dy+endHeight-height),start.z+t*dz);
+          const outgoing=bodyImpact(bird,v,bodyCenter);
+          if(!outgoing)continue;
+          if(bird.mode==="patrol")bird.trail.push(start.clone());
+          p.set(bodyCenter.x,start.y+t*dy,bodyCenter.z);
+          bump(bird,v,outgoing);
+          return;
+        }
+      }
     }
 
     function recover(bird,v,hit) {
@@ -485,6 +588,7 @@
         const gap=Math.hypot(q.x-p.x,q.z-p.z);
         const step=dt/slices;
         bird.phaseTime+=step;
+        incoming.set(p.x,p.y+bird.hop,p.z);
         if(bird.flying) {
           bird.pitch=T.MathUtils.clamp(Math.atan2(p.y-q.y,Math.max(.3,gap)),.03,.55);
           const height=p.y+(q.y-p.y)*Math.min(1,bird.runSpeed*step/Math.max(.02,gap));
@@ -497,7 +601,14 @@
         const tip=billTip(bird);
         let hit=false;
         if(v) {
-          hit=K.vehicles.hitBody(v,tip,bird.kind==="young"?2:5,.085);
+          incoming.set((p.x-incoming.x)/step,(p.y+bird.hop-incoming.y)/step,(p.z-incoming.z)/step);
+          const outgoing=K.vehicles.birdImpact(v,tip,bird.massKg,incoming,.085);
+          if(outgoing) {
+            K.vehicles.hitBody(v,tip,bird.kind==="young"?2:5,.085);
+            if(bird.mode==="chase")recover(bird,v,true);
+            recoilFrom(bird,v,outgoing,true);
+            return;
+          }
         } else {
           const player=K.player.pos;
           hit=Math.hypot(tip.x-player.x,tip.z-player.z)<.34 && tip.y>player.y+.01 &&
@@ -576,6 +687,7 @@
     function advance(bird,dt) {
       const p=bird.position;
       bird.flinch=Math.max(0,bird.flinch-dt);
+      if(bird.recoil) { drift(bird,dt);return; }
       if(bird.mode==="patrol") { patrol(bird,dt);return; }
       if(bird.mode==="rest") {
         if(bird.flying)land(bird,dt);
@@ -610,11 +722,22 @@
       advanceCrossing(dt);
       let footIndex=0,wakeIndex=0,wingIndex=0;
       for(const bird of flock) {
-        const oldX=bird.position.x,oldZ=bird.position.z;
+        oldPosition.copy(bird.position);
+        const height=bird.hop+.35*bird.scale-(bird.swimming?bird.waterline:0);
+        const priorKick=bird.recoil;
         advance(bird,dt);
+        if(dt && (!bird.recoil || bird.recoil===priorKick)) {
+          if(!priorKick) {
+            bird.velocity.subVectors(bird.position,oldPosition);
+            bird.velocity.y+=bird.hop+.35*bird.scale-(bird.swimming?bird.waterline:0)-height;
+            bird.velocity.divideScalar(dt);
+          }
+          sweptBirdContact(bird,oldPosition,height);
+        }
         const {x,y:level,z}=bird.position,scale=bird.scale,yaw=bird.yaw;
-        const travel=Math.hypot(x-oldX,z-oldZ),idle=travel<.001 || !dt;
-        const dx=Math.sin(yaw),dz=Math.cos(yaw),stroll=!bird.swimming && !bird.flying;
+        const travel=Math.hypot(x-oldPosition.x,z-oldPosition.z),idle=travel<.001 || !dt;
+        const dx=Math.sin(yaw),dz=Math.cos(yaw),airborne=bird.flying || bird.recoil?.airborne;
+        const stroll=!bird.swimming && !airborne;
         if(!idle)bird.stride+=Math.min(travel,.7)*(bird.mode==="patrol"?9:4.2)/scale;
         const step=idle?0:bird.stride, attacking=bird.mode==="chase";
         const bob=attacking?0:bird.flying?.045*Math.sin(time*17+bird.phase):stroll?.008*Math.cos(2*step):-.004+.006*Math.sin(time*1.7+bird.phase);
@@ -622,7 +745,7 @@
         pose.rotation.set(bird.pitch-bird.flinch*1.7+(stroll && !attacking?.016*Math.cos(step):0),yaw,
           bird.mode==="rest"?1.25:stroll && !attacking?.036*Math.sin(step):0,"YXZ");
         pose.scale.setScalar(scale);pose.updateMatrix();bird.mesh.setMatrixAt(bird.index,pose.matrix);
-        if(bird.flying) {
+        if(airborne && bird.kind!=="young") {
           const gliding=attacking && bird.attackPhase==="rush";
           const flap=gliding?.07+.12*Math.sin(time*13+bird.phase):.13+.70*Math.sin(time*17+bird.phase);
           const wingY=pose.position.y+.38*scale;
@@ -633,19 +756,20 @@
             pose.updateMatrix();flightWings.setMatrixAt(wingIndex++,pose.matrix);
           }
           pose.scale.setScalar(scale);
-        } else if(stroll && bird.mode!=="rest") {
+        } else if(!bird.swimming && bird.mode!=="rest") {
           for(const side of [-1,1]) {
             const stride=side*Math.sin(step),forward=.04*stride-.035;
             const footX=x+(.066*side*dz+forward*dx)*scale;
             const footZ=z+(-.066*side*dx+forward*dz)*scale;
-            const pitch=stride*.35, heel=K.walkHeightAt(footX,footZ);
-            const toe=K.walkHeightAt(footX+.10*scale*dx,footZ+.10*scale*dz);
+            const pitch=stride*.35;
+            const heel=airborne?level:K.walkHeightAt(footX,footZ);
+            const toe=airborne?level:K.walkHeightAt(footX+.10*scale*dx,footZ+.10*scale*dz);
             const surface=Math.max(heel,toe+Math.sin(pitch)*.10*scale);
             const lift=idle ? 0 : Math.max(0,side*Math.cos(step))*.036;
             pose.position.set(footX,surface+bird.hop+(.19*Math.cos(pitch)+lift+.015)*scale,footZ);
             pose.rotation.set(pitch,yaw,0,"YXZ");pose.updateMatrix();feet.setMatrixAt(footIndex++,pose.matrix);
           }
-        } else if(!stroll) {
+        } else if(bird.swimming) {
           pose.position.set(x,level+.018,z);pose.rotation.set(0,yaw,0);pose.updateMatrix();
           wake.setMatrixAt(wakeIndex++,pose.matrix);
         }
