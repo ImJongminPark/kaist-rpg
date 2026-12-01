@@ -187,15 +187,20 @@ module.exports = async ({ browser, base }) => {
       assert.ok(await read(() => duck.hp < duck.maxHp));
       assert.ok(await read(() => fistTouches(duck, duck.hitHeight)), "the crouching punch reaches the duck");
       const fight = await read(() => {
-        const attackers = new Set();
+        const attackers = new Map();
         for (let i = 0; i < 40 && !__g.combat.down; i++) {
           stepGame(6);
-          for (const bird of flock) if (bird.peck > 0) attackers.add(bird);
+          for (const bird of flock) {
+            if (bird.peck > 0 && !attackers.has(bird)) attackers.set(bird, bird.position.clone());
+          }
         }
-        return { down: __g.combat.down, count: attackers.size };
+        const spots = [...attackers.values()];
+        const spaced = spots.every((a, i) => spots.slice(i + 1).every(b => a.distanceTo(b) > .4));
+        return { down: __g.combat.down, count: attackers.size, spaced };
       });
       assert.ok(fight.down, "flock knocks down the player");
       assert.ok(fight.count >= 3, "multiple birds join the attack");
+      assert.ok(fight.spaced, "the flock pecks from separate positions");
       assert.equal(await page.locator("#overwork").innerText(), mobile ? "Overworked" : "과로");
       assert.ok(await page.locator("#hud").evaluate(el => el.inert));
       await step(90);

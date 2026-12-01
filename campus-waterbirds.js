@@ -194,8 +194,9 @@
       const i=flock.length, maxHp=kind==="young"?48:84;
       const bird={
         kind,path,scale,station,offset,speed,length:path.getLength(),phase:i*2.17,
+        approachAngle:i*Math.PI*(3-Math.sqrt(5)),
         position:new T.Vector3(), yaw:0, swimming:path===ducks || path===geese, mode:"patrol", trail:[],
-        radius:kind==="young"?.32:.45, maxHp, hp:maxHp, flinch:0, peck:0, cooldown:0, rest:0,
+        radius:kind==="young"?.32:.45, maxHp, hp:maxHp, flinch:0, peck:0, cooldown:0, rest:0, approachTime:0,
         get hitHeight() { return scale*(this.swimming ? .18 : .42); },
         name:()=>kind==="duck"?I18N.L("오리","Duck"):kind==="young"?I18N.L("새끼 오리","Duckling"):I18N.L("거위","Goose"),
         onHit(amount) {
@@ -248,6 +249,7 @@
         if(bird.mode==="rest" || bird.mode==="chase")continue;
         if(!bird.trail.length)bird.trail.push(bird.position.clone());
         bird.mode="chase";
+        bird.approachTime=0;
         bird.cooldown=.5+(bird.phase%1)*.6;
       }
     }
@@ -323,15 +325,25 @@
         if(before>.19 && bird.peck<=.19 && canPeck)K.combat.takeDamage(bird.kind==="young"?8:15);
         return;
       }
-      if(canPeck && !bird.cooldown) {
-        bird.yaw=Math.atan2(dx,dz);bird.peck=.43;bird.cooldown=1.35+(bird.phase%1)*.5;
+      // Settle on separate sides before pecking. Otherwise the family stops at
+      // the same first point that enters beak range on its way out of the pond.
+      const radius=bird.kind==="young"?.76:.98, angle=bird.approachAngle;
+      const x=player.x+radius*Math.sin(angle),z=player.z+radius*Math.cos(angle);
+      const gap=Math.hypot(x-p.x,z-p.z);
+      // A wall can block the preferred spot while the player is still in reach.
+      bird.approachTime=canPeck && gap>=.24 ? bird.approachTime+dt : 0;
+      if(canPeck && (gap<.24 || bird.approachTime>.9) && !bird.cooldown) {
+        bird.yaw=Math.atan2(dx,dz);bird.peck=.43;bird.cooldown=1.35+(bird.phase%1)*.5;bird.approachTime=0;
         return;
       }
-      // Separate approach angles leave a ring around the player instead of
-      // drawing every bird in the same spot.
-      const x=player.x+.78*Math.sin(bird.phase),z=player.z+.78*Math.cos(bird.phase);
-      if(Math.hypot(x-p.x,z-p.z)>.14) {
-        move(bird,x,z,bird.swimming?5.1:5.9,dt);
+      if(gap>.14) {
+        let toward=angle;
+        if(canPeck) {
+          // Round the player from this side, keeping the approach outside their feet.
+          const here=Math.atan2(-dx,-dz),arc=Math.atan2(Math.sin(angle-here),Math.cos(angle-here));
+          toward=here+Math.max(-.55,Math.min(.55,arc));
+        }
+        move(bird,player.x+radius*Math.sin(toward),player.z+radius*Math.cos(toward),bird.swimming?5.1:5.9,dt);
         const previous=bird.trail[bird.trail.length-1];
         if(previous.distanceToSquared(p)>1.0)bird.trail.push(p.clone());
       } else bird.yaw=Math.atan2(dx,dz);
