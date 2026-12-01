@@ -171,7 +171,7 @@
         g.beginPath(); g.arc((p.x - P.pos.x) * k, (p.z - P.pos.z) * k, radius, 0, Math.PI * 2);
         g.fillStyle = color; g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 1; g.stroke();
       };
-      mark(unit.car, "#b32945", 3.8);
+      if (unit.car) mark(unit.car, "#b32945", 3.8);
       if (unit.officer?.visible) mark(unit.officer.position, "#b32945", 2.2);
     }
     for (const peer of K.net?.peers.values() || []) {

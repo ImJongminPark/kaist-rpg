@@ -109,9 +109,9 @@
       if (peer.proxyKind !== proxyKind) {
         clearProxy(peer);
         if (proxyKind) {
-          const source = K.vehicles.fleet.find(car => car.type === kind && car.hp && !car.exploded);
-          if (source) {
-            peer.proxy = source.mesh.clone(); peer.proxy.name = "online-vehicle";
+          const source = K.vehicles.fleet.find(car => car.model === kind && car.hp && !car.exploded);
+          if (kind === "patrol" || source) {
+            peer.proxy = kind === "patrol" ? K.vehicles.clonePatrol() : source.mesh.clone(); peer.proxy.name = "online-vehicle";
             peer.proxy.position.set(0, .035, 0); peer.proxy.visible = true;
             const driver = peer.proxy.getObjectByName("driver"); if (driver) driver.visible = true;
             peer.group.add(peer.proxy); peer.proxyKind = proxyKind;
@@ -146,7 +146,7 @@
 
     function carPose(car) {
       return {x: car.x, y: car.mesh.position.y - .035, z: car.z, yaw: car.yaw, speed: car.speed,
-        vehicle: car.type, vehicleId: K.vehicles.networkId?.(car) ?? null, vehicleHp: car.hp};
+        vehicle: car.model, vehicleId: K.vehicles.networkId?.(car) ?? null, vehicleHp: car.hp};
     }
     function publishPose(force = false) {
       if (state !== "online") return;

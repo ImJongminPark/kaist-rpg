@@ -426,14 +426,22 @@
       v.mesh.position.set(v.x,y+.035+(v.recoil?.height || 0),v.z);
       v.mesh.rotation.y = v.yaw;
     }
+    function cloneVehicleModel(type, police = false) {
+      const model = police ? "patrol" : type;
+      if (!models.has(model)) {
+        const spec = specs[type];
+        const mesh = makeModel(T, type, police ? {...spec, paint:"#f3f5f5"} : spec);
+        if (police) mesh.add(K.wanted.patrolLivery());
+        models.set(model, mesh);
+      }
+      return models.get(model).clone();
+    }
     function spawn(type,route,s,parked,police=false) {
-      const spec = specs[type];
-      const model=police ? "patrol" : type;
+      const spec = specs[type], model = police ? "patrol" : type;
       const maxHp=type==="shuttle" ? 2*carMaxHp : carMaxHp;
-      if (!models.has(model)) models.set(model,makeModel(T,type,police ? {...spec,paint:"#f3f5f5"} : spec));
-      const mesh = models.get(model).clone();
+      const mesh = cloneVehicleModel(type, police);
       mesh.rotation.order="YXZ";
-      const v = { type, name:L(...spec.name), spec, mesh, hinge:mesh.getObjectByName("boarding-door"), occupant:mesh.getObjectByName("driver"), driver:true, speed:0, s,
+      const v = { type, name:police ? L("순찰차","Patrol car") : L(...spec.name), spec, mesh, hinge:mesh.getObjectByName("boarding-door"), occupant:mesh.getObjectByName("driver"), driver:true, speed:0, s,
         hp:maxHp,maxHp,model,police,contacts:new Set(),doorOpen:0,
         mode:police ? "patrol" : parked ? "parked" : "traffic", route, wait:0, nextStop:0,
         ...(parked || routePose(route,s,spec.length)) };
@@ -823,6 +831,7 @@
     }
     function explode(v) {
       markWreck(v);
+      if (v.police && !K.wanted.units.some(u => u.car === v)) removePatrol(v);
       ignite(v);
       const seated=v===active || (transition?.vehicle===v &&
         (transition.phase==="exit-open" || transition.phase==="close" || contains(v,P.pos.x,P.pos.z)));
@@ -940,7 +949,7 @@
       v.impact=null; v.speed=0; v.mesh.rotation.set(0,v.yaw,0,"YXZ"); place(v);
       if (!v.hp) v.mode="wreck";
       else if (v===active) v.mode="player";
-      else if (v.police) v.mode="patrol";
+      else if (v.police && v.driver) v.mode="patrol";
       else if (v.driver && (previous==="traffic" || previous==="rejoining")) {
         const route=v.route, s=(route.nearest(v.x,v.z)+v.spec.length*1.6)%route.length;
         v.rejoin={s,target:routePose(route,s,v.spec.length),blocked:0};
@@ -1027,7 +1036,7 @@
     function nearest() {
       let best=null, gap=3.25;
       for (const v of fleet) {
-        if (v.police || v.impact || !v.hp || K.ambient?.remoteDriver(v)) continue;
+        if (v.impact || !v.hp || K.ambient?.remoteDriver(v)) continue;
         for (const side of [1,-1]) {
           const d = door(v,side,.28);
           const distance=Math.hypot(d.x-P.pos.x,d.z-P.pos.z);
@@ -1129,6 +1138,10 @@
       const contact=local(v.x,v.z,v.yaw,bus ? -.04 : side*(v.spec.width/2+.10),bus ? seat.z : handle+.29);
       transition={vehicle:v,side,path,stance,retreat,drop,contact,seatPos,seatHead:v.mesh.position.y+seat.y,
         bus,initialOpen:v.doorOpen,occupied:v.driver,phase:"approach",elapsed:0,duration:Math.max(.12,path.length/3.5),initialYaw:P.yaw};
+      if (v.police) {
+        v.ramming = false;
+        if (!v.driver) transition.patrolTheft = K.wanted.takePatrol(v, drop);
+      }
       coasting.delete(v);
       v.mode="boarding"; v.speed=0; P.speed=0;
     }
@@ -1188,7 +1201,8 @@
             showPose(p,mix(ground(t.stance),cabin+(t.bus ? .48 : -.14),f),inside,.14+.46*f,1.2+.45*f,.25*f);
             if (progress===1) {
               v.occupant.visible=false; v.driver=false;
-              K.combat.ejectDriver(t.drop.x,t.drop.z,v.yaw,-t.side,
+              if (v.police) K.wanted.takePatrol(v, t.drop);
+              else K.combat.ejectDriver(t.drop.x,t.drop.z,v.yaw,-t.side,
                 {x:t.seatPos.x,y:t.seatHead-1.47,z:t.seatPos.z});
               setPhase("pull",.60);
             }
@@ -1228,7 +1242,7 @@
             P.pos.set(mix(t.seatPos.x,v.x,f),mix(t.seatHead-1.47,cabin,f),mix(t.seatPos.z,v.z,f));
             if (progress===1) {
               v.mode="player"; active=v; transition=null; syncPlayer(v);
-              if (t.occupied) K.wanted?.report("theft");
+              if (t.occupied || t.patrolTheft) K.wanted?.report("theft");
             }
             break;
         }
@@ -1550,7 +1564,7 @@
       const previous=v.speed;
       v.speed=speed; collide(v,v.x,v.z,v.yaw,o,true); v.speed=previous;
     }
-    K.vehicles={ setSharedCondition, resumeAmbientCar, reportedCrash, hurtSharedCar:(v,n)=>loseCondition(v,n,0,1), bodyPoint, hitBody, birdImpact, fleet, shuttle, shuttles, stops, get active() { return active; }, get transition() { return transition; },
+    K.vehicles={ clonePatrol: () => cloneVehicleModel("sedan", true), setSharedCondition, resumeAmbientCar, reportedCrash, hurtSharedCar:(v,n)=>loseCondition(v,n,0,1), bodyPoint, hitBody, birdImpact, fleet, shuttle, shuttles, stops, get active() { return active; }, get transition() { return transition; },
       prompt, interact, animateEntry, drive, occupiedAt, update, createPatrol, movePatrol, removePatrol, releasePlayer,
       dispatchShuttle, shuttleDoorTime, setDoorOpen, canOpenDoor: v=>canOpen(v,v.mesh.userData.doorSide) };
     // If an abandoned car occupies a lane, move out and rejoin gradually.

@@ -185,7 +185,7 @@
       records.length
     );
     const leaf = new T.InstancedMesh(crownGeometry(T, low), leafMaterial(K), records.length);
-    const distant = low
+    const distant = K.tier !== "high"
       ? new Map([
           [trunk, stemGeometry(T, true, true)],
           [leaf, crownGeometry(T, true, true)]
@@ -251,7 +251,7 @@
         mesh.name = tree.name + "-" + key;
         mesh.castShadow = mesh.receiveShadow = shade;
         mesh.computeBoundingSphere();
-        if (!low) {
+        if (!distant) {
           tree.add(mesh);
           continue;
         }
@@ -263,12 +263,13 @@
         far.instanceMatrix = mesh.instanceMatrix;
         far.instanceColor = mesh.instanceColor;
         far.name = mesh.name + "-distant";
+        far.castShadow = far.receiveShadow = shade;
         far.computeBoundingSphere();
         lod.position.copy(mesh.boundingSphere.center);
         mesh.position.copy(lod.position).negate();
         far.position.copy(mesh.position);
         lod.addLevel(mesh, 0);
-        lod.addLevel(far, mesh.boundingSphere.radius + 110, 0.12);
+        lod.addLevel(far, mesh.boundingSphere.radius + (low ? 110 : 220), 0.12);
         tree.add(lod);
       }
     }

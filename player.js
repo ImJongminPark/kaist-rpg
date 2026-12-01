@@ -112,6 +112,20 @@
 
     /* 입력 */
     const keys = {};
+    // Retain direction changes between rendered frames, including a complete tap.
+    let footInput = { x: 0, z: 0, run: false };
+    const changes = [];
+    function readInput() {
+      return {
+        x: (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + sv.x,
+        z: (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0) + sv.y,
+        run: !!(keys.ShiftLeft || keys.ShiftRight || Math.hypot(sv.x, sv.y) > .95)
+      };
+    }
+    function recordInput(time) {
+      const input = readInput(), last = changes[changes.length - 1] || footInput;
+      if (last.x !== input.x || last.z !== input.z || last.run !== input.run) changes.push({ ...input, time });
+    }
     const card = document.getElementById("card");
     function punch() { if (card.hidden) K.combat.punch(); }
     addEventListener("keydown", e => {
@@ -121,10 +135,11 @@
       else if ((e.code === "Enter" || e.code === "Space") && e.target.closest?.("button, a")) return;
       keys[e.code] = true;
       if (e.repeat) return;
+      recordInput(e.timeStamp);
       if (e.code === "KeyE" || e.code === "Enter") K.emit("act");
       if (e.code === "KeyF") punch();
     });
-    addEventListener("keyup", e => { keys[e.code] = false; });
+    addEventListener("keyup", e => { keys[e.code] = false; recordInput(e.timeStamp); });
     const cv = K.renderer.domElement; let drag = null, freeLook = 0;
     cv.addEventListener("pointerdown", e => {
       if (e.pointerType === "touch" || e.button !== 0) return;
@@ -157,11 +172,15 @@
     strike.addEventListener("lostpointercapture", () => { touchBrake = false; });
     strike.addEventListener("click", punch);
     document.getElementById("b-act").addEventListener("click", () => K.emit("act"));
-    stick.addEventListener("pointerdown", e => { sid = e.pointerId; stick.setPointerCapture(sid); mv(e); });
+    stick.addEventListener("pointerdown", e => { if (sid !== null) return; sid = e.pointerId; stick.setPointerCapture(sid); mv(e); });
     stick.addEventListener("pointermove", e => { if (e.pointerId === sid) mv(e); });
     function resetStick() { sid = null; sv = { x: 0, y: 0 }; knob.style.transform = ""; }
-    stick.addEventListener("lostpointercapture", resetStick);
-    function mv(e) { const r = stick.getBoundingClientRect(); let x = (e.clientX - r.left - r.width / 2) / (r.width / 2), y = (e.clientY - r.top - r.height / 2) / (r.height / 2); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } sv = { x, y }; knob.style.transform = `translate(${x * 40}px,${y * 40}px)`; }
+    function releaseStick(e) {
+      if (e.pointerId !== sid) return;
+      resetStick(); recordInput(e.timeStamp);
+    }
+    for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) stick.addEventListener(event, releaseStick);
+    function mv(e) { const r = stick.getBoundingClientRect(); let x = (e.clientX - r.left - r.width / 2) / (r.width / 2), y = (e.clientY - r.top - r.height / 2) / (r.height / 2); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } sv = { x, y }; recordInput(e.timeStamp); knob.style.transform = `translate(${x * 40}px,${y * 40}px)`; }
     const tp = new Map(); let pinch = 0;
     cv.addEventListener("touchstart", e => { for (const t of e.changedTouches) tp.set(t.identifier, { x: t.clientX, y: t.clientY }); if (tp.size === 2) { const [a, b] = [...tp.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); } }, { passive: true });
     cv.addEventListener("touchmove", e => {
@@ -172,15 +191,50 @@
     function endTouch(e) { for (const t of e.changedTouches) tp.delete(t.identifier); pinch = 0; }
     cv.addEventListener("touchend", endTouch, { passive: true });
     cv.addEventListener("touchcancel", endTouch, { passive: true });
-    addEventListener("blur", () => {
+    function clearInput() {
       for (const code of Object.keys(keys)) delete keys[code];
       resetStick(); touchBrake = false; tp.clear(); pinch = 0; drag = null;
-    });
+      changes.length = 0; footInput = readInput();
+    }
+    addEventListener("blur", clearInput);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) clearInput(); });
 
     /* 이동 + 충돌(건물 바닥 다각형 안으로 못 들어감, 축별로 미끄러지기) */
     let walkT = 0, saveT = 0, doorView = 0, doorDistance = 5;
     const footBlocked = (x, z) => blocked(x, z) || K.vehicles.occupiedAt(x, z);
-    K.onFrame(dt => {
+    function walk(input, seconds) {
+      const length = Math.hypot(input.x, input.z);
+      if (length <= .05 || seconds <= 0) return;
+      const c = Math.cos(P.cam.yaw), s = Math.sin(P.cam.yaw);
+      const dx = (input.x * c + input.z * s) / Math.max(1, length);
+      const dz = (-input.x * s + input.z * c) / Math.max(1, length);
+      // Walking stays just below a charging duck (7.6 m/s).
+      const speed = (input.run ? 14 : 7.5) * (K.speedMul || 1);
+      const oldX = P.pos.x, oldZ = P.pos.z;
+      const nx = oldX + dx * speed * seconds, nz = oldZ + dz * speed * seconds;
+      if (!footBlocked(nx, nz)) { P.pos.x = nx; P.pos.z = nz; }
+      else if (nx !== oldX && !footBlocked(nx, oldZ)) P.pos.x = nx;
+      else if (nz !== oldZ && !footBlocked(oldX, nz)) P.pos.z = nz;
+      const angle = Math.atan2(dx, dz) - P.yaw;
+      P.yaw += Math.atan2(Math.sin(angle), Math.cos(angle)) * Math.min(1, seconds * 12);
+      const distance = Math.hypot(P.pos.x - oldX, P.pos.z - oldZ);
+      P.speed = distance / seconds; walkT += distance * 1.6;
+    }
+    function walkFrame(dt, end, wallDt) {
+      if (wallDt <= 0) return;
+      // A long stall caps simulation time. Keep each input's share of the interval.
+      const secondsPerMs = dt / (wallDt * 1000);
+      let from = end - wallDt * 1000, used = 0;
+      for (const change of changes) {
+        if (change.time > end) break;
+        const until = Math.max(from, change.time);
+        walk(footInput, (until - from) * secondsPerMs);
+        from = until; footInput = change; used++;
+      }
+      if (used) changes.splice(0, used);
+      walk(footInput, (end - from) * secondsPerMs);
+    }
+    K.onFrame((dt, end = performance.now(), wallDt = dt) => {
       if (checkSpawn) {
         checkSpawn = false;
         if (K.vehicles.occupiedAt(P.pos.x, P.pos.z)) {
@@ -188,37 +242,29 @@
           P.pos.set(x, hAt(x, z), z);
         }
       }
-      let fx = 0, fz = 0;
-      if (keys.KeyW || keys.ArrowUp) fz -= 1; if (keys.KeyS || keys.ArrowDown) fz += 1;
-      if (keys.KeyA || keys.ArrowLeft) fx -= 1; if (keys.KeyD || keys.ArrowRight) fx += 1;
-      fx += sv.x; fz += sv.y;
-      const l = Math.hypot(fx, fz);
-      P.run = keys.ShiftLeft || keys.ShiftRight || Math.hypot(sv.x, sv.y) > .95;
-      const sp = (P.run ? 11 : 5.5) * (K.speedMul || 1);
+      const input = readInput();
+      P.run = input.run;
       const entry = K.vehicles.transition;
       const vehicle = K.vehicles.active, driving = !!vehicle;
       freeLook = Math.max(0, freeLook - dt);
       K.vehicles.update(dt);
+      if (entry || driving || K.combat.down || K.combat.recovering) {
+        changes.length = 0; footInput = input;
+      }
       if (entry) {
         walkT = 0;
       } else if (driving) {
         const clamp = v => Math.max(-1, Math.min(1, v));
-        K.vehicles.drive(dt, clamp(fx), clamp(-fz), keys.Space || touchBrake);
+        K.vehicles.drive(dt, clamp(input.x), clamp(-input.z), keys.Space || touchBrake);
         if (!freeLook && !drag && Math.abs(P.speed) > 1) {
           const delta = P.yaw + Math.PI - P.cam.yaw;
           P.cam.yaw += Math.atan2(Math.sin(delta), Math.cos(delta)) * Math.min(1, dt * 3);
         }
-      } else if (!K.combat.down && !K.combat.recovering && l > .05) {
-        const cy = P.cam.yaw, s = Math.sin(cy), c = Math.cos(cy);
-        // 카메라가 보는 방향 기준: 앞(-fz)은 카메라에서 캐릭터 쪽
-        let dx = (fx * c + fz * s) / Math.max(1, l), dz = (-fx * s + fz * c) / Math.max(1, l);
-        const nx = P.pos.x + dx * sp * dt, nz = P.pos.z + dz * sp * dt;
-        if (!footBlocked(nx, nz)) { P.pos.x = nx; P.pos.z = nz; }
-        else if (!footBlocked(nx, P.pos.z)) P.pos.x = nx;
-        else if (!footBlocked(P.pos.x, nz)) P.pos.z = nz;
-        const want = Math.atan2(dx, dz); let d = want - P.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); P.yaw += d * Math.min(1, dt * 12);
-        P.speed = sp; walkT += dt * sp * 1.6;
-      } else { P.speed = 0; walkT *= .9; }
+      } else {
+        P.speed = 0;
+        if (!K.combat.down && !K.combat.recovering) walkFrame(dt, end, wallDt);
+        if (!P.speed) walkT *= .9;
+      }
       if (!entry) {
         if (!driving) P.pos.y = hAt(P.pos.x, P.pos.z);
         const m = P.mesh;
