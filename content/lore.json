@@ -78,6 +78,9 @@
   {"id":"s_posterwall","cat":"say","c":[12,-318],"r":30,"where":"신학관과 스컴 사이 내리막길",
    "t":"신학관과 스컴, 그러니까 스포츠 컴플렉스 사이 내리막길에는 스컴 쪽으로 벽이 하나 있다. 동아리 홍보 포스터가 거기 붙어 있곤 한다. 밴드 인피니트와 동틀무렵, 춤 동아리 루나틱, 응원단 ELKA 같은 이름이 보인다.",
    "en":{"where":"Slope between Sinhakgwan and the Sports Complex","t":"On the downhill path between Sinhakgwan and Seukeom, as students call the Sports Complex, there is a wall on the Sports Complex side. Club posters tend to end up on it, with names like the bands Infinite and Twilight, the dance crew Lunatic and the cheer squad ELKA."}},
+  {"id":"s_chairs","cat":"say","d":"N25","where":"산디동 앞 나무 의자",
+   "t":"산디동, 그러니까 산업디자인학과동에는 학생들이 과제로 만든 나무 의자가 여러 개 놓여 있다. 디자인이 하나같이 독특하다.",
+   "en":{"where":"Wooden chairs at the Industrial Design building","t":"At Sandidong, the Industrial Design building, there are several wooden chairs that students built for class projects. No two designs are alike."}},
 
   {"id":"t_timetable","cat":"tale","c":[139.5,218.3],"r":55,"where":"오리연못 횡단보도",
    "t":"연못의 오리들은 셔틀 시간표를 외운다는 말이 있다. 버스가 올 때에 맞춰 길을 건너기 때문이다. 우연이라고 하기에는 너무 정확하다.",
