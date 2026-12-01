@@ -5,6 +5,7 @@
   K.onBuilt(function () {
     const T = K.T, P = K.player, maxHp = 100;
     const targets = new Set(), pedestrians = [];
+    const otherWalkers = new Set(), contacts = new WeakMap();
     const unavailable = () => hp <= 0 || !!K.vehicles?.active || !!K.vehicles?.transition;
     let hp = maxHp, downTime = 0, swing = 0, swingHit = false, leftHand = false;
     let cooldown = 0, targetTime = 0, hurtTime = 0;
@@ -14,6 +15,10 @@
     function registerTarget(target) {
       targets.add(target);
       return () => targets.delete(target);
+    }
+    function registerTrafficPedestrian(actor) {
+      otherWalkers.add(actor);
+      return () => otherWalkers.delete(actor);
     }
     function sendHealth() { K.emit("health", { hp, maxHp, down: hp === 0 }); }
 
@@ -120,7 +125,7 @@
       const fx = Math.sin(P.yaw), fz = Math.cos(P.yaw);
       let best, bestScore = Infinity;
       for (const target of targets) {
-        if (target.hp <= 0) continue;
+        if (target.hp <= 0 || target.impact || target.prone) continue;
         const to = target.position, dx = to.x - P.pos.x, dz = to.z - P.pos.z;
         const distance = Math.hypot(dx, dz), facing = (dx * fx + dz * fz) / (distance || 1);
         if (distance > .15 && facing < .38) continue;
@@ -129,6 +134,10 @@
         if (score < bestScore) { bestScore = score; best = target; }
       }
       if (best) {
+        if (pedestrians.includes(best)) {
+          if (!best.assaultTime) K.wanted?.report("assault", 0);
+          best.assaultTime = 9;
+        }
         best.onHit(22);
         targetTime = 2.2;
         K.emit("targetHealth", { name: best.name(), hp: best.hp, maxHp: best.maxHp });
@@ -198,7 +207,98 @@
       person.prone = seconds;
       person.fall = 0;
       person.fallSide = fallSide;
+      person.sprawl = false;
       person.anger = person.windup = person.flinch = 0;
+    }
+
+    // Test the whole distance travelled this frame in the car's local axes,
+    // including the separating axis perpendicular to the motion segment.
+    function contactBegins(actor, p, v, fromX, fromZ, sin, cos) {
+      let touching = contacts.get(actor);
+      const wasTouching = touching?.has(v);
+      const reach = (actor.radius || .36) + (wasTouching ? .25 : 0);
+      const halfW = v.spec.width / 2 + reach, halfL = v.spec.length / 2 + reach;
+      const dx = v.x - fromX, dz = v.z - fromZ;
+      const x = p.x - (fromX + dx / 2), z = p.z - (fromZ + dz / 2);
+      const cx = x * cos - z * sin, cz = x * sin + z * cos;
+      const sx = dx * cos - dz * sin, sz = dx * sin + dz * cos;
+      const within = Math.abs(p.y - v.mesh.position.y) < 1.65 &&
+        Math.abs(cx) <= halfW + Math.abs(sx) / 2 && Math.abs(cz) <= halfL + Math.abs(sz) / 2 &&
+        Math.abs(cx * sz - cz * sx) <= halfW * Math.abs(sz) + halfL * Math.abs(sx);
+      if (!within) { if (wasTouching) touching.delete(v); return false; }
+      if (wasTouching) return false;
+      if (!touching) { touching = new WeakSet(); contacts.set(actor, touching); }
+      touching.add(v);
+      return true;
+    }
+
+    function hitByVehicle(v, fromX, fromZ, signedSpeed = v.speed) {
+      const speed = Math.abs(signedSpeed);
+      const moveX = v.x - fromX, moveZ = v.z - fromZ, distance = Math.hypot(moveX, moveZ);
+      if (speed < .25 || distance < .0001) return;
+      const sin = Math.sin(v.yaw), cos = Math.cos(v.yaw);
+      const forwardX = moveX / distance, forwardZ = moveZ / distance;
+      const byPlayer = v === K.vehicles.active, kmh = speed * 3.6;
+      function hit(actor) {
+        const p = actor.position;
+        if (!contactBegins(actor, p, v, fromX, fromZ, sin, cos) || actor.pull || actor.prone || actor.impact) return;
+        const side = Math.sign((p.x - fromX) * forwardZ - (p.z - fromZ) * forwardX) || 1;
+        const lateral = speed < 4 ? 1.5 : .75;
+        const length = Math.hypot(1, lateral);
+        const dx = (forwardX + side * lateral * forwardZ) / length;
+        const dz = (forwardZ - side * lateral * forwardX) / length;
+        if (actor.onVehicleHit) {
+          actor.onVehicleHit({ vehicle: v, kmh, dx, dz, byPlayer });
+          return;
+        }
+        const launch = speed >= 5;
+        const push = launch ? Math.min(20, 1.5 + .72 * speed) : 2.8 + .65 * speed;
+        actor.impact = { vehicle: v, age: 0, air: 0, vx: dx * push, vz: dz * push,
+          vy: launch ? Math.min(9.4, 2 + speed * .25) : 0, launch };
+        actor.hp = Math.max(0, actor.hp - Math.round(Math.max(0, speed - 1.2) ** 1.36 * 1.3));
+        actor.yaw = Math.atan2(dx, dz);
+        actor.anger = actor.windup = actor.flinch = 0;
+        if (byPlayer) {
+          targetTime = 2.2;
+          K.emit("targetHealth", { name: actor.name(), hp: actor.hp, maxHp: actor.maxHp });
+          K.wanted?.report("pedestrian", kmh);
+        }
+      }
+      pedestrians.forEach(hit);
+      otherWalkers.forEach(hit);
+      if (!unavailable() && !landing && contactBegins(P, P.pos, v, fromX, fromZ, sin, cos)) {
+        landFromVehicle(kmh, Math.atan2(forwardX, forwardZ));
+      }
+    }
+
+    function moveStruckPerson(person, dt) {
+      const hit = person.impact, p = person.position;
+      const steps = Math.max(1, Math.ceil(Math.hypot(hit.vx, hit.vz) * dt / .3));
+      let ground = K.walkHeightAt(p.x, p.z);
+      for (let i = 0; i < steps; i++) {
+        const x = p.x + hit.vx * dt / steps, z = p.z + hit.vz * dt / steps;
+        const nextGround = K.walkHeightAt(x, z);
+        if (P.blocked(x, z) || Math.abs(nextGround - ground) > .6 ||
+            K.vehicles.occupiedAt(x, z, .25, hit.vehicle)) {
+          hit.vx = hit.vz = 0;
+          break;
+        }
+        p.x = x; p.z = z; ground = nextGround;
+      }
+      hit.age += dt;
+      const drag = Math.exp(-(hit.launch ? .7 : 3.5) * dt);
+      hit.vx *= drag; hit.vz *= drag;
+      hit.air += hit.vy * dt - 7.5 * dt * dt;
+      hit.vy -= 15 * dt;
+      p.y = ground + Math.max(0, hit.air);
+      if (hit.launch ? hit.air > 0 : hit.age < .58) return;
+      if (hit.launch || !person.hp) {
+        person.prone = person.hp ? 1.4 + hit.age * .65 : 8;
+        person.sprawl = true;
+        person.groundedFor = 0;
+        person.fall = 1;
+      }
+      person.impact = null;
     }
     const anchors = [["E14", 0, 40], ["E14", -42, 0], ["E9", 0, 20], ["W2", 0, 24],
       ["N7", 16, 0], ["E3", -18, 0], ["N13", 0, 18], ["N10", 0, 20]];
@@ -251,13 +351,21 @@
     function renderPerson(person, slot, step, jab) {
       const sitting = person.pull ? 1 - person.pull.elapsed / .6 : 0;
       const tilt = person.prone ? Math.min(person.fall * person.fall, person.prone / .35) : 0;
+      const impact = person.impact;
+      const stagger = impact && !impact.launch ? Math.sin(Math.PI * impact.age / .58) : 0;
+      const tumble = impact?.launch ? Math.min(1, impact.age / .48) : (person.sprawl ? tilt : 0);
+      const brace = impact ? tumble : tumble * Math.max(0, 1 - (person.groundedFor || 0) / .3);
       rig.position.copy(person.position);
-      rig.position.y += .23 * tilt;
-      rig.rotation.set(0, person.yaw, person.prone ? (1.48 * tilt + .22 * Math.sin(sitting * Math.PI)) * person.fallSide : -.16 * person.flinch / .23, "YXZ");
+      rig.position.y += .23 * Math.max(tilt, tumble);
+      const fall = person.prone && !person.sprawl ? (1.48 * tilt + .22 * Math.sin(sitting * Math.PI)) * person.fallSide : 0;
+      rig.rotation.set(Math.PI / 2 * tumble + .22 * stagger, person.yaw, fall - .16 * person.flinch / .23, "YXZ");
       const stride = Math.sin(person.phase) * step;
-      rig.userData.legL.rotation.x = stride - sitting;
-      rig.userData.legR.rotation.x = -stride - sitting;
-      armPose(rig, -stride - (person.anger ? .42 : 0) - sitting, stride - jab - sitting);
+      rig.userData.legL.rotation.x = stride - sitting - .40 * brace;
+      rig.userData.legR.rotation.x = -stride - sitting - .72 * brace;
+      armPose(rig, -stride - (person.anger ? .42 : 0) - sitting - 1.35 * brace - stagger,
+        stride - jab - sitting - 1.76 * brace - .65 * stagger);
+      rig.userData.armL.rotation.z = -.65 * (tumble - brace);
+      rig.userData.armR.rotation.z = .85 * (tumble - brace);
       rig.userData.bag.scale.setScalar(person.driver ? 0 : 1);
       rig.updateMatrixWorld(true);
       parts.forEach((part, i) => {
@@ -287,7 +395,10 @@
       const p = person.position, dist = Math.hypot(P.pos.x - p.x, P.pos.z - p.z);
       person.flinch = Math.max(0, person.flinch - dt);
       person.rest = Math.max(0, person.rest - dt);
-      if (person.pull) {
+      person.assaultTime = Math.max(0, (person.assaultTime || 0) - dt);
+      if (person.impact) {
+        moveStruckPerson(person, dt);
+      } else if (person.pull) {
         const pull = person.pull;
         pull.elapsed = Math.min(.6, pull.elapsed + dt);
         const t = pull.elapsed / .6;
@@ -295,13 +406,14 @@
         p.y += .12 * Math.sin(Math.PI * t);
         if (t === 1) person.pull = null;
       } else if (person.prone > 0) {
+        if (person.sprawl) person.groundedFor += dt;
         person.fall = Math.min(1, person.fall + dt / .26);
         person.prone = Math.max(0, person.prone - dt);
-        if (!person.prone) person.hp = person.maxHp;
+        if (!person.prone && !person.hp) person.hp = person.maxHp;
       }
       if (dist > 115) { person.anger = person.windup = 0; return false; }
       let step = 0, jab = 0;
-      if (!person.prone) {
+      if (!person.prone && !person.impact) {
         person.anger = unavailable() || dist > 18 ? 0 : Math.max(0, person.anger - dt);
         if (person.anger) {
           person.yaw = Math.atan2(P.pos.x - p.x, P.pos.z - p.z);
@@ -329,7 +441,8 @@
       return true;
     }
 
-    K.combat = { punch, takeDamage, exitDamage, landFromVehicle, registerTarget, ejectDriver, pedestrians, maxHp,
+    K.combat = { punch, takeDamage, exitDamage, landFromVehicle, hitByVehicle, registerTrafficPedestrian,
+      registerTarget, ejectDriver, pedestrians, maxHp,
       get hp() { return hp; }, get down() { return hp === 0; }, get recovering() { return hp > 0 && !!landing; }, get targets() { return Array.from(targets); } };
     K.onFrame(dt => {
       cooldown = Math.max(0, cooldown - dt);

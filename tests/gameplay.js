@@ -16,6 +16,9 @@ module.exports = async ({ browser, base }) => {
       // at a fixed step so frame rate cannot change an attack or a traffic fixture.
       await page.evaluate(() => {
         const K = window.__g, hooks = K.frameHooks.splice(0);
+        // This route exercises combat and driving without a dispatch. Reported
+        // incidents and pursuit are exercised separately in encounters.js.
+        K.wanted.report = () => false;
         window.stepGame = (frames, afterFrame) => {
           for (let i = 0; i < frames; i++) {
             for (const hook of hooks) hook(1 / 30);
