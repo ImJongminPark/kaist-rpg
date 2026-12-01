@@ -196,6 +196,7 @@
         kind,path,scale,station,offset,speed,length:path.getLength(),phase:i*2.17,
         position:new T.Vector3(), yaw:0, swimming:path===ducks || path===geese, mode:"patrol", trail:[],
         radius:kind==="young"?.32:.45, maxHp, hp:maxHp, flinch:0, peck:0, cooldown:0, rest:0,
+        get hitHeight() { return scale*(this.swimming ? .18 : .42); },
         name:()=>kind==="duck"?I18N.L("오리","Duck"):kind==="young"?I18N.L("새끼 오리","Duckling"):I18N.L("거위","Goose"),
         onHit(amount) {
           bird.hp=Math.max(0,bird.hp-amount);

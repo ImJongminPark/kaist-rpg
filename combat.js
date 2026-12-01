@@ -9,7 +9,7 @@
     const unavailable = () => hp <= 0 || !!K.vehicles?.active || !!K.vehicles?.transition;
     let hp = maxHp, downTime = 0, swing = 0, swingHit = false, leftHand = false;
     let cooldown = 0, targetTime = 0, hurtTime = 0;
-    let landing = null;
+    let landing = null, swingTarget = null;
     const SWING_TIME = .36, IMPACT = .14;
 
     function registerTarget(target) {
@@ -106,6 +106,7 @@
     function punch() {
       if (unavailable() || landing || cooldown > 0) return false;
       leftHand = !leftHand;
+      swingTarget = punchTarget();
       swing = SWING_TIME;
       swingHit = false;
       cooldown = .48;
@@ -121,7 +122,7 @@
       }
       return true;
     }
-    function strike() {
+    function punchTarget() {
       const fx = Math.sin(P.yaw), fz = Math.cos(P.yaw);
       let best, bestScore = Infinity;
       for (const target of targets) {
@@ -133,15 +134,16 @@
         const score = distance + (1 - facing) * .35;
         if (score < bestScore) { bestScore = score; best = target; }
       }
-      if (best) {
-        if (pedestrians.includes(best)) {
-          if (!best.assaultTime) K.wanted?.report("assault", 0);
-          best.assaultTime = 9;
-        }
-        best.onHit(22);
-        targetTime = 2.2;
-        K.emit("targetHealth", { name: best.name(), hp: best.hp, maxHp: best.maxHp });
+      return best;
+    }
+    function strike(best) {
+      if (pedestrians.includes(best)) {
+        if (!best.assaultTime) K.wanted?.report("assault", 0);
+        best.assaultTime = 9;
       }
+      best.onHit(22);
+      targetTime = 2.2;
+      K.emit("targetHealth", { name: best.name(), hp: best.hp, maxHp: best.maxHp });
     }
 
     // 실제 인도 선분에서 출발점과 왕복 범위를 고른다.
@@ -348,7 +350,69 @@
       if (mesh.userData.armL) mesh.userData.armL.rotation.x = left;
       if (mesh.userData.armR) mesh.userData.armR.rotation.x = right;
     }
+    const aim = new T.Vector3(), fistPosition = new T.Vector3();
+    function resetPunchPose(mesh) {
+      const {figure, torso, armL, armR, elbowL, elbowR, hips, knees} = mesh.userData;
+      if (!torso) return;
+      figure.position.z = 0;
+      torso.position.set(0, 0, 0); torso.rotation.x = 0;
+      armL.rotation.y = armR.rotation.y = elbowL.rotation.x = elbowR.rotation.x = 0;
+      for (let i = 0; i < hips.length; i++) {
+        hips[i].rotation.x = knees[i].rotation.x = hips[i].position.z = 0;
+        hips[i].position.y = .25;
+      }
+    }
+    // Move from the guard to the near side of the target. Solve the two links
+    // in the shoulder's vertical plane, including the body lean for a low hit.
+    function posePunch(mesh, left, extension, position, height = 1.16, radius = .30) {
+      const rig = mesh.userData;
+      armPose(mesh, left ? -1.6 * extension : -.55 * extension, left ? -.55 * extension : -1.6 * extension);
+      if (!rig.torso) return null;
+      const arm = left ? rig.armL : rig.armR, elbow = left ? rig.elbowL : rig.elbowR;
+      const guard = left ? rig.elbowR : rig.elbowL, fist = elbow.children[1];
+      const k = extension * extension * (3 - 2 * extension);
+      const sx = Math.sin(mesh.rotation.y), sz = Math.cos(mesh.rotation.y);
+      const distance = position ? Math.hypot(position.x - mesh.position.x, position.z - mesh.position.z) : 1.1;
+      const stretch = Math.min(1, Math.max(0, (distance - .65) / .68));
+      const low = Math.min(1, Math.max(0, 1.16 - ((position?.y ?? mesh.position.y) - mesh.position.y + height)));
+      const lean = (.28 * stretch + .60 * low) * k;
+      rig.torso.rotation.x = lean;
+      rig.torso.position.set(0, .8 * (1 - Math.cos(lean)) - low * .45 * k, .15 * stretch * k - .8 * Math.sin(lean));
+      // A distant target needs a step; at close range the feet stay planted.
+      const step = Math.min(.41, Math.max(0, distance - .98 + .18 * low)) * k;
+      rig.figure.position.z = step / mesh.scale.z;
+      if (low > 0) {
+        // Bend both knees and leave the rear foot behind the lowered torso.
+        const bend = low * k;
+        for (let i = 0; i < rig.hips.length; i++) {
+          const front = (i === 0) === left, thigh = (front ? -1.35 : -.45) * bend;
+          const shin = (front ? .32 : 1.45) * bend, hip = rig.hips[i];
+          hip.rotation.x = thigh;
+          rig.knees[i].rotation.x = shin - thigh;
+          hip.position.y = .25 * (Math.cos(thigh) + Math.cos(shin) - 1);
+          hip.position.z = (front ? .04 : -.24) * bend;
+        }
+      }
+      if (position) {
+        const dx = mesh.position.x - position.x, dz = mesh.position.z - position.z;
+        const inset = radius * (height > .8 ? .76 : .53) / (Math.hypot(dx, dz) || 1);
+        aim.set(position.x + dx * inset, position.y + height, position.z + dz * inset);
+      } else aim.set(mesh.position.x + sx, mesh.position.y + height, mesh.position.z + sz);
+      rig.torso.worldToLocal(aim).sub(arm.position);
+      const upper = -elbow.position.y, lower = -fist.position.y;
+      const reach = Math.min(upper + lower - .001, Math.max(.02, aim.length()));
+      const cosine = x => Math.max(-1, Math.min(1, x));
+      const pitch = -Math.atan2(Math.hypot(aim.x, aim.z), -aim.y);
+      const shoulder = Math.acos(cosine((upper * upper + reach * reach - lower * lower) / (2 * upper * reach)));
+      const bend = -Math.acos(cosine((reach * reach - upper * upper - lower * lower) / (2 * upper * lower)));
+      arm.rotation.y = k * Math.atan2(aim.x, aim.z);
+      arm.rotation.x = k * (pitch + shoulder);
+      elbow.rotation.x = bend * k - 1.25 * Math.sin(k * Math.PI);
+      guard.rotation.x = -1.05 * k;
+      return fist.getWorldPosition(fistPosition);
+    }
     function renderPerson(person, slot, step, jab) {
+      resetPunchPose(rig);
       const sitting = person.pull ? 1 - person.pull.elapsed / .6 : 0;
       const tilt = person.prone ? Math.min(person.fall * person.fall, person.prone / .35) : 0;
       const impact = person.impact;
@@ -367,6 +431,7 @@
       rig.userData.armL.rotation.z = -.65 * (tumble - brace);
       rig.userData.armR.rotation.z = .85 * (tumble - brace);
       rig.userData.bag.scale.setScalar(person.driver ? 0 : 1);
+      if (jab > 0) posePunch(rig, false, Math.min(1, jab / 1.65), P.pos);
       rig.updateMatrixWorld(true);
       parts.forEach((part, i) => {
         const batch = batches[i];
@@ -441,7 +506,7 @@
       return true;
     }
 
-    K.combat = { punch, takeDamage, exitDamage, landFromVehicle, hitByVehicle, registerTrafficPedestrian,
+    K.combat = { punch, posePunch, resetPunchPose, takeDamage, exitDamage, landFromVehicle, hitByVehicle, registerTrafficPedestrian,
       registerTarget, ejectDriver, pedestrians, maxHp,
       get hp() { return hp; }, get down() { return hp === 0; }, get recovering() { return hp > 0 && !!landing; }, get targets() { return Array.from(targets); } };
     K.onFrame(dt => {
@@ -459,6 +524,7 @@
           sendHealth();
         }
       }
+      resetPunchPose(P.mesh);
       if (unavailable()) swing = 0;
       if (landing) animateLanding(P.mesh, dt);
       else if (!K.vehicles?.transition) {
@@ -466,9 +532,19 @@
         if (swing) {
           swing = Math.max(0, swing - dt);
           const elapsed = SWING_TIME - swing;
-          const extension = Math.max(0, elapsed <= IMPACT ? elapsed / IMPACT : swing / (SWING_TIME - IMPACT));
-          armPose(mesh, leftHand ? -1.8 * extension : -.36 * extension, leftHand ? -.36 * extension : -1.8 * extension);
-          if (!swingHit && elapsed >= IMPACT) { swingHit = true; strike(); }
+          const contact = !swingHit && elapsed >= IMPACT;
+          if (contact) swingTarget = punchTarget();
+          const extension = Math.max(0, Math.min(1, elapsed / IMPACT, swing / (SWING_TIME - IMPACT - .045)));
+          const height = swingTarget?.hitHeight ?? 1.16;
+          const fist = posePunch(mesh, leftHand, extension, swingTarget?.position, height, swingTarget?.radius);
+          if (contact) {
+            swingHit = true;
+            if (swingTarget) {
+              const p = swingTarget.position;
+              const gap = fist ? Math.hypot(fist.x - p.x, fist.y - p.y - height, fist.z - p.z) : 0;
+              if (gap <= swingTarget.radius + .12) strike(swingTarget);
+            }
+          }
         } else {
           const stride = mesh.userData.legL?.rotation.x || 0;
           armPose(mesh, -stride * .65, stride * .65);

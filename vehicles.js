@@ -86,8 +86,7 @@
     return { id, length, at, nearest };
   }
 
-  // Batch the bodywork, wheels, seats, trim and pillars into one static mesh per
-  // vehicle. Glazing is separate so the seated driver remains visible through it.
+  // Batch the shell and interior. The four moving wheels share a separate draw.
   function makeModel(T, type, spec) {
     const group = new T.Group();
     const buffers = () => ({ parts:[], normals:[], colors:[], panes:[] });
@@ -98,12 +97,15 @@
     const tire = "#25282b", trim = "#363e46", ivory = "#e6e8df";
     const mat = new T.MeshStandardMaterial({ vertexColors:true, roughness:.72 });
     const glassMaterial = new T.MeshBasicMaterial({color:"#507887",transparent:true,opacity:.32,depthWrite:false,side:T.DoubleSide});
-    function finish(batch,parent,originX=0,originZ=0) {
+    function solidGeometry(batch) {
       const geo = new T.BufferGeometry();
       geo.setAttribute("position",new T.Float32BufferAttribute(batch.parts,3));
       geo.setAttribute("normal",new T.Float32BufferAttribute(batch.normals,3));
       geo.setAttribute("color",new T.Float32BufferAttribute(batch.colors,3));
-      geo.translate(-originX,0,-originZ);
+      return geo;
+    }
+    function finish(batch,parent,originX=0,originZ=0) {
+      const geo = solidGeometry(batch).translate(-originX,0,-originZ);
       const shell = new T.Mesh(geo,mat);
       if (parent===group) shell.name="bodywork";
       shell.castShadow = true; shell.receiveShadow = true; parent.add(shell);
@@ -222,11 +224,6 @@
         for (let i=0; i<4; i++) box(side*w*.503,.63+i*.09,-3.86,.03,.033,.94,trim);
       } else if (!hasDoor) box(side*w*.508,belt-.12,-.12,.04,.045,.21,trim);
       if (bus || !hasDoor) box(side*(half+.13),belt+(bus ? .71 : .12),front-.14,.22,bus ? .32 : .13,.19,trim);
-      for (const z of [-l*.32,l*(bus ? .24 : .32)]) {
-        const x = side*(w/2-.10);
-        append(new T.CylinderGeometry(wheel,wheel,.25,14).rotateZ(Math.PI/2).translate(x,wheel,z),tire);
-        append(new T.CylinderGeometry(wheel*.56,wheel*.56,.045,12).rotateZ(Math.PI/2).translate(x+side*.13,wheel,z),"#aeb4b6");
-      }
       box(side*w*.33,belt-.17,l/2+.018,w*.23,bus ? .17 : .11,.045,"#fff4ce");
       box(side*w*.35,belt-.18,-l/2-.018,w*.20,.14,.045,"#a62c30");
     }
@@ -265,6 +262,18 @@
       }
     }
     finish(body,group);
+    batch=buffers();
+    append(new T.CylinderGeometry(wheel,wheel,.25,16).rotateZ(Math.PI/2),tire);
+    append(new T.CylinderGeometry(wheel*.61,wheel*.61,.27,16).rotateZ(Math.PI/2),"#444c54");
+    for (let i=0; i<5; i++) {
+      const spoke=new T.BoxGeometry(.29,wheel*.50,wheel*.14);
+      append(spoke.translate(0,wheel*.31,0).rotateX(i*2*Math.PI/5),"#c3c8ca");
+    }
+    append(new T.CylinderGeometry(wheel*.19,wheel*.19,.31,10).rotateZ(Math.PI/2),"#959da2");
+    const wheels=new T.InstancedMesh(solidGeometry(batch),mat,4);
+    wheels.name="wheels"; wheels.castShadow=true; wheels.receiveShadow=true;
+    wheels.boundingSphere=new T.Sphere(new T.Vector3(0,wheel,0),Math.hypot(w/2,l*.32)+wheel+.2);
+    group.add(wheels); group.userData.wheelRadius=wheel;
     const driver = new T.Group();
     function driverPart(geo,color,x,y,z) {
       const mesh = new T.Mesh(geo,new T.MeshLambertMaterial({color}));
@@ -296,6 +305,21 @@
     east.stops=busStops(east); west.stops=busStops(west);
     const stops=east.stops;
     const fleet = [], models = new Map();
+    const wheelPose=new T.Object3D();
+    wheelPose.rotation.order="YXZ";
+    function setWheels(v) {
+      const radius=v.mesh.userData.wheelRadius, length=v.spec.length;
+      for (let i=0;i<4;i++) {
+        const front=i>=2;
+        wheelPose.position.set((i%2 ? 1 : -1)*(v.spec.width/2-.10),radius,
+          length*(front ? (v.type==="shuttle" ? .24 : .32) : -.32));
+        wheelPose.rotation.x=v.rollAngle;
+        wheelPose.rotation.y=front ? v.steerAngle : 0;
+        wheelPose.updateMatrix();
+        v.wheels.setMatrixAt(i,wheelPose.matrix);
+      }
+      v.wheels.instanceMatrix.needsUpdate=true;
+    }
     const driverJacket = new T.MeshLambertMaterial({color:"#1a5fb4"});
     function routePose(route,s,length) {
       const center = route.at(s);
@@ -317,6 +341,11 @@
         hp:100,maxHp:100,model,police,contacts:new Set(),
         mode:police ? "patrol" : parked ? "parked" : "traffic", route, wait:0, nextStop:0,
         ...(parked || routePose(route,s,spec.length)) };
+      v.wheels=mesh.getObjectByName("wheels");
+      v.wheels.instanceMatrix.setUsage(T.DynamicDrawUsage);
+      v.rollAngle=0; v.steerAngle=0;
+      v.lastWheelPose={x:v.x,z:v.z,yaw:v.yaw};
+      setWheels(v);
       K.scene.add(mesh); place(v); fleet.push(v); return v;
     }
     // A waiting car occupies the shoulder of the forecourt, leaving its lane clear.
@@ -353,6 +382,17 @@
       const along = angle => Math.abs(dx*Math.sin(angle)+dz*Math.cos(angle));
       return side(yaw)<aw+bw*c+bl*s && along(yaw)<al+bw*s+bl*c &&
         side(other.yaw)<bw+aw*c+al*s && along(other.yaw)<bl+aw*s+al*c;
+    }
+    // Resolve the touching pose within this movement step before applying the impulse.
+    function advanceToContact(v,x,z,yaw,other) {
+      const dx=x-v.x,dz=z-v.z,turn=yaw-v.yaw;
+      let clear=0, blocked=1;
+      for (let i=0;i<6;i++) {
+        const t=(clear+blocked)/2;
+        if (intersects(v,v.x+dx*t,v.z+dz*t,v.yaw+turn*t,other,0)) blocked=t;
+        else clear=t;
+      }
+      v.x+=dx*clear; v.z+=dz*clear; v.yaw+=turn*clear;
     }
     function clearGround(v,x,z,yaw) {
       const halfWidth=v.spec.width*.49, halfLength=v.spec.length*.49;
@@ -663,9 +703,12 @@
           damage(v,Math.hypot(p.vx,p.vz),p.vx/(speed || 1),p.vz/(speed || 1));
           p.vx=p.vz=p.spin=0; break;
         }
-        const other=fleet.find(o=>o!==v && intersects(v,x,z,yaw,o));
+        const other=fleet.find(o=>o!==v && intersects(v,x,z,yaw,o,0));
         if (other) {
-          if (!v.contacts.has(other)) collide(v,x,z,yaw,other);
+          if (!v.contacts.has(other)) {
+            advanceToContact(v,x,z,yaw,other);
+            collide(v,x,z,yaw,other);
+          }
           // Allow a previously hit pair to move apart while the bumpers clear.
           if (Math.hypot(x-other.x,z-other.z)<=Math.hypot(v.x-other.x,v.z-other.z)) {
             p.vx=p.vz=p.spin=0; break;
@@ -1028,6 +1071,7 @@
       if (!v) return;
       if (!v.hp || v.impact) { syncPlayer(v); return; }
       steer=clamp(steer,-1,1); throttle=clamp(throttle,-1,1);
+      v.driverSteer=-steer*.53;
       if (brake) v.speed=towards(v.speed,0,dt*15);
       else if (Math.abs(throttle)>.04) {
         const opposing = throttle*v.speed < 0;
@@ -1053,8 +1097,11 @@
           damage(v,Math.abs(v.speed),sign*Math.sin(facing),sign*Math.cos(facing));
           v.speed=0; break;
         }
-        const other=fleet.find(o=>o!==v && intersects(v,x,z,yaw,o));
-        if (other) { collide(v,x,z,yaw,other); break; }
+        const other=fleet.find(o=>o!==v && intersects(v,x,z,yaw,o,0));
+        if (other) {
+          advanceToContact(v,x,z,yaw,other);
+          place(v); collide(v,x,z,yaw,other); break;
+        }
         v.x=x; v.z=z; v.yaw=yaw; place(v);
       }
       if (startSpeed) K.combat.hitByVehicle?.(v,fromX,fromZ,startSpeed);
@@ -1090,6 +1137,7 @@
         if (geo!==models.get(v.model).getObjectByName(name).geometry) geo.dispose();
       }
       v.smoke?.dispose();
+      v.wheels.dispose();
     }
     function releasePlayer() {
       const v=active || transition?.vehicle;
@@ -1252,6 +1300,23 @@
         if (stop && remaining-advance < .08) {
           v.speed=0; v.s=stop.s; v.wait=5.5; v.nextStop=(v.nextStop+1)%route.stops.length;
         }
+      }
+      // Sample the actual displacement once per frame so brakes, reversing and
+      // yielding traffic all agree with the visible wheels.
+      for (const v of fleet) {
+        const last=v.lastWheelPose, dx=v.x-last.x, dz=v.z-last.z;
+        const travel=dx*Math.sin(v.yaw)+dz*Math.cos(v.yaw);
+        const angle=v.yaw-last.yaw, turn=Math.atan2(Math.sin(angle),Math.cos(angle));
+        last.x=v.x; last.z=v.z; last.yaw=v.yaw;
+        if (v.exploded || !v.mesh.visible) continue;
+        let steer=v.steerAngle;
+        if (v===active && !v.impact) steer=v.driverSteer || 0;
+        else if (!v.impact && Math.abs(travel)>.001)
+          steer=clamp(Math.atan(v.spec.length*.64*turn/travel),-.53,.53);
+        if (travel===0 && steer===v.steerAngle) continue;
+        v.steerAngle=steer;
+        v.rollAngle=(v.rollAngle+travel/v.mesh.userData.wheelRadius)%(2*Math.PI);
+        setWheels(v);
       }
     });
   });

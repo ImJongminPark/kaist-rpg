@@ -11,8 +11,9 @@
     const shapes = {
       body: new T.CapsuleGeometry(.32, .7, 4, 8), head: new T.SphereGeometry(.24, 12, 10),
       hair: new T.SphereGeometry(.255, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2),
-      leg: new T.CapsuleGeometry(.11, .5, 3, 6), bag: new T.BoxGeometry(.42, .5, .2),
-      sleeve: new T.CapsuleGeometry(.112, .32, 3, 7), hand: new T.SphereGeometry(.115, 8, 6)
+      legSegment: new T.CapsuleGeometry(.11, .25, 3, 6), bag: new T.BoxGeometry(.42, .5, .2),
+      sleeve: new T.CapsuleGeometry(.11, .22, 3, 7), cuff: new T.CapsuleGeometry(.088, .20, 3, 7),
+      hand: new T.SphereGeometry(.115, 8, 6)
     };
     const fabrics = new Map();
     function part(shape, color) {
@@ -24,18 +25,28 @@
       const body = part("body", jacket); body.position.y = 1.0;
       const head = part("head", "#f1c9a5"); head.position.y = 1.72;
       const hair = part("hair", "#1d1d22"); hair.position.y = 1.76;
-      const legL = part("leg", "#2b3240"); legL.position.set(-.14, .36, 0);
+      const legL = new T.Group(); legL.position.set(-.14, .36, 0);
+      const hip = new T.Group(); hip.name = "hip"; hip.position.y = .25;
+      const thigh = part("legSegment", "#2b3240"); thigh.position.y = -.125;
+      const knee = new T.Group(); knee.name = "knee"; knee.position.y = -.25;
+      knee.add(thigh.clone()); hip.add(thigh, knee); legL.add(hip);
       const legR = legL.clone(); legR.position.x = .14;
       const bag = part("bag", "#e8e3d5"); bag.position.set(0, 1.1, -.32);
       const armL = new T.Group();
-      armL.position.set(-.34, 1.32, 0);
+      armL.position.set(-.30, 1.44, 0); armL.rotation.order = "YXZ";
       const sleeve = part("sleeve", jacket); sleeve.position.y = -.19;
-      const hand = part("hand", "#f1c9a5"); hand.position.set(0, -.47, .045);
-      armL.add(sleeve, hand);
-      const armR = armL.clone(); armR.position.x = .34;
+      const elbow = new T.Group(); elbow.name = "elbow"; elbow.position.y = -.38;
+      const cuff = part("cuff", jacket); cuff.position.y = -.14;
+      const hand = part("hand", "#f1c9a5"); hand.name = "fist"; hand.position.y = -.36;
+      elbow.add(cuff, hand); armL.add(sleeve, elbow);
+      const armR = armL.clone(); armR.position.x = -armL.position.x;
       // 미터 단위 지도에서 발바닥이 y=0이고 머리카락 끝까지 1.75m인 기본 학생.
       g.scale.setScalar(1.75 / (hair.position.y + hair.geometry.parameters.radius));
-      g.add(body, head, hair, legL, legR, bag, armL, armR); g.userData = { legL, legR, body, bag, armL, armR };
+      const torso = new T.Group(); torso.add(body, head, hair, bag, armL, armR);
+      const figure = new T.Group(); figure.add(torso, legL, legR); g.add(figure);
+      g.userData = { legL, legR, body, bag, armL, armR, torso, figure,
+        hips: [hip, legR.getObjectByName("hip")], knees: [knee, legR.getObjectByName("knee")],
+        elbowL: elbow, elbowR: armR.getObjectByName("elbow") };
       g.traverse(o => { if (o.isMesh) o.castShadow = true; });
       return g;
     }

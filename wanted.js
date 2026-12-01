@@ -114,11 +114,12 @@
       function uniform() {
         const officer = K.makeStudent("#24445c");
         officer.userData.bag.visible = false;
-        const cap = new T.Mesh(hat, navy); cap.position.set(0, 1.97, 0); officer.add(cap);
-        block(officer, navy, 0, 1.91, .17, .39, .046, .29);
-        block(officer, gold, 0, 1.99, .236, .087, .085, .025);
-        block(officer, gold, .128, 1.22, .291, .085, .108, .022);
-        block(officer, navy, 0, .83, 0, .57, .087, .55);
+        const torso = officer.userData.torso, cap = new T.Mesh(hat, navy);
+        cap.position.set(0, 1.97, 0); torso.add(cap);
+        block(torso, navy, 0, 1.91, .17, .39, .046, .29);
+        block(torso, gold, 0, 1.99, .236, .087, .085, .025);
+        block(torso, gold, .128, 1.22, .291, .085, .108, .022);
+        block(torso, navy, 0, .83, 0, .57, .087, .55);
         return officer;
       }
       return { red, blue, livery, uniform };
@@ -260,6 +261,7 @@
     }
     function advanceOfficer(u, dt) {
       const m = u.officer, pos = m.position;
+      K.combat.resetPunchPose(m);
       u.assaultTime = Math.max(0, (u.assaultTime || 0) - dt);
       if (u.stunned > 0) {
         u.stunned = Math.max(0, u.stunned - dt);
@@ -311,11 +313,9 @@
       if (u.punchTime) {
         const previous = u.punchTime;
         u.punchTime += dt;
-        const arm = u.left ? rig.armL : rig.armR;
         const phase = u.punchTime;
-        arm.rotation.x = phase < .17 ? -.55 + phase * 5.5 :
-          phase < punchImpact ? .38 - (phase - .17) * 19 : -1.70 * Math.max(0, (punchDuration - phase) / (punchDuration - punchImpact));
-        (u.left ? rig.armR : rig.armL).rotation.x = -.58;
+        const extension = Math.max(0, Math.min(1, phase / punchImpact, (punchDuration - phase) / (punchDuration - punchImpact - .045)));
+        K.combat.posePunch(m, u.left, extension, P.pos);
         if (previous < punchImpact && phase >= punchImpact && canHit) {
           const angle = Math.atan2(P.pos.x - pos.x, P.pos.z - pos.z);
           if (Math.cos(angle - m.rotation.y) > .45) K.combat.takeDamage(11 + 2 * level);

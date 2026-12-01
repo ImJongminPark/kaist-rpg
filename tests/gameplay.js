@@ -42,6 +42,14 @@ module.exports = async ({ browser, base }) => {
           }
           throw Error("Cannot approach actor");
         };
+        window.fistTouches = (actor, height) => {
+          const point = actor.position.clone(), fist = new K.T.Vector3();
+          point.y += height;
+          return ["armL", "armR"].some(key => {
+            K.player.mesh.userData[key].getObjectByName("fist").getWorldPosition(fist);
+            return fist.distanceTo(point) <= actor.radius + .12;
+          });
+        };
       });
       const step = frames => page.evaluate(n => window.stepGame(n), frames);
       const read = fn => page.evaluate(fn);
@@ -97,6 +105,17 @@ module.exports = async ({ browser, base }) => {
         const yaw = await read(() => __g.player.yaw);
         await page.keyboard.down("d"); await step(5); await page.keyboard.up("d");
         assert.ok(await read(() => __g.player.yaw) < yaw, "steer right");
+        const axleAngles = await read(() => {
+          const wheels = __g.vehicles.active.wheels, wheel = new __g.T.Matrix4();
+          return Array.from({length: wheels.count}, (_, index) => {
+            wheels.getMatrixAt(index, wheel);
+            // The axle is the local X axis, independent of how far the tire has rolled.
+            return Math.atan2(-wheel.elements[2], wheel.elements[0]);
+          });
+        });
+        assert.equal(axleAngles.length, 4);
+        assert.ok(axleAngles.slice(0, 2).every(a => Math.abs(a) < .001), "rear wheels stay straight");
+        assert.ok(axleAngles.slice(2).every(a => a < -.1), "front wheels turn right");
         await page.keyboard.down("Space"); await step(20); await page.keyboard.up("Space");
       }
       const end = await read(() => __g.player.pos.toArray());
@@ -150,8 +169,9 @@ module.exports = async ({ browser, base }) => {
         await read(() => faceActor(person));
         await page.mouse.click(550, 330);
       } else await punch();
-      await step(7);
+      await step(5);
       assert.ok(await read(() => person.hp < person.maxHp));
+      assert.ok(await read(() => fistTouches(person, 1.16)), "the extended fist reaches the pedestrian's chest");
       assert.ok(await page.locator("#opponent").isVisible());
       await step(45);
       assert.ok(await read(() => __g.combat.hp < __g.combat.maxHp), "pedestrian retaliates");
@@ -163,8 +183,9 @@ module.exports = async ({ browser, base }) => {
         if (!duck) throw Error("No adult duck on the bank");
         window.duck = duck; window.flock = birds; faceActor(duck);
       });
-      await punch(); await step(7);
+      await punch(); await step(5);
       assert.ok(await read(() => duck.hp < duck.maxHp));
+      assert.ok(await read(() => fistTouches(duck, duck.hitHeight)), "the crouching punch reaches the duck");
       const fight = await read(() => {
         const attackers = new Set();
         for (let i = 0; i < 40 && !__g.combat.down; i++) {
