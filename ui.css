@@ -85,3 +85,18 @@ body.overworked #attr{filter:grayscale(1)}
 @media (pointer:coarse){#hint{bottom:calc(166px + env(safe-area-inset-bottom))}}
 @media (pointer:coarse){#wanted{bottom:calc(210px + env(safe-area-inset-bottom))}}
 @media (pointer:coarse) and (orientation:landscape){#wanted{right:calc(94px + env(safe-area-inset-right));bottom:calc(26px + env(safe-area-inset-bottom))}}
+
+#menu #b-multi{width:auto;min-width:44px;height:36px;padding:0 10px;border-radius:16px;color:var(--kaist)}
+#multiplayer{width:min(352px,calc(100vw - 24px));max-height:90dvh;border:0;padding:20px;border-radius:14px;color:var(--ink);background:white;box-shadow:0 10px 46px #13274255;overflow:auto;touch-action:pan-y}
+#multiplayer::backdrop{background:#14213d66}
+#room-form{display:grid;gap:12px}
+#room-form header,#room-form .actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#room-form h2{margin:0;font-size:19px}
+#room-form label{display:grid;gap:4px;font-size:14px;font-weight:650}
+#room-form input{width:100%;padding:8px;border:1px solid #9eabb9;border-radius:6px;font:inherit;user-select:text}
+#room-form summary,#room-form small{font-size:13px;color:var(--muted)}
+#room-form details input{margin:6px 0}
+#room-form button{padding:8px 12px;border:0;border-radius:8px;background:#e9eef4;color:var(--ink);font-weight:650;cursor:pointer}
+#room-form #mp-join{background:var(--kaist);color:white}
+#room-form #mp-close{font-size:21px;line-height:1}
+#mp-status{margin:0;font-size:14px;overflow-wrap:anywhere}

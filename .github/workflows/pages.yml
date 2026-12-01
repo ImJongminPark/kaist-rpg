@@ -19,7 +19,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Leave dev files out of the site
-        run: rm -rf .github tests tools docs data HANDOFF.md CLAUDE.md
+        run: rm -rf .github server tests tools docs data HANDOFF.md CLAUDE.md
+      - name: Configure multiplayer endpoint
+        env:
+          KAIST_SERVER: ${{ vars.KAIST_SERVER }}
+        run: node -e 'if (process.env.KAIST_SERVER) require("node:fs").appendFileSync("config.js", "window.KAIST_SERVER = " + JSON.stringify(process.env.KAIST_SERVER) + ";\n")'
       - name: Stamp file versions so browsers drop stale cached scripts
         run: |
           V=${GITHUB_SHA::8}

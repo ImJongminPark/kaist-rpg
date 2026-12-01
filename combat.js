@@ -22,18 +22,33 @@
     }
     function sendHealth() { K.emit("health", { hp, maxHp, down: hp === 0 }); }
 
-    function takeDamage(amount) {
-      if (unavailable() || !Number.isFinite(amount) || amount <= 0) return false;
-      hp = Math.max(0, hp - amount);
-      hurtTime = .24;
+    function applyHealth(value) {
+      if (!Number.isFinite(value)) return;
+      const before = hp;
+      hp = Math.max(0, Math.min(maxHp, value));
+      if (hp === before) return;
+      if (hp < before) hurtTime = .24;
       if (hp === 0) {
+        K.vehicles?.releasePlayer();
         if (landing) finishLanding();
         downTime = 2.6;
         swing = 0;
         pedestrians.forEach(person => { person.anger = 0; person.windup = 0; });
+      } else if (before === 0) {
+        downTime = 0;
+        P.respawn();
       }
       sendHealth();
+    }
+    function takeDamage(amount) {
+      if (unavailable() || !Number.isFinite(amount) || amount <= 0) return false;
+      if (K.net?.online) return K.net.hurt(amount);
+      applyHealth(hp - amount);
       return true;
+    }
+    function showTargetHealth(name, value, max) {
+      targetTime = 2.2;
+      K.emit("targetHealth", { name, hp: value, maxHp: max });
     }
     function finishLanding() {
       const mesh = P.mesh, rig = mesh.userData;
@@ -110,6 +125,7 @@
       swing = SWING_TIME;
       swingHit = false;
       cooldown = .48;
+      K.net?.swing();
       return true;
     }
 
@@ -146,23 +162,30 @@
       }
       return best;
     }
+    function contactFeedback(target, hp, offense, kmh = 0) {
+      const name = typeof target.name === "string" ? target.name + I18N.L(" 내구도", " condition") : target.name();
+      showTargetHealth(name, hp, target.maxHp);
+      if (offense === "assault") {
+        if (!target.assaultTime) K.wanted?.report(offense);
+        target.assaultTime = 9;
+      } else if (offense === "pedestrian") K.wanted?.report(offense, kmh);
+    }
     function strike(best, fist) {
+      if (best.peerId) {
+        K.net.punchPeer(best.peerId);
+        return;
+      }
+      if (K.ambient?.punch(best.vehicle || best)) return;
       if (best.vehicle) {
         const v = best.vehicle;
         if (fist && K.vehicles.hitBody(v, fist, 5, .12)) {
-          targetTime = 2.2;
-          K.emit("targetHealth", { name: v.name + I18N.L(" 내구도", " condition"), hp: v.hp, maxHp: v.maxHp });
+          contactFeedback(v, v.hp);
         }
         return;
       }
-      if (pedestrians.includes(best)) {
-        if (!best.assaultTime) K.wanted?.report("assault", 0);
-        best.assaultTime = 9;
-      }
       const previousHP = best.hp;
       best.onHit(22);
-      targetTime = 2.2;
-      K.emit("targetHealth", { name: best.name(), hp: best.hp, maxHp: best.maxHp });
+      contactFeedback(best, best.hp, pedestrians.includes(best) ? "assault" : null);
       if (previousHP > 0 && best.hp === 0) {
         const reward = 10, reason = I18N.L("대결 승리", "Fight won");
         K.rpg.addXP(reward, reason);
@@ -180,7 +203,20 @@
         if (length >= 7) paths.push({ x, z, dx: dx / length, dz: dz / length, length });
       }
     }
-    function patrolNear(x, z) {
+    const walkable = new Set(["footway", "pedestrian", "path", "cycleway"]);
+    function clearPatrol([a, b], sidewalk) {
+      const dx = b[0] - a[0], dz = b[1] - a[1], length = Math.hypot(dx, dz);
+      const steps = Math.ceil(length / (sidewalk ? .55 : 2));
+      for (let i = 0; i <= steps; i++) {
+        const x = a[0] + dx * i / steps, z = a[1] + dz * i / steps;
+        if (P.blocked(x, z)) return false;
+        if (sidewalk && (!walkable.has(K.roadAt(x, z)?.type) ||
+          P.blocked(x - .3 * dz / length, z + .3 * dx / length) ||
+          P.blocked(x + .3 * dz / length, z - .3 * dx / length))) return false;
+      }
+      return true;
+    }
+    function patrolNear(x, z, separate = false) {
       const candidates = [];
       for (const path of paths) {
         const u = Math.max(0, Math.min(path.length, (x - path.x) * path.dx + (z - path.z) * path.dz));
@@ -191,28 +227,33 @@
       for (const { path, u } of candidates) {
         const lo = Math.max(.4, u - 18), hi = Math.min(path.length - .4, u + 18);
         const point = t => [path.x + path.dx * t, path.z + path.dz * t];
-        const steps = Math.ceil((hi - lo) / 2);
-        let clear = true;
-        for (let s = 0; s <= steps; s++) {
-          if (P.blocked(...point(lo + (hi - lo) * s / steps))) { clear = false; break; }
-        }
-        if (clear) return [point(lo), point(hi)];
+        const mid = point((hi + lo) / 2);
+        if (separate && pedestrians.some(p => Math.hypot(p.position.x - mid[0], p.position.z - mid[1]) < 12)) continue;
+        const route = [point(lo), point(hi)];
+        if (clearPatrol(route, separate)) return route;
       }
       return null;
     }
 
+    const roles = [
+      { name: () => I18N.L("학생", "Student"), bag: true, pace: 1.32 },
+      { name: () => I18N.L("방문객", "Visitor"), bag: false, pace: 1.05 },
+      { name: () => I18N.L("연구원", "Researcher"), bag: true, pace: 1.46 },
+      { name: () => I18N.L("산책객", "Walker"), bag: false, pace: 1.13 }
+    ];
     const jackets = ["#456386", "#925044", "#477769", "#a67d4d", "#737395", "#6d8292"];
     const studentName = () => I18N.L("보행자", "Pedestrian");
     const driverName = () => I18N.L("운전자", "Driver");
-    function createPerson(route, driver = false) {
+    function createPerson(route, driver = false, role = null) {
       const start = route[0], end = route[1], index = pedestrians.length;
       const x = start[0] * .35 + end[0] * .65, z = start[1] * .35 + end[1] * .65;
       const person = {
-        route, next: index % 2, driver, name: driver ? driverName : studentName,
+        route, next: index % 2, driver, name: driver ? driverName : role?.name ?? studentName,
+        bag: !driver && (role?.bag ?? true), stature: role ? .94 + (index % 6) * .022 : 1,
         position: new T.Vector3(x, K.walkHeightAt(x, z), z),
         yaw: Math.atan2(end[0] - start[0], end[1] - start[1]),
         color: new T.Color(jackets[index % jackets.length]),
-        radius: .36, hp: 60, maxHp: 60, pace: 1.05 + (index % 4) * .14,
+        radius: .36, hp: 60, maxHp: 60, pace: role?.pace ?? 1.05 + (index % 4) * .14,
         phase: index, anger: 0, windup: 0, rest: 0, prone: 0, flinch: 0,
         onHit(amount) {
           person.hp = Math.max(0, person.hp - amount);
@@ -268,6 +309,7 @@
       const forwardX = moveX / distance, forwardZ = moveZ / distance;
       const byPlayer = v === K.vehicles.active, kmh = speed * 3.6;
       function hit(actor) {
+        if (K.ambient?.replica(actor)) return;
         const p = actor.position;
         if (!contactBegins(actor, p, v, fromX, fromZ, sin, cos) || actor.pull || actor.prone || actor.impact) return;
         const side = Math.sign((p.x - fromX) * forwardZ - (p.z - fromZ) * forwardX) || 1;
@@ -289,11 +331,8 @@
         actor.hp = Math.max(0, actor.hp - Math.round(Math.max(0, speed - 1.2) ** 1.36 * 1.3));
         actor.yaw = Math.atan2(dx, dz);
         actor.anger = actor.windup = actor.flinch = 0;
-        if (byPlayer) {
-          targetTime = 2.2;
-          K.emit("targetHealth", { name: actor.name(), hp: actor.hp, maxHp: actor.maxHp });
-          K.wanted?.report("pedestrian", kmh);
-        }
+        if (byPlayer) contactFeedback(actor, actor.hp, "pedestrian", kmh);
+        else K.ambient?.roadContact(v, actor, kmh);
       }
       pedestrians.forEach(hit);
       otherWalkers.forEach(hit);
@@ -340,6 +379,34 @@
       if (route) createPerson(route);
     }
 
+    // Keep the academic, dormitory and recreation paths busy at their own entrances.
+    // Fixed bearings and array order give every client the same initial residents.
+    const footTraffic = [["E14", 5], ["E9", 4], ["E11", 3], ["E3", 3], ["E1", 2],
+      ["E5", 2], ["E21", 2], ["N11", 4], ["N13-1", 3], ["N3", 3], ["N17", 2],
+      ["N1", 2], ["W2", 3], ["W4-3", 3], ["W5-4", 2], ["W1-1", 2]];
+    const meetingPlaces = new Set(["E14", "E9", "N11", "N13-1", "N3", "W2", "W4-3"]);
+    for (const [id, count] of footTraffic) {
+      const b = K.buildings.find(B => B.b.in && B.b.d === id);
+      if (!b) continue;
+      for (let i = 0; i < count; i++) {
+        const bearing = i * 2 * Math.PI / count;
+        const route = patrolNear(b.c[0] + 32 * Math.cos(bearing), b.c[1] + 32 * Math.sin(bearing), true);
+        if (!route) continue;
+        const person = createPerson(route, false, roles[pedestrians.length % roles.length]);
+        if (i === 0 && meetingPlaces.has(id)) {
+          // On wide paths, two people can walk abreast while keeping both routes on the paving.
+          const [a, b] = route, length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+          const dx = .98 * (a[1] - b[1]) / length, dz = .98 * (b[0] - a[0]) / length;
+          const beside = route.map(([x, z]) => [x + dx, z + dz]);
+          if (clearPatrol(beside, true)) {
+            const companion = createPerson(beside, false, roles[pedestrians.length % roles.length]);
+            companion.next = person.next;
+            companion.pace = person.pace;
+          }
+        }
+      }
+    }
+
     // 운전자는 운전했던 차량에서 한 번만 내린다. 승하차 반복으로 새 보행자를 만들지 않는다.
     function ejectDriver(x, z, yaw, fallSide = 1, seat) {
       const route = patrolNear(x, z) || [[x, z], [x, z]];
@@ -356,7 +423,7 @@
     }
 
     // 근처 보행자들의 같은 신체 부위를 한 번에 그린다. 같은 관절 모형을 차례로 자세만 바꿔 쓴다.
-    const rig = K.makeStudent("#ffffff");
+    const rig = K.makeStudent("#ffffff"), baseScale = rig.scale.y;
     const parts = [];
     rig.traverse(node => { if (node.isMesh) parts.push(node); });
     let batches = [], capacity = 0;
@@ -459,8 +526,9 @@
         stride - jab - sitting - 1.76 * brace - .65 * stagger);
       rig.userData.armL.rotation.z = -.65 * (tumble - brace);
       rig.userData.armR.rotation.z = .85 * (tumble - brace);
-      rig.userData.bag.scale.setScalar(person.driver ? 0 : 1);
-      if (jab > 0) posePunch(rig, false, Math.min(1, jab / 1.65), P.pos);
+      rig.scale.setScalar(baseScale * person.stature);
+      rig.userData.bag.scale.setScalar(person.bag ? 1 : 0);
+      if (jab > 0) posePunch(rig, false, Math.min(1, jab / 1.65), K.ambient?.followPeer(person.challenger)?.position || P.pos);
       rig.updateMatrixWorld(true);
       parts.forEach((part, i) => {
         const batch = batches[i];
@@ -487,9 +555,17 @@
 
     function updatePerson(person, index, dt) {
       const p = person.position, dist = Math.hypot(P.pos.x - p.x, P.pos.z - p.z);
+      person.assaultTime = Math.max(0, (person.assaultTime || 0) - dt);
+      if (K.ambient?.replica(person)) {
+        if (dist>115) return false;
+        renderPerson(person,index,person.netStep || 0,person.netJab || 0);
+        return true;
+      }
+      const peer = K.ambient?.followPeer(person.challenger);
+      const target = peer?.position || P.pos;
+      const targetDistance = peer ? Math.hypot(p.x-target.x,p.z-target.z) : dist;
       person.flinch = Math.max(0, person.flinch - dt);
       person.rest = Math.max(0, person.rest - dt);
-      person.assaultTime = Math.max(0, (person.assaultTime || 0) - dt);
       if (person.impact) {
         moveStruckPerson(person, dt);
       } else if (person.pull) {
@@ -505,19 +581,20 @@
         person.prone = Math.max(0, person.prone - dt);
         if (!person.prone && !person.hp) person.hp = person.maxHp;
       }
-      if (dist > 115) { person.anger = person.windup = 0; return false; }
+      if (dist > 115 && !K.ambient?.nearPeer(p.x,p.z,115)) { person.anger = person.windup = 0; return false; }
       let step = 0, jab = 0;
       if (!person.prone && !person.impact) {
-        person.anger = unavailable() || dist > 18 ? 0 : Math.max(0, person.anger - dt);
+        const unavailableTarget = peer ? !peer.hp || !!peer.pose.vehicle : unavailable() || (person.challenger && person.challenger!==K.net?.id);
+        person.anger = unavailableTarget || targetDistance > 18 ? 0 : Math.max(0, person.anger - dt);
         if (person.anger) {
-          person.yaw = Math.atan2(P.pos.x - p.x, P.pos.z - p.z);
+          person.yaw = Math.atan2(target.x - p.x, target.z - p.z);
           if (person.windup > 0) {
             person.windup = Math.max(0, person.windup - dt);
             jab = 1.65 * (1 - person.windup / .22);
-            if (!person.windup && inReach(p, P.pos, 1.55)) takeDamage(9);
-          } else if (dist > 1.1) {
-            if (walkTo(person, P.pos.x, P.pos.z, 3.25, dt)) step = .67;
-          } else if (!person.rest && inReach(p, P.pos, 1.55)) {
+            if (!person.windup && inReach(p, target, 1.55)) { if (peer) K.net.hurtPeer(peer.id,9); else takeDamage(9); }
+          } else if (targetDistance > 1.1) {
+            if (walkTo(person, target.x, target.z, 3.25, dt)) step = .67;
+          } else if (!person.rest && inReach(p, target, 1.55)) {
             person.windup = .22;
             person.rest = 1.2;
           } else if (person.rest > .82) {
@@ -531,12 +608,14 @@
           else person.next = 1 - person.next;
         }
       }
+      person.netStep=step; person.netJab=jab;
+      if (dist>115) return false;
       renderPerson(person, index, step, jab);
       return true;
     }
 
     K.combat = { punch, posePunch, resetPunchPose, takeDamage, exitDamage, landFromVehicle, hitByVehicle, registerTrafficPedestrian,
-      registerTarget, ejectDriver, pedestrians, maxHp,
+      registerTarget, ejectDriver, pedestrians, maxHp, applyHealth, showTargetHealth, contactFeedback,
       get hp() { return hp; }, get down() { return hp === 0; }, get recovering() { return hp > 0 && !!landing; }, get targets() { return Array.from(targets); } };
     K.onFrame(dt => {
       cooldown = Math.max(0, cooldown - dt);
@@ -548,9 +627,10 @@
       if (downTime) {
         downTime = Math.max(0, downTime - dt);
         if (!downTime) {
-          hp = maxHp;
-          P.respawn();
-          sendHealth();
+          if (K.net?.online) {
+            K.net.respawn();
+            downTime = .5;
+          } else applyHealth(maxHp);
         }
       }
       resetPunchPose(P.mesh);

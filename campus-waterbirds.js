@@ -231,6 +231,10 @@
     const bank=track([[132,229.1],[139,230.6],[136,227.3],[123,222.1],[117,222.7],[124,226.0]]);
     const geese=track([[104.1,261.7],[104.7,256.8],[108.2,254.3],[110.8,257.6],[111.2,263.8],
       [106.7,269.6],[100.6,272.2],[99.0,269.5]]);
+    // Swim inside the two open bays, clear of the fountain island and bridge piers.
+    const northBay=track([[148,149],[154,153],[157,159],[151,163],[142,164],[142,157]]);
+    const eastBay=track([[175,239],[180,238],[184,236.6],[188,235.2],[186.5,239.5],[178,246],[174,246]]);
+    const swimmingPaths=new Set([ducks,geese,northBay,eastBay]);
     const flock=[], family=[];
     const center={x:mid[0],z:mid[1]};
     const span=Math.hypot(east[0]-west[0],east[1]-west[1]);
@@ -244,7 +248,7 @@
       const bird={
         kind,path,scale,station,offset,speed,length:path.getLength(),phase:i*2.17,
         approachAngle:i*Math.PI*(3-Math.sqrt(5)),
-        position:new T.Vector3(), yaw:0, swimming:path===ducks || path===geese, mode:"patrol", trail:[],
+        position:new T.Vector3(), yaw:0, swimming:swimmingPaths.has(path), mode:"patrol", trail:[],
         radius:kind==="young"?.32:.45, bodyRadius:.21*scale, massKg:kind==="young"?.24:kind==="duck"?1.4:4.8,
         velocity:new T.Vector3(), recoil:null, maxHp, hp:maxHp, flinch:0, rest:0,
         attackPhase:"approach", attackTarget:null, course:new T.Vector3(), runSpeed:0,
@@ -265,11 +269,11 @@
           this.recoil.remaining=event.remaining;
           return true;
         },
-        onHit(amount) {
+        onHit(amount,source) {
           bird.hp=Math.max(0,bird.hp-amount);
           bird.flinch=.28;
           bird.attackPhase="approach";bird.pitch=0;bird.hop=0;
-          alarm(bird.position);
+          alarm(bird.position,source);
           if(!bird.hp) { bird.mode="rest";bird.rest=9; }
         }
       };
@@ -289,6 +293,11 @@
       const bird=add(i ? "young" : "duck",walk,i ? .50-i*.02 : .88,0,0,1.45);
       bird.crossingIndex=i;family.push(bird);
     }
+
+    add("duck",northBay,.84,0,-.25,.44);add("duck",northBay,.78,-1.7,.65,.44);
+    add("young",northBay,.45,-3.3,-.12,.44);add("young",northBay,.42,-4.5,.38,.44);
+    add("duck",eastBay,.83,0,0,.39);add("duck",eastBay,.76,-1.8,.58,.39);
+    add("duck",eastBay,.79,-3.6,-.38,.39);add("duck",eastBay,.74,-5,.32,.39);
 
     const rig=new T.Group();rig.name="pond-waterbirds";K.scene.add(rig);
     const bodyMaterial=new T.MeshStandardMaterial({vertexColors:true,roughness:.89});
@@ -332,7 +341,12 @@
     const sample=new T.Vector3(),direction=new T.Vector3(),pose=new T.Object3D();
     let time=0,elapsed=0,anger=0;
 
-    function alarm(at) {
+    let focus="";
+    const opponent=()=>K.ambient?.followPeer(focus);
+    const opponentPos=()=>opponent()?.position || K.player.pos;
+    const opponentCar=()=>opponent() ? K.ambient.carFor(focus) : K.vehicles.active;
+    function alarm(at,source) {
+      focus=source || K.net?.id || "";
       if(crossingState.active)safe=false;
       if(!anger)K.toast?.(I18N.L("꽥! 연못의 오리 떼가 몰려옵니다!","Quack! The pond flock is coming!"));
       anger=18;
@@ -350,7 +364,7 @@
         if(bird.mode==="chase") { bird.mode="return";bird.attackPhase="approach";bird.attackTarget=null;bird.pitch=0;bird.hop=0; }
       }
     }
-    K.on("health",({down})=>{ if(down)disperse(); });
+    K.on("health",({down})=>{ if(down && !opponent())disperse(); });
 
     // Distances along/across the driver's heading, measured from the zebra.
     function approach(v) {
@@ -379,7 +393,17 @@
       });
     }
     function advanceCrossing(dt) {
-      const v=K.vehicles.active;
+      let v=K.vehicles.active;
+      if (K.net?.isHost) {
+        // Pick the closest driver approaching the crossing, even if the host is elsewhere.
+        let closest=v ? Math.hypot(v.x-center.x,v.z-center.z) : Infinity;
+        for (const peer of K.net.peers.values()) {
+          const car=K.ambient.carFor(peer.id);
+          if (!car || !approach(car).onHeading) continue;
+          const dist=Math.hypot(car.x-center.x,car.z-center.z);
+          if (dist<closest) {v=car;closest=dist;}
+        }
+      }
       if(v && Math.hypot(v.x-center.x,v.z-center.z)>90)armed=true;
       if(!crossingState.active && armed && !anger && v && Math.abs(v.speed)>.65 && v.hp) {
         const a=approach(v);
@@ -402,7 +426,9 @@
       crossed=0;crossingStart=crossingStart===0 ? halfLap : 0;crossingState.active=false;
       if(safe && waiting && waited>=1.5 && yieldingBus===v) {
         const reason=I18N.L("오리 가족에게 양보","Yielded to the duck family");
-        K.rpg.addXP(5,reason);K.toast?.(reason+" +5 XP",true);
+        const guest=K.ambient?.remoteDriver(v);
+        if (guest) K.net.rewardYield(guest);
+        else {K.rpg.addXP(5,reason);K.toast?.(reason+" +5 XP",true);}
       }
     }
 
@@ -427,7 +453,7 @@
       const u=T.MathUtils.euclideanModulo(bird.station/bird.length,1);
       bird.path.getPointAt(u,sample);bird.path.getTangentAt(u,direction);
       const x=sample.x+direction.z*bird.offset,z=sample.z-direction.x*bird.offset;
-      bird.swimming=bird.path===ducks || bird.path===geese;
+      bird.swimming=swimmingPaths.has(bird.path);
       bird.position.set(x,bird.swimming?K.waterAt(x,z):K.walkHeightAt(x,z),z);
       bird.yaw=Math.atan2(direction.x,direction.z);
     }
@@ -549,12 +575,13 @@
     function bump(bird,v,outgoing) {
       // Either body can take the last step into contact. Attribute a road hit only
       // when the driver's chassis is actually travelling into the struck surface.
-      if(v===K.vehicles.active && bird.recoil?.vehicle!==v) {
+      const driver=K.ambient?.remoteDriver(v);
+      if((v===K.vehicles.active || driver) && bird.recoil?.vehicle!==v) {
         const dx=outgoing.x-bird.velocity.x,dy=outgoing.y-bird.velocity.y,dz=outgoing.z-bird.velocity.z;
         const vx=v.impact?.vx ?? Math.sin(v.yaw)*v.speed+(v.recoil?.vx || 0);
         const vz=v.impact?.vz ?? Math.cos(v.yaw)*v.speed+(v.recoil?.vz || 0);
         const normalSpeed=(vx*dx+vz*dz)/Math.hypot(dx,dy,dz);
-        if(normalSpeed>.25)bird.onHit(Math.max(4,Math.min(38,Math.round(normalSpeed*3.6*.65))));
+        if(normalSpeed>.25)bird.onHit(Math.max(4,Math.min(38,Math.round(normalSpeed*3.6*.65))),driver);
       }
       recoilFrom(bird,v,outgoing,false);
     }
@@ -595,7 +622,7 @@
           const side=dx*c-dz*s,along=dx*s+dz*c;
           angle=v.yaw+(Math.abs(side)/v.spec.width>Math.abs(along)/v.spec.length
             ? Math.sign(side)*Math.PI/2 : along<0?Math.PI:0);
-        } else angle=Math.atan2(p.x-K.player.pos.x,p.z-K.player.pos.z);
+        } else angle=Math.atan2(p.x-opponentPos().x,p.z-opponentPos().z);
         angle+=.5*Math.cos(bird.approachAngle);
       }
       const distance=bird.flying?6.5:2.5;
@@ -649,10 +676,10 @@
             return;
           }
         } else {
-          const player=K.player.pos;
+          const player=opponentPos();
           hit=Math.hypot(tip.x-player.x,tip.z-player.z)<.34 && tip.y>player.y+.01 &&
             tip.y<player.y+1.8 && !K.buildingAt((tip.x+player.x)/2,(tip.z+player.z)/2,true);
-          if(hit)K.combat.takeDamage(bird.kind==="young"?8:15);
+          if(hit)K.ambient.hurt(focus,bird.kind==="young"?8:15);
         }
         if(bird.mode!=="chase")return;
         if(hit || gap<=.15 || bird.phaseTime>1.65) { recover(bird,v,hit);return; }
@@ -663,7 +690,7 @@
     // flock but a bird already ahead of it can still make a short diving pass.
     const flightChaseSpeed=13, diveSpeed=18;
     function attack(bird,v,dt) {
-      const target=v || K.player.pos,p=bird.position;
+      const target=v || opponentPos(),p=bird.position;
       if(bird.attackTarget!==target) {
         bird.attackTarget=target;bird.attackPhase="approach";bird.pitch=0;bird.hop=0;
       }
@@ -755,7 +782,8 @@
         return;
       }
       if(bird.flinch>0)return;
-      attack(bird,K.vehicles.active?.hp?K.vehicles.active:null,dt);
+      const car=opponentCar();
+      attack(bird,car?.hp?car:null,dt);
       remember(bird);
     }
 
@@ -817,19 +845,20 @@
     }
 
     function animate(dt) {
-      if(anger>0) {
-        const p=K.player.pos;
+      const replica=K.net?.online && !K.net.isHost;
+      if(!replica && anger>0) {
+        const p=opponentPos(), peer=opponent();
         anger-=dt;
-        if(anger<=0 || K.combat.down || Math.hypot(p.x-116,p.z-239)>(K.vehicles.active ? 255 : 110))disperse();
+        if(anger<=0 || (peer ? !peer.hp : K.combat.down || (focus && focus!==K.net?.id)) || Math.hypot(p.x-116,p.z-239)>(opponentCar() ? 255 : 110))disperse();
       }
-      advanceCrossing(dt);
+      if(!replica)advanceCrossing(dt);
       let wakeIndex=0,wingIndex=0;
       for(const bird of flock) {
         oldPosition.copy(bird.position);
         const height=bird.hop+.35*bird.scale-(bird.swimming?bird.waterline:0);
         const priorKick=bird.recoil;
-        advance(bird,dt);
-        if(dt && (!bird.recoil || bird.recoil===priorKick)) {
+        if(!replica)advance(bird,dt);
+        if(!replica && dt && (!bird.recoil || bird.recoil===priorKick)) {
           if(!priorKick) {
             bird.velocity.subVectors(bird.position,oldPosition);
             bird.velocity.y+=bird.hop+.35*bird.scale-(bird.swimming?bird.waterline:0)-height;
@@ -843,8 +872,10 @@
         const stroll=!bird.swimming && !airborne;
         const moving=dt>0 && travel>.0001 && stroll && !bird.recoil && bird.mode!=="rest";
         const speed=moving?travel/dt:0,cycleLength=Math.max(.43*scale,speed/4.3);
-        bird.gait=T.MathUtils.clamp(bird.gait+(moving?9:-9)*dt,0,1);
-        if(moving)bird.stride=(bird.stride+travel/cycleLength)%1;
+        if(!replica) {
+          bird.gait=T.MathUtils.clamp(bird.gait+(moving?9:-9)*dt,0,1);
+          if(moving)bird.stride=(bird.stride+travel/cycleLength)%1;
+        }
         const step=tau*bird.stride,attacking=bird.mode==="chase";
         const bob=attacking?0:bird.flying?.045*Math.sin(time*17+bird.phase):stroll?.012*bird.gait*Math.cos(2*step):-.004+.006*Math.sin(time*1.7+bird.phase);
         pose.position.set(x,level+bird.hop+bob*scale-(bird.swimming?bird.waterline:0)+bird.flinch*.36,z);
@@ -874,14 +905,19 @@
       wake.count=wakeIndex;wake.instanceMatrix.needsUpdate=true;
     }
     animate(0);
-    K.waterbirds={flock,crossing:crossingState,shouldYield};
+    K.waterbirds={flock,crossing:crossingState,shouldYield,
+      roomState:()=>[anger,focus,crossingStart,crossed,Number(armed),Number(crossingState.active)],
+      applyRoomState(state) {
+        [anger,focus,crossingStart,crossed]=state;
+        armed=!!state[4];crossingState.active=!!state[5];
+      }};
     for(const bird of flock) {
       K.combat.registerTarget(bird);
       K.combat.registerTrafficPedestrian(bird);
     }
     K.onFrame(dt=>{
       const camera=K.camera.position,d=Math.hypot(camera.x-116,camera.z-239);
-      const active=crossingState.active || flock.some(b=>b.mode!=="patrol");
+      const active=K.ambient?.nearPeer(116,239,205) || crossingState.active || flock.some(b=>b.mode!=="patrol");
       if(!active && d>205)return;
       time+=dt;elapsed+=dt;
       if(!active && d>85 && elapsed<.15)return;
