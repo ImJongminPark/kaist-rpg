@@ -137,6 +137,7 @@ module.exports = async ({ browser, base }) => {
           await page.evaluate(() => tick(16));
         }
         assert.equal(await page.evaluate(() => window.officer.target.hp), 0, "the player's punches knock the officer down");
+        assert.equal(await page.evaluate(() => __g.rpg.state.xp), 10, "one victory reward for the officer");
         assert.ok(await page.evaluate(() => !__g.combat.down), "player remains standing");
         const exhausted = await page.evaluate(() => {
           // Stop counterattacking and let the officer recover and finish the fight.
@@ -144,6 +145,7 @@ module.exports = async ({ browser, base }) => {
           return __g.combat.down;
         });
         assert.ok(exhausted, "officers can knock the player down on foot");
+        assert.equal(await page.evaluate(() => __g.rpg.state.xp), 10, "losing the rematch gives no reward");
         assert.equal(await page.locator("#overwork").innerText(), "과로");
       } else {
         assert.ok(await page.locator("#wanted").isHidden());
@@ -182,6 +184,7 @@ module.exports = async ({ browser, base }) => {
         });
         await page.keyboard.up("w");
         assert.ok(impact.personHit && impact.personHP < 60, JSON.stringify(impact));
+        assert.equal(await page.evaluate(() => __g.rpg.state.xp), 0, "traffic impacts do not award fight XP");
         assert.ok(impact.lift > .3 && impact.tilt > .05 && impact.distance > 3, JSON.stringify(impact));
         assert.ok(impact.carHP < 100 && impact.otherHP < 100);
         assert.equal(await page.locator("#car-hp").evaluate(bar => bar.value), impact.carHP);

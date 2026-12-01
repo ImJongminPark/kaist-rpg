@@ -141,9 +141,15 @@
         if (!best.assaultTime) K.wanted?.report("assault", 0);
         best.assaultTime = 9;
       }
+      const previousHP = best.hp;
       best.onHit(22);
       targetTime = 2.2;
       K.emit("targetHealth", { name: best.name(), hp: best.hp, maxHp: best.maxHp });
+      if (previousHP > 0 && best.hp === 0) {
+        const reward = 10, reason = I18N.L("대결 승리", "Fight won");
+        K.rpg.addXP(reward, reason);
+        K.toast(`${reason}  +${reward} XP`, true);
+      }
     }
 
     // 실제 인도 선분에서 출발점과 왕복 범위를 고른다.

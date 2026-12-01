@@ -63,6 +63,8 @@ module.exports = async ({ browser, base }) => {
         await page.keyboard.press("Escape");
       }
       assert.equal(await read(() => !!__g.vehicles.active), false);
+      // The first win will cross the existing level 2 threshold (100 XP).
+      await read(() => __g.rpg.addXP(95, "Level threshold fixture"));
       const initialPeople = await read(() => __g.combat.pedestrians.length);
       const spawn = await read(() => __g.player.pos.toArray());
       assert.deepEqual(await read(() => [...new Set(__g.vehicles.fleet.map(v => v.type))].sort()),
@@ -176,6 +178,16 @@ module.exports = async ({ browser, base }) => {
       await step(45);
       assert.ok(await read(() => __g.combat.hp < __g.combat.maxHp), "pedestrian retaliates");
       assert.equal(await page.locator("#hp").evaluate(el => el.value), await read(() => __g.combat.hp));
+      assert.equal(await read(() => __g.rpg.state.xp), 95, "vehicle entry, falls and nonfatal punches award no XP");
+      for (let i = 0; i < 2; i++) {
+        await read(() => faceActor(person)); await punch(); await step(16);
+      }
+      assert.equal(await read(() => person.hp), 0);
+      assert.match(await page.locator("#lvl").innerText(), /Lv\.2\s+105 XP/);
+      assert.ok(await page.getByText(mobile ? /Fight won\s+\+10 XP/ : /대결 승리\s+\+10 XP/).isVisible());
+      assert.ok(await page.getByText(mobile ? /Level up! Lv\.2/ : /레벨 업! Lv\.2/).isVisible());
+      await punch(); await step(16);
+      assert.equal(await read(() => __g.rpg.state.xp), 105, "a punch over a downed opponent gives no second reward");
 
       await read(() => {
         const birds = __g.combat.targets.filter(t => !__g.combat.pedestrians.includes(t));
@@ -209,8 +221,19 @@ module.exports = async ({ browser, base }) => {
       assert.ok(await read(() => __g.combat.hp === __g.combat.maxHp && !__g.combat.down));
       const revived = await read(() => __g.player.pos.toArray());
       assert.ok(Math.hypot(revived[0] - spawn[0], revived[2] - spawn[2]) < 3, "respawn at main building");
+      assert.equal(await read(() => __g.rpg.state.xp), 105, "losing to the flock keeps earned XP");
       const later = await read(() => __g.vehicles.shuttles.map(bus => [bus.x, bus.z]));
       assert.ok(later.every(([x, z], i) => Math.hypot(x - buses[i][0], z - buses[i][1]) > 5), "each shuttle leaves its starting point");
+      await step(360); // Let the flock return to its routes before the next fight.
+      assert.equal(await read(() => duck.hp), await read(() => duck.maxHp));
+      for (let i = 0; i < 4; i++) {
+        await read(() => faceActor(duck)); await punch(); await step(16);
+      }
+      assert.equal(await read(() => duck.hp), 0);
+      assert.equal(await read(() => __g.rpg.state.xp), 115, "winning against a duck awards XP");
+      await page.reload();
+      await page.waitForFunction(() => !!window.__g?.combat);
+      assert.match(await page.locator("#lvl").innerText(), /Lv\.2\s+115 XP/, "earned XP survives reload");
       assert.deepEqual(errors, []);
       console.log(mobile ? "Phone" : "Desktop", "combat, flock, HP, driving, braking, exiting and respawn passed");
     } finally { await page.close(); }
