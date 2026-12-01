@@ -234,7 +234,22 @@
     // Swim inside the two open bays, clear of the fountain island and bridge piers.
     const northBay=track([[148,149],[154,153],[157,159],[151,163],[142,164],[142,157]]);
     const eastBay=track([[175,239],[180,238],[184,236.6],[188,235.2],[186.5,239.5],[178,246],[174,246]]);
-    const swimmingPaths=new Set([ducks,geese,northBay,eastBay]);
+    const northInlet=track([[154,177],[157,173.8],[162,175.4],[166.8,181.6],
+      [163.5,187.3],[156.2,189.4],[151.9,186.5]]);
+    const islandApproach=track([[177.2,201.4],[179.6,196.3],[184,196.5],[190.2,204.5],
+      [191.4,209.3],[185.2,211.9],[180.7,209.6]]);
+    const southCove=track([[81.2,291.3],[87.7,288.6],[93.7,288.8],[96.8,291.1],
+      [94.1,296.1],[89,301],[81.5,301.5],[78.9,296.2]]);
+    const southOfIsland=track([[157.8,249.4],[162,247.4],[168.5,247.8],[174.7,250.3],
+      [180.4,251.8],[180.8,255.4],[174.9,255.2],[167,252.4],[160.1,253]]);
+    const swimmingPaths=new Set([ducks,geese,northBay,eastBay,northInlet,islandApproach,southCove,southOfIsland]);
+    // The grass inside the western point and the paved E9 promenade are on dry land.
+    const westLawn=track([[117.5,215.6],[121.4,213.3],[126.5,215.4],[129,218.7],
+      [126.3,219.9],[121.1,218.8],[118.2,218]]);
+    const innerBank=track([[140.6,222.3],[144.7,220.8],[148.2,222],[149,225.1],
+      [145.3,227.3],[141.1,226.2],[139,224.3]]);
+    const promenade=track([[172.5,154.7],[176.2,158.6],[179.9,164.5],[179.8,169.5],
+      [176.5,167.9],[173.4,162.8],[171.5,158.1]]);
     const flock=[], family=[];
     const center={x:mid[0],z:mid[1]};
     const span=Math.hypot(east[0]-west[0],east[1]-west[1]);
@@ -299,13 +314,32 @@
     add("duck",eastBay,.83,0,0,.39);add("duck",eastBay,.76,-1.8,.58,.39);
     add("duck",eastBay,.79,-3.6,-.38,.39);add("duck",eastBay,.74,-5,.32,.39);
 
+    // Offsets stagger neighbours across each route. Group speed keeps the young
+    // with the adults and keeps these gaps through bends and after a full lap.
+    function addFlock(path,speed,gap,members) {
+      members.forEach(([kind,offset],i)=>{
+        const adultScale=kind==="duck"?.82:.98;
+        const scale=(kind==="young"?.44:adultScale)+.035*Math.sin(i*2.3);
+        add(kind,path,scale,-gap*i,offset,speed);
+      });
+    }
+    addFlock(northInlet,.45,1.6,[
+      ["goose",0],["grey",.95],["goose",-.55],["goose",1.35],["grey",-.9],["goose",.42],["grey",-.45]
+    ]);
+    addFlock(islandApproach,.38,1.2,[["duck",0],["young",-.4],["young",.47],["duck",-.65],["duck",.8]]);
+    addFlock(southCove,.42,1.5,[["grey",.1],["goose",-.8],["goose",.52],["grey",-1.1],["goose",.93],["goose",-.2]]);
+    addFlock(southOfIsland,.41,1.4,[["duck",.1],["duck",-.8],["duck",.9],["duck",-.24],["duck",.65]]);
+    addFlock(westLawn,.55,1.6,[["goose",0],["grey",.72],["goose",-.77],["grey",1.05],["goose",-.25]]);
+    addFlock(promenade,.5,1.65,[["duck",0],["duck",-.72],["duck",.52],["duck",-.3]]);
+    addFlock(innerBank,.53,1.6,[["duck",.25],["duck",-.4]]);
+
     const rig=new T.Group();rig.name="pond-waterbirds";K.scene.add(rig);
+    const flockBox=new T.Box3(),flockSphere=new T.Sphere();
     const bodyMaterial=new T.MeshStandardMaterial({vertexColors:true,roughness:.89});
     function instances(name,geometry,material,count) {
       const mesh=new T.InstancedMesh(geometry,material,count);
       mesh.name=name;mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
-      // Includes the patrol routes and the area the flock will defend.
-      mesh.boundingSphere=new T.Sphere(new T.Vector3(116,K.hAt(97,206),239),350);
+      mesh.boundingSphere=flockSphere;
       rig.add(mesh);return mesh;
     }
     const bodies=new Map();
@@ -320,7 +354,7 @@
       bird.headCenter=batch.mesh.geometry.userData.headCenter.clone().multiplyScalar(bird.scale);
     }
     const feet=makeLegs(flock);
-    feet.boundingSphere=flock[0].mesh.boundingSphere.clone();rig.add(feet);
+    feet.boundingSphere=flockSphere;rig.add(feet);
     const wake=instances("pond-duck-wakes",wakeGeometry(),
       new T.MeshBasicMaterial({color:"#d7e1d7",transparent:true,opacity:.34,depthWrite:false,side:T.DoubleSide}),flock.length);
     // One tapered, feathered wing, mirrored for the left side and flapped at the shoulder.
@@ -853,6 +887,7 @@
       }
       if(!replica)advanceCrossing(dt);
       let wakeIndex=0,wingIndex=0;
+      flockBox.makeEmpty();
       for(const bird of flock) {
         oldPosition.copy(bird.position);
         const height=bird.hop+.35*bird.scale-(bird.swimming?bird.waterline:0);
@@ -879,6 +914,7 @@
         const step=tau*bird.stride,attacking=bird.mode==="chase";
         const bob=attacking?0:bird.flying?.045*Math.sin(time*17+bird.phase):stroll?.012*bird.gait*Math.cos(2*step):-.004+.006*Math.sin(time*1.7+bird.phase);
         pose.position.set(x,level+bird.hop+bob*scale-(bird.swimming?bird.waterline:0)+bird.flinch*.36,z);
+        flockBox.expandByPoint(pose.position);
         pose.rotation.set(bird.pitch-bird.flinch*1.7+(stroll && !attacking?.024*bird.gait*Math.cos(step):0),yaw,
           bird.mode==="rest"?1.25:stroll && !attacking?.066*bird.gait*Math.sin(step):0,"YXZ");
         pose.scale.setScalar(scale);pose.updateMatrix();bird.mesh.setMatrixAt(bird.index,pose.matrix);
@@ -899,6 +935,9 @@
           wake.setMatrixAt(wakeIndex++,pose.matrix);
         }
       }
+      // Cull all the batches to their current extent, even when a flock leaves
+      // the pond in pursuit. Allow room beyond the centres for wings and wakes.
+      flockBox.getBoundingSphere(flockSphere);flockSphere.radius+=2;
       for(const {mesh} of bodies.values())mesh.instanceMatrix.needsUpdate=true;
       flightWings.count=wingIndex;flightWings.visible=wingIndex>0;
       if(wingIndex)flightWings.instanceMatrix.needsUpdate=true;

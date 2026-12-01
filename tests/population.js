@@ -31,14 +31,33 @@ module.exports = async ({browser, base}) => {
         return people.filter(p => Math.hypot(p.position.x - c[0], p.position.z - c[1]) < 85).length;
       });
 
-      // Sweep each swimming patrol and its own lateral formation offset, including
-      // bends between route control points and the islands cut out of the lake mesh.
-      const swimmers = K.waterbirds.flock.filter(b => b.swimming);
-      for (const b of swimmers) {
+      const flock = K.waterbirds.flock, census = {ducks: 0, ducklings: 0, geese: 0};
+      const swimmingPaths = new Set(), walkingPaths = new Set(), pondSections = new Set();
+      const footways = new Set(["footway", "pedestrian", "path", "cycleway", "track", "steps"]);
+      const zebra = K.waterbirds.crossing.center;
+      for (const [index, b] of flock.entries()) {
+        pondSections.add([Math.floor(b.position.x / 30), Math.floor(b.position.z / 30)].join(","));
+        for (let j = 0; j < index; j++) {
+          const other = flock[j];
+          if (b.position.distanceTo(other.position) < b.bodyRadius + other.bodyRadius) {
+            errors.push("bird bodies overlap at spawn " + [j, index]);
+          }
+        }
+        if (b.kind === "duck") census.ducks++;
+        else if (b.kind === "young") census.ducklings++;
+        else if (b.kind === "goose" || b.kind === "grey") census.geese++;
+        if (b.crossingIndex !== undefined) continue; // The zebra has its own event route.
+        (b.swimming ? swimmingPaths : walkingPaths).add(b.path);
+        // Include the lateral formation offset at the bends, banks and islands.
         for (let i = 0; i < 360; i++) {
           const t = i / 360, mid = b.path.getPointAt(t), dir = b.path.getTangentAt(t);
-          if (K.waterBodyAt(mid.x + dir.z * b.offset, mid.z - dir.x * b.offset)?.name !== "오리연못") {
-            errors.push("swimming route leaves the pond " + [mid.x, mid.z]); break;
+          const x = mid.x + dir.z * b.offset, z = mid.z - dir.x * b.offset;
+          if (b.swimming ? K.waterBodyAt(x, z)?.name !== "오리연못" : K.player.blocked(x, z)) {
+            errors.push(b.kind + " leaves its habitat at " + [x, z]); break;
+          }
+          if (!b.swimming && Math.hypot(x - zebra.x, z - zebra.z) > 10) {
+            const road = K.roadAt(x, z);
+            if (road && !footways.has(road.type)) { errors.push(b.kind + " enters traffic at " + [x, z]); break; }
           }
         }
       }
@@ -52,13 +71,17 @@ module.exports = async ({browser, base}) => {
       }
       return {people: people.length, profiles: new Set(newcomers.map(p => p.name())).size, hubs,
         cars: cars.length, north: north.length, moving: north.filter((v, i) => v.s > stations[i] + 1).length,
-        offshoreGroups: new Set(swimmers.map(b => b.path)).size, birds: K.waterbirds.flock.length,
+        census, offshoreGroups: swimmingPaths.size, shoreGroups: walkingPaths.size, birds: flock.length,
+        occupiedSections: pondSections.size,
         walked: start ? person.position.distanceTo(start) : 0, errors};
     });
     assert.deepEqual(result.errors, []);
     assert.ok(result.people >= 45 && result.profiles >= 4 && result.hubs.every(n => n >= 2), JSON.stringify(result));
     assert.ok(result.walked > 1, "clinic pedestrians walk on their mapped paths");
     assert.ok(result.cars >= 18 && result.north >= 4 && result.moving === result.north, JSON.stringify(result));
-    assert.ok(result.birds >= 22 && result.offshoreGroups >= 4, JSON.stringify(result));
+    assert.deepEqual(result.census, {ducks: 23, ducklings: 10, geese: 23});
+    assert.equal(result.birds, 56);
+    assert.ok(result.offshoreGroups >= 8 && result.shoreGroups >= 5, JSON.stringify(result));
+    assert.ok(result.occupiedSections >= 8, "flocks start in separate 30 metre sections of the pond and shore");
   } finally { await page.close(); }
 };
