@@ -75,6 +75,9 @@
   {"id":"s_sinhak","cat":"say","d":"N13-1","where":"신학관",
    "t":"장영신 학생회관은 줄여서 신학관이라고 부른다. 1층에는 늘 공부하는 학생들이 앉아 있고, 2층에는 퀴즈노스가 있다.",
    "en":{"where":"Sinhakgwan","t":"Students call this student union Sinhakgwan, the new union, for short. The first floor is always full of people studying, and there is a Quiznos on the second."}},
+  {"id":"s_posterwall","cat":"say","c":[11,-315],"r":30,"where":"신학관과 스컴 사이 내리막길",
+   "t":"신학관과 스컴, 그러니까 스포츠 컴플렉스 사이 내리막길에는 벽이 하나 있다. 동아리 홍보 포스터가 거기 붙어 있곤 한다.",
+   "en":{"where":"Slope between Sinhakgwan and the Sports Complex","t":"There is a wall along the downhill path between Sinhakgwan and Seukeom, as students call the Sports Complex. Club posters tend to end up on it."}},
 
   {"id":"t_timetable","cat":"tale","c":[139.5,218.3],"r":55,"where":"오리연못 횡단보도",
    "t":"연못의 오리들은 셔틀 시간표를 외운다는 말이 있다. 버스가 올 때에 맞춰 길을 건너기 때문이다. 우연이라고 하기에는 너무 정확하다.",
