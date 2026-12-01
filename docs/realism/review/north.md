@@ -6,7 +6,7 @@
 
 각 건물에 연결한 여섯 시점은 윗줄 왼쪽부터 동·서·남, 아랫줄 왼쪽부터 북·상공·보행자 높이다.
 
-사진에서 주요 입면을 확인한 곳은 32개, 일부 면만 보이는 곳은 6개, 항공 윤곽으로 확인한 곳은 2개다. 실제 사진은 촬영 위치가 다를 수 있다.
+사진에서 주요 입면을 확인한 곳은 35개, 일부 면만 보이는 곳은 5개, 항공 윤곽으로 확인한 곳은 0개다. 실제 사진은 촬영 위치가 다를 수 있다.
 
 ## N0 동문 경비실
 
@@ -80,13 +80,13 @@
 
 ## N7 기계공학동
 
-기계공학동의 여러 날개가 접하며 장변에는 흰 패널과 네 층의 연구실 창이 이어진다. 가까이 선 사람과 창턱을 비교했다. 학교 원경 사진에는 이웃 연구동도 함께 보인다.
+북측 주차장에 면한 패널 벽의 길쭉한 환기 그릴을 추가했다. 동측 장변의 창은 보이지만 외곽이 여러 학과동과 이어져 모든 동의 경계를 사진만으로 식별하기 어렵다.
 
 | main | 현재 브랜치 | 실제 사진 · 부분 |
 | --- | --- | --- |
-| [![N7 기계공학동 main](img/67-main.webp)](img/67-main.webp) | [![N7 기계공학동 branch](img/67-branch.webp)](img/67-branch.webp) | [![N7 기계공학동 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=24)](https://www.kaist.ac.kr/site/map/index.html?mng_no=24) |
+| [![N7 기계공학동 main](img/67-main.webp)](img/67-main.webp) | [![N7 기계공학동 branch](img/67-branch.webp)](img/67-branch.webp) | [![N7 기계공학동 실제 사진](https://panorama.pstatic.net/image/DhhbtG-6JPfx0gH2n8DqPw/512/T/l)](https://map.naver.com/p?p=DhhbtG-6JPfx0gH2n8DqPw,179.7,3.3,97.4,Float) |
 
-[현재 브랜치 여섯 시점](views/67.webp) · [KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=24) · [지도 외곽선](https://www.openstreetmap.org/way/78058759)
+[거리뷰와 같은 방향으로 비교](street.md#b67) · [현재 브랜치 여섯 시점](views/67.webp) · [네이버 거리뷰](https://map.naver.com/p?p=DhhbtG-6JPfx0gH2n8DqPw,179.7,3.3,97.4,Float) · [추가 참고 자료](https://www.kaist.ac.kr/site/map/index.html?mng_no=24) · [지도 외곽선](https://www.openstreetmap.org/way/78058759)
 
 ## N7-1 원자력 및 양자공학과
 
@@ -120,23 +120,23 @@
 
 ## N7-4 기계공학과
 
-도로 쪽 사진에서 두 창씩 묶는 기둥과 위쪽 환기창을 확인했다. 북쪽 보도에서 1층 창턱이 사람 허리와 가슴 사이에 오도록 해당 외벽의 지면 기준을 바로잡았다.
+북면에서 짙은 두 층과 그 위의 밝은 네 층이 분명하다. 창 개수에 맞춰 여섯 층으로 바로잡고, 하부의 두 창씩 묶인 베이와 반입 셔터, 상부의 촘촘한 가로창을 구분했다.
 
-| main | 현재 브랜치 | 실제 사진 · 부분 |
+| main | 현재 브랜치 | 실제 사진 · 외관 |
 | --- | --- | --- |
-| [![N7-4 기계공학과 main](img/89-main.webp)](img/89-main.webp) | [![N7-4 기계공학과 branch](img/89-branch.webp)](img/89-branch.webp) | [![N7-4 기계공학과 실제 사진](https://panorama.pstatic.net/image/rEmQeQMEIfNz1ze0oju8gQ/512/T/l)](https://map.naver.com/p?c=17.00,0,0,0,dh&p=rEmQeQMEIfNz1ze0oju8gQ,186,8,80,Float) |
+| [![N7-4 기계공학과 main](img/89-main.webp)](img/89-main.webp) | [![N7-4 기계공학과 branch](img/89-branch.webp)](img/89-branch.webp) | [![N7-4 기계공학과 실제 사진](https://panorama.pstatic.net/image/chSK4VQs-yn3y8iINk61mg/512/T/r)](https://map.naver.com/p?p=chSK4VQs-yn3y8iINk61mg,167.9,14.1,100.0,Float) |
 
-[현재 브랜치 여섯 시점](views/89.webp) · [네이버 거리뷰](https://map.naver.com/p?c=17.00,0,0,0,dh&p=rEmQeQMEIfNz1ze0oju8gQ,186,8,80,Float) · [지도 외곽선](https://www.openstreetmap.org/way/223633844)
+[거리뷰와 같은 방향으로 비교](street.md#b89) · [현재 브랜치 여섯 시점](views/89.webp) · [네이버 거리뷰](https://map.naver.com/p?p=chSK4VQs-yn3y8iINk61mg,167.9,14.1,100.0,Float) · [지도 외곽선](https://www.openstreetmap.org/way/223633844)
 
 ## N7-5 자동차기술대학원 실험동
 
-남면의 청색과 연두색 층간 판 아래 낮은 유리벽을 확인했다. 지상층 통유리와 위층 가동창의 크기를 사람과 비교했다. 도로 사진에서 실험동의 출입문 폭은 판독하기 어렵다.
+남측의 왼쪽 유리 계단실을 회색 돌출 테두리 안에 넣고, 오른쪽 창띠 사이의 과도하게 밝던 연두색을 최근과 가까운 회색 계열로 조정했다. 북면의 네 층과 실험실 벽은 반대편 사진으로 확인했다.
 
-| main | 현재 브랜치 | 실제 사진 · 부분 |
+| main | 현재 브랜치 | 실제 사진 · 외관 |
 | --- | --- | --- |
-| [![N7-5 자동차기술대학원 실험동 main](img/90-main.webp)](img/90-main.webp) | [![N7-5 자동차기술대학원 실험동 branch](img/90-branch.webp)](img/90-branch.webp) | [![N7-5 자동차기술대학원 실험동 실제 사진](https://panorama.pstatic.net/image/MpVh5dHPAHGzWxdM0b2a0g/512/T/l)](https://map.naver.com/p?c=17.00,0,0,0,dh&p=MpVh5dHPAHGzWxdM0b2a0g,5,8,80,Float) |
+| [![N7-5 자동차기술대학원 실험동 main](img/90-main.webp)](img/90-main.webp) | [![N7-5 자동차기술대학원 실험동 branch](img/90-branch.webp)](img/90-branch.webp) | [![N7-5 자동차기술대학원 실험동 실제 사진](https://panorama.pstatic.net/image/mIFfprvkSbWV86DaSjL0zQ/512/T/r)](https://map.naver.com/p?p=mIFfprvkSbWV86DaSjL0zQ,342.4,5.1,100.0,Float) |
 
-[현재 브랜치 여섯 시점](views/90.webp) · [네이버 거리뷰](https://map.naver.com/p?c=17.00,0,0,0,dh&p=MpVh5dHPAHGzWxdM0b2a0g,5,8,80,Float) · [지도 외곽선](https://www.openstreetmap.org/way/223633896)
+[거리뷰와 같은 방향으로 비교](street.md#b90) · [현재 브랜치 여섯 시점](views/90.webp) · [네이버 거리뷰](https://map.naver.com/p?p=mIFfprvkSbWV86DaSjL0zQ,342.4,5.1,100.0,Float) · [지도 외곽선](https://www.openstreetmap.org/way/223633896)
 
 ## N9 실습동
 
@@ -150,13 +150,13 @@
 
 ## N10 교양분관
 
-서쪽 두 층 높이의 열린 회랑과 중간층 바닥, 원기둥을 대조했다. 약 2.8m 묻혔던 회랑을 기둥 아래 보행면에 맞췄다. 사진 오른쪽의 낮은 별채는 본동과의 연결을 확정하기 어렵다.
+주차장에서 방위를 맞추자 원기둥 회랑이 서면에만 있던 오류가 드러났다. 북면에 회랑을 두고 깊은 처마, 밝은 층간보, 기둥 안쪽의 연속창과 벽돌 사이기둥을 맞췄다. 뒷마당은 수목에 가린다.
 
 | main | 현재 브랜치 | 실제 사진 · 부분 |
 | --- | --- | --- |
-| [![N10 교양분관 main](img/71-main.webp)](img/71-main.webp) | [![N10 교양분관 branch](img/71-branch.webp)](img/71-branch.webp) | [![N10 교양분관 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=25)](https://www.kaist.ac.kr/site/map/index.html?mng_no=25) |
+| [![N10 교양분관 main](img/71-main.webp)](img/71-main.webp) | [![N10 교양분관 branch](img/71-branch.webp)](img/71-branch.webp) | [![N10 교양분관 실제 사진](https://panorama.pstatic.net/image/DLMGwBr-qhDUFIDRCcUlRQ/512/T/r)](https://map.naver.com/p?p=DLMGwBr-qhDUFIDRCcUlRQ,146.9,2.8,100.0,Float) |
 
-[현재 브랜치 여섯 시점](views/71.webp) · [KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=25) · [지도 외곽선](https://www.openstreetmap.org/way/78058774)
+[거리뷰와 같은 방향으로 비교](street.md#b71) · [현재 브랜치 여섯 시점](views/71.webp) · [네이버 거리뷰](https://map.naver.com/p?p=DLMGwBr-qhDUFIDRCcUlRQ,146.9,2.8,100.0,Float) · [추가 참고 자료](https://www.kaist.ac.kr/site/map/index.html?mng_no=25) · [지도 외곽선](https://www.openstreetmap.org/way/78058774)
 
 ## N11 학생식당
 
@@ -350,13 +350,13 @@
 
 ## N27 유레카관
 
-남쪽의 가는 청색 창띠와 오른쪽 창 없는 흰 마감, 왼쪽 수직 코어를 확인했다. 캐릭터와 비교해 여섯 층 중 맨 아래 창띠가 보이며 조경 탓에 실제 문 위치는 명확하지 않다.
+남측 출입구의 독립된 두 사각 기둥과 깊은 금속 캐노피, 동쪽 측벽의 단차 있는 보조문과 계단을 반영했다. 북측 창띠는 반대편 주차장에서 확인했다.
 
-| main | 현재 브랜치 | 실제 사진 · 부분 |
+| main | 현재 브랜치 | 실제 사진 · 외관 |
 | --- | --- | --- |
-| [![N27 유레카관 main](img/30-main.webp)](img/30-main.webp) | [![N27 유레카관 branch](img/30-branch.webp)](img/30-branch.webp) | [![N27 유레카관 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=98)](https://www.kaist.ac.kr/site/map/index.html?mng_no=98) |
+| [![N27 유레카관 main](img/30-main.webp)](img/30-main.webp) | [![N27 유레카관 branch](img/30-branch.webp)](img/30-branch.webp) | [![N27 유레카관 실제 사진](https://panorama.pstatic.net/image/f9VFYygV9eoIrppaIMOPLw/512/T/l)](https://map.naver.com/p?p=f9VFYygV9eoIrppaIMOPLw,23.9,7.3,100.0,Float) |
 
-[현재 브랜치 여섯 시점](views/30.webp) · [KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=98) · [지도 외곽선](https://www.openstreetmap.org/way/78058703)
+[거리뷰와 같은 방향으로 비교](street.md#b30) · [현재 브랜치 여섯 시점](views/30.webp) · [네이버 거리뷰](https://map.naver.com/p?p=f9VFYygV9eoIrppaIMOPLw,23.9,7.3,100.0,Float) · [추가 참고 자료](https://www.kaist.ac.kr/site/map/index.html?mng_no=98) · [지도 외곽선](https://www.openstreetmap.org/way/78058703)
 
 ## N28 에너지환경연구센터
 
@@ -370,13 +370,13 @@
 
 ## N29
 
-서측 거리뷰의 높은 유리 프레임, 어긋난 불투명 패널과 뒤로 물러난 상부를 확인했다. 인물과 긴 지상층 유리의 비례를 확인했다. 서쪽 사진의 조경에 가려 출입문 폭은 확정하기 어렵다.
+남서·남동 파노라마에서 완공된 건물 모서리를 같은 방향으로 겹쳐 공사 중 외곽선보다 깊은 본체를 복원했다. 서쪽의 열린 기둥 회랑과 흰 테라스, 남쪽 2개 층 높이의 청록색 유리 홀과 낮아졌다 다시 올라가는 흰 띠, 동쪽의 밝은 벽과 세 세로창을 구분했다. 후면과 저층 실내는 확인이 제한된다.
 
 | main | 현재 브랜치 | 실제 사진 · 부분 |
 | --- | --- | --- |
-| [![N29 main](img/480-main.webp)](img/480-main.webp) | [![N29 branch](img/480-branch.webp)](img/480-branch.webp) | [![N29 실제 사진](https://panorama.pstatic.net/image/yXgCih4-cf1--5n3WK3UOg/512/T/b)](https://map.naver.com/p?c=17.00,0,0,0,dh&p=yXgCih4-cf1--5n3WK3UOg,270,8,80,Float) |
+| [![N29 main](img/480-main.webp)](img/480-main.webp) | [![N29 branch](img/480-branch.webp)](img/480-branch.webp) | [![N29 실제 사진](https://panorama.pstatic.net/image/F2BzgySXryeG4LWNwHzn3w/512/T/r)](https://map.naver.com/p?p=F2BzgySXryeG4LWNwHzn3w,57.2,11.2,58.0,Float) |
 
-[현재 브랜치 여섯 시점](views/480.webp) · [네이버 거리뷰](https://map.naver.com/p?c=17.00,0,0,0,dh&p=yXgCih4-cf1--5n3WK3UOg,270,8,80,Float) · [지도 외곽선](https://www.openstreetmap.org/way/1501660296)
+[거리뷰와 같은 방향으로 비교](street.md#b480) · [현재 브랜치 여섯 시점](views/480.webp) · [네이버 거리뷰](https://map.naver.com/p?p=F2BzgySXryeG4LWNwHzn3w,57.2,11.2,58.0,Float) · [지도 외곽선](https://www.openstreetmap.org/way/1501660296)
 
 ## 북문 경비실
 
@@ -390,20 +390,20 @@
 
 ## 자전거 매장
 
-주차장 옆 밝은 직사각 지붕의 장단변과 방향을 항공사진에서 대조했다. 게임에서 인물과 단층 외벽을 비교했고 실제 출입문·창턱 높이는 거리에서 가려져 미확인이다.
+주차장 두 위치에서 단층 매장과 옆 N15를 구분했다. 회청색 금속 박공지붕, 남향의 열린 수리 공간, 밝은 무창 박공 끝벽으로 재구성했다. 뒤쪽 진입면은 가린다.
 
-| main | 현재 브랜치 | 실제 사진 · 항공 |
+| main | 현재 브랜치 | 실제 사진 · 부분 |
 | --- | --- | --- |
-| [![자전거 매장 main](img/254-main.webp)](img/254-main.webp) | [![자전거 매장 branch](img/254-branch.webp)](img/254-branch.webp) | [![자전거 매장 실제 사진](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=127.35994461%2C36.37471811%2C127.36036855%2C36.37506177&bboxSR=4326&imageSR=3857&format=jpg&size=140%2C140&f=image)](https://www.arcgis.com/apps/mapviewer/index.html?center=127.3601566,36.3748899&level=19&basemap=satellite) |
+| [![자전거 매장 main](img/254-main.webp)](img/254-main.webp) | [![자전거 매장 branch](img/254-branch.webp)](img/254-branch.webp) | [![자전거 매장 실제 사진](https://panorama.pstatic.net/image/VAw4snx8LihVMKGua5rWmw/512/T/l)](https://map.naver.com/p?p=VAw4snx8LihVMKGua5rWmw,347.2,-1.2,35.2,Float) |
 
-[현재 브랜치 여섯 시점](views/254.webp) · [Esri 항공사진](https://www.arcgis.com/apps/mapviewer/index.html?center=127.3601566,36.3748899&level=19&basemap=satellite) · [지도 외곽선](https://www.openstreetmap.org/way/503896819)
+[거리뷰와 같은 방향으로 비교](street.md#b254) · [현재 브랜치 여섯 시점](views/254.webp) · [네이버 거리뷰](https://map.naver.com/p?p=VAw4snx8LihVMKGua5rWmw,347.2,-1.2,35.2,Float) · [추가 참고 자료](https://www.arcgis.com/apps/mapviewer/index.html?center=127.3601566,36.3748899&level=19&basemap=satellite) · [지도 외곽선](https://www.openstreetmap.org/way/503896819)
 
 ## 카이라운지
 
-사랑관과 소망관 사이 작은 적색 지붕을 항공사진에서 대조했다. 게임에서 인물과 단층 처마의 비례를 확인했고 실물 창 수와 출입문 높이는 수목과 인접 건물에 가려져 미확인이다.
+기숙사 사이 낮은 단층 정자의 남면에서 넓은 유리, 얇은 수직 창틀과 아래 짙은 유리 띠, 붉은 지붕을 확인했다. 뒤쪽은 수목과 기숙사에 가려 창 배열을 판독할 수 없다.
 
-| main | 현재 브랜치 | 실제 사진 · 항공 |
+| main | 현재 브랜치 | 실제 사진 · 부분 |
 | --- | --- | --- |
-| [![카이라운지 main](img/257-main.webp)](img/257-main.webp) | [![카이라운지 branch](img/257-branch.webp)](img/257-branch.webp) | [![카이라운지 실제 사진](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=127.35769773%2C36.37361206%2C127.35812167%2C36.37395572&bboxSR=4326&imageSR=3857&format=jpg&size=140%2C140&f=image)](https://www.arcgis.com/apps/mapviewer/index.html?center=127.3579097,36.3737839&level=19&basemap=satellite) |
+| [![카이라운지 main](img/257-main.webp)](img/257-main.webp) | [![카이라운지 branch](img/257-branch.webp)](img/257-branch.webp) | [![카이라운지 실제 사진](https://panorama.pstatic.net/image/bHEBH_lIpbRsGXkIwjH3Vw/512/T/l)](https://map.naver.com/p?p=bHEBH_lIpbRsGXkIwjH3Vw,8.5,3.4,43.0,Float) |
 
-[현재 브랜치 여섯 시점](views/257.webp) · [Esri 항공사진](https://www.arcgis.com/apps/mapviewer/index.html?center=127.3579097,36.3737839&level=19&basemap=satellite) · [지도 외곽선](https://www.openstreetmap.org/way/504247911)
+[거리뷰와 같은 방향으로 비교](street.md#b257) · [현재 브랜치 여섯 시점](views/257.webp) · [네이버 거리뷰](https://map.naver.com/p?p=bHEBH_lIpbRsGXkIwjH3Vw,8.5,3.4,43.0,Float) · [추가 참고 자료](https://www.arcgis.com/apps/mapviewer/index.html?center=127.3579097,36.3737839&level=19&basemap=satellite) · [지도 외곽선](https://www.openstreetmap.org/way/504247911)

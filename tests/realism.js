@@ -46,6 +46,16 @@ module.exports = async ({browser,base}) => {
     }
     if (K.buildingAt(394,-497.38,true)?.b.osm !== 468197980)
       throw Error("북측 마당 석벽의 충돌 누락");
+    if (K.buildingAt(496,-108.8,true)) throw Error("세종관 중앙 차양 아래 통로가 막힘");
+    for (const [x,z] of [[535,-89],[478,-119]]) {
+      if (K.buildingAt(x,z,true)?.b.osm !== 78058763) throw Error("세종관 생활관 날개 충돌 누락");
+    }
+    // 과학로 하역 입구를 통과한 뒤에도 창고 뒤쪽 벽은 막혀 있어야 한다.
+    for (const z of [-496,-494,-490]) {
+      if (K.buildingAt(-419.5,z,true)) throw Error("과학로 창고 하역 입구가 막힘");
+    }
+    if (K.buildingAt(-422.35,-488,true)?.b.osm !== 1527474566)
+      throw Error("과학로 창고 서측 외벽 충돌 누락");
     const foreign = K.buildings.find(B => !B.b.in && B.b.d === "E9");
     if (foreign.floors !== foreign.b.fl) throw Error("캠퍼스 밖 중복 번호에 KAIST 외관 적용");
     const facades = K.scene.children.filter(mesh => mesh.name.startsWith("campus-"));

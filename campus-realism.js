@@ -147,6 +147,14 @@
     function blocksWalk(b,x,z) {
       const passage=passages.get(b);
       if(!passage)return true;
+      if(passage.sections?.some(ring=>{
+        let inside=false;
+        for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+          const a=ring[i],b=ring[j];
+          if((a[1]>z)!==(b[1]>z) && x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])inside=!inside;
+        }
+        return inside;
+      }))return true;
       const [u,v]=passage.local(x,z);
       return passage.piers.some(p=>Math.abs(u-p.x)<=p.w/2 && Math.abs(v-p.z)<=p.d/2);
     }
@@ -161,7 +169,9 @@
       const {shell,windows}=groups.get(key), edges=shape.map((a,i)=>frame(a,shape[(i+1)%shape.length]));
       const front=chooseFront(edges,spec.front), polygon=shape.map(q=>front.local(...q));
       const inner=holes.map(compactOutline);
-      if(spec.openPassage)passages.set(b,{local:front.local,piers:[]});
+      // Some mapped buildings join two solid wings with a single-storey open colonnade.
+      const sections=spec.wallSections?.(shape);
+      if(spec.openPassage || sections)passages.set(b,{local:front.local,piers:[],sections});
       // DEM에는 지붕과 수목 높이가 일부 섞인다. 입면 둘레와 보행로 쪽 지표에 1층을 맞춘다.
       const grades=[];
       for(const e of edges) {
@@ -225,7 +235,8 @@
         const wall=spec.wall||"#c7c4b8",trim=spec.trim||wall,roof=spec.roof||"#838b87", glass=spec.glass||"#60838b";
         const cap=Math.min(.35,height*.035), story=(height-cap)/floors;
         const courtyardEdges=inner.flatMap(h=>h.map((a,i)=>frame(a,h[(i+1)%h.length])));
-        for(const e of edges.concat(courtyardEdges)) {
+        const outerEdges=sections?sections.flatMap(ring=>ring.map((a,i)=>frame(a,ring[(i+1)%ring.length]))):edges;
+        for(const e of outerEdges.concat(courtyardEdges)) {
           const {len}=e, left=-len/2,right=len/2;
           const rect=(a,b,y,t,c,k=0,z=0)=>{ if(b>a+.002 && t>y+.002) face(shell,[e.world(a,y,z),e.world(b,y,z),e.world(b,t,z),e.world(a,t,z)],c,k); };
           rect(left,right,base,ground,trim);
@@ -251,9 +262,12 @@
           }
           rect(left,right,ground+height-cap,ground+height,trim);
         }
-        const points=shape.concat(...inner), ringVectors=ring=>ring.map(q=>new T.Vector2(...q));
-        for (const tri of T.ShapeUtils.triangulateShape(ringVectors(shape),inner.map(ringVectors)))
-          face(shell,tri.slice().reverse().map(i=>[points[i][0],ground+height,points[i][1]]),roof);
+        const ringVectors=ring=>ring.map(q=>new T.Vector2(...q));
+        for(const ring of sections || [shape]){
+          const voids=sections?[]:inner,points=ring.concat(...voids);
+          for(const tri of T.ShapeUtils.triangulateShape(ringVectors(ring),voids.map(ringVectors)))
+            face(shell,tri.slice().reverse().map(i=>[points[i][0],ground+height,points[i][1]]),roof);
+        }
       }
       if(spec.custom && spec.skirt!==false && ground-base>.55) {
         for(const e of edges) face(shell,[e.world(-e.len/2,base,0),e.world(e.len/2,base,0),e.world(e.len/2,ground,0),e.world(-e.len/2,ground,0)],spec.wall||"#999991");

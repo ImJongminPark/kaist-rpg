@@ -1,10 +1,36 @@
 # 동측 건물 외관 대조
 
-동측 건물 외곽선 44개를 동·서·남·북과 상공, 사람 높이 화면에서 다시 확인했다. 실제 참고자료는 27개에서 외관을 식별할 수 있었고, 12개는 일부 입면, 5개는 항공 윤곽까지 확인할 수 있었다. 광장 반대편과 수목에 가려진 면의 개별 창 수는 사진에서 확인되는 범위를 아래에 적었다.
+동측 건물 외곽선 44개 중 39곳은 주요 외관과 다른 시점에서의 윤곽을, 5곳은 보이는 입면 일부를 실제 사진과 대조했다. 1차 검토에서 항공 또는 부분으로 남았던 17곳은 아래 거리뷰로 다시 확인했다.
 
 게임 건물 외곽선, 학교가 공개한 건물 사진, 항공 사진, 네이버 거리뷰를 맞춰 보았다. 시설 위치점과 출입구가 떨어진 경우에는 지도에 그려진 동과 현장 사진 양쪽을 확인했다. 대학 안내도에 건물이 여러 조각으로 그려진 곳은 개별 날개를 구분했다. [KAIST 캠퍼스맵](https://www.kaist.ac.kr/site/map/index.html), [2026년 5월 건물 배치도](https://www.kaist.ac.kr/Upload/map/Campus_Map_202605.pdf)
 
 사진의 촬영일이 학교 페이지에는 나오지 않는 경우가 많다. 아래 거리뷰 링크에는 촬영 연월을 표시했다. 게임의 층수는 지상 입면에 보이는 창 줄을 기준으로 삼았고, 준공 자료가 있는 경우에는 그 수치를 사용했다. 실제 높이와 창 간격을 미터 단위로 실측한 것은 아니다. 참고용 원본은 작업 폴더의 `KAIST-외관검토/참고사진/<동>/`에, 출처는 같은 폴더의 `sources.txt`에 보관했다.
+
+## 2026년 12월 추가 거리뷰 대조
+
+카메라가 바라보는 방위각, 상하 각도와 가로 화각을 사진과 게임에서 맞췄다. 17곳에서 겹치거나 가린 장면을 포함해 140쌍을 촬영했다. 아래에는 건물 구획과 특징을 식별하기 좋은 방위각을 골랐다. 사진마다 촬영년월이 다르다. 각 방향은 관찰자가 바라보는 방향이며, 거리는 게임 지형과 지도 외곽선 오차의 영향을 받는다.
+
+| 동 | 거리에서 확인하고 수정한 외관 | 네이버 거리뷰 촬영월과 방위각 |
+| --- | --- | --- |
+| E2 산업경영학동 | 주차장에서 보이는 두 층짜리 연결부의 짙은 회색 패널, 얇은 윗창과 넓은 하부 벽을 반영했다. 두 학과 건물 사이로 들어가는 반대쪽 저층은 가려진다. | [2026-11 · 223°](https://map.naver.com/p?p=vqCPmgPnC7J3TUh-2T7bmg,223.07,4.30,40.00,Float) · [2026-11 · 198°](https://map.naver.com/p?p=YcwcTfBBb7ReuTcTwhvHVg,197.81,3.60,40.00,Float) |
+| E2-1 지식서비스공학과 | 북쪽 주차장과 남쪽 잔디 쪽에서 흰 날개의 지상층과 위 세 창열을 확인해 기존 세 줄을 네 줄로 고쳤다. 남측 차양과 층별로 들어간 창틀을 분리했다. | [2026-11 · 185°](https://map.naver.com/p?p=5JwXmwbb83KmiIqxLWmZMw,185.40,4.28,42.30,Float) · [2026-11 · 311°](https://map.naver.com/p?p=s7pyDY9qKs-woMR1xXK66g,311.31,5.57,75.94,Float) · [2023-06 · 15°](https://map.naver.com/p?p=3hCxczgCb_iy-MYxEEC6vA,15.29,5.83,62.87,Float) |
+| E2-2 산업및시스템공학과 | 북동단의 낮은 회색 두 층을 앞으로 빼고 흰 상층을 뒤로 물렸다. 잔디 쪽에는 네 행의 창과 짙은 수직 계단실을 배치했다. | [2026-11 · 244°](https://map.naver.com/p?p=vqCPmgPnC7J3TUh-2T7bmg,244.19,2.43,40.00,Float) · [2023-06 · 343°](https://map.naver.com/p?p=F73OpN4VFyxWcZ0uyo1YZA,342.93,2.32,42.91,Float) · [2026-11 · 5°](https://map.naver.com/p?p=2VCea0YvtwKlhkZP25p6Xw,5.17,1.69,40.00,Float) |
+| E3 연결부 543304600 | 두 건물 사이 보행 진입면의 갈색 문틀과 회색 벽 안 유리 출입문을 확인했다. 거리뷰 광선이 닿는 벽에 출입문을 옮겼다. 뒤편과 이웃 돌출부의 경계는 가려진다. | [2026-11 · 148°](https://map.naver.com/p?p=PTrgRflx-wUPaJc13AUXiA,147.98,1.73,40.00,Float) · [2026-11 · 186°](https://map.naver.com/p?p=mIAwGAikkFV_fXr3Udlv1g,186.09,1.30,40.00,Float) |
+| E3 연결부 543304603 | 밝은 연구동 사이에 들어간 3층 짙은 회색 벽, 분리된 창과 지상 문을 반영했다. 마주 붙은 반대쪽 구획은 도로에서 보이지 않는다. | [2026-11 · 171°](https://map.naver.com/p?p=jrVWf7xdzudlNHMWeBlg4Q,171.26,4.88,40.00,Float) · [2020-11 · 205°](https://map.naver.com/p?p=4jJ2TmzX8vn0gk_BX6jacw,205.38,6.32,40.00,Float) · [2026-11 · 210°](https://map.naver.com/p?p=LTR4FcRKF8yh9dbsOwpF1w,209.73,1.87,40.00,Float) |
+| E3 연결부 543304606 | 동쪽 주차장에서 낮은 연결부 위 유리 채광지붕과 옆의 흰 단부를 확인해 세 층 높이의 평지붕을 낮췄다. 나무에 가린 하부의 정확한 층수와 뒤편 창은 미확인이다. | [2023-06 · 258°](https://map.naver.com/p?p=_sMc9pcz171hHwv62WAijg,258.02,3.54,40.00,Float) · [2023-06 · 308°](https://map.naver.com/p?p=FRjXXcOJuTJGvHtgUmWHOQ,307.61,4.69,40.00,Float) |
+| E3 북측 연구동 543304601 | 두 계단실의 짙은 수직 띠와 엇갈린 슬릿, 그 사이 돌출된 층별 차양을 만들었다. 밝은 박공 없는 단부에는 좁은 세로창을 쌍으로 냈다. | [2026-11 · 157°](https://map.naver.com/p?p=UPW2MN95eex9B0eHp3nDuw,156.97,8.64,96.00,Float) · [2026-11 · 215°](https://map.naver.com/p?p=76mK63NlTSkoUAaWHIbcdQ,214.67,3.37,40.00,Float) · [2026-11 · 99°](https://map.naver.com/p?p=UameWnHKkGS3t1uMKz3DWw,99.49,5.99,72.38,Float) |
+| E6 자연과학동 중앙부 | 서쪽 잔디와 동쪽 주차장에서 확인한 은회색 세 층의 연결부, 곡면 창띠와 그보다 높은 둥근 코어를 반영했다. | [2026-11 · 296°](https://map.naver.com/p?p=vR_V8rqlV6ChoZ_mDphCEw,296.42,2.96,40.00,Float) · [2026-11 · 97°](https://map.naver.com/p?p=RKWwGUNMabqfn77UYWrOLw,97.37,3.89,40.00,Float) |
+| E6-1 수리과학과 | 남쪽 현관 차양을 실사진의 폭으로 넓히고 어두운 처마와 기둥으로 바꿨다. 3층 벽면에는 폭이 다른 창들이 묶여 있다. | [2026-11 · 10°](https://map.naver.com/p?p=iPHiQjA7pE3O0K8vs_Pm0w,10.49,6.04,96.00,Float) · [2026-11 · 301°](https://map.naver.com/p?p=J_RZbyGY4eMpbjeaRa93Ow,301.02,3.40,40.00,Float) · [2026-11 · 70°](https://map.naver.com/p?p=p_yPb1N6yuyo5P7xH5Uc-Q,70.45,4.72,61.58,Float) |
+| E6-2 물리학과 | 어두운 지상층 위에 적갈색 네 창열이 올라간다. 기존 네 층에서 지상층을 분리하고 층마다 넓은 창과 작은 창을 섞었다. 계단탑에는 긴 수직창을 냈다. | [2026-11 · 31°](https://map.naver.com/p?p=CMvo0GZPza9Oho9txpIHYg,31.30,4.90,89.39,Float) · [2026-11 · 1°](https://map.naver.com/p?p=oBPnUELWEgZX12yvkHR4ZQ,1.02,3.72,65.53,Float) · [2026-11 · 95°](https://map.naver.com/p?p=PWvWUwAcr6uXt5nEuowfSQ,95.31,1.99,40.00,Float) |
+| E6-3 생명과학과 | 주차장을 향한 적갈색 네 창열 아래 어두운 지상층을 복원했다. 가운데 좁은 수직 줄과 끝 계단실을 구별했다. 반대편의 가까운 거리뷰는 리모델링 전 촬영본이다. | [2026-11 · 347°](https://map.naver.com/p?p=epl2s52xJukJVNaZ9PSt5g,346.94,2.87,60.53,Float) · [2026-11 · 322°](https://map.naver.com/p?p=76mK63NlTSkoUAaWHIbcdQ,321.98,3.05,50.66,Float) · [2026-11 · 15°](https://map.naver.com/p?p=UPW2MN95eex9B0eHp3nDuw,15.33,2.22,40.00,Float) |
+| E6-4 화학과 | 북쪽 입면에 네 줄의 붉은 창 아래 지상층을 드러내고 긴 면 한가운데의 짙은 줄과 폭이 다른 창들을 구분했다. 서편 연결동의 보행 통로는 유지했다. | [2026-11 · 203°](https://map.naver.com/p?p=Q5JvMjQVmXUtTuABRrJD7g,203.14,2.29,73.13,Float) · [2026-11 · 125°](https://map.naver.com/p?p=XOXyYa9grckUU5HBZdmo-g,125.22,3.54,63.70,Float) |
+| E6-6 기초과학동 | 세로 루버를 북·서측의 층별 띠로 끊고 하부 설비벽에는 슬릿과 주차장 입구를 분리했다. 남측의 푸른 가로 차양 아래에는 벽이 들어간 포치와 기둥이 있다. | [2026-11 · 90°](https://map.naver.com/p?p=Gmb7YcjSITjucu4fggCoeg,89.79,2.86,40.00,Float) · [2023-06 · 182°](https://map.naver.com/p?p=ydtYkYJVzGgsozQRordiiw,182.06,3.80,67.61,Float) · [2020-11 · 356°](https://map.naver.com/p?p=v0F-XOQwCCe0czeZ3BVQPA,356.46,5.96,76.78,Float) · [2026-11 · 112°](https://map.naver.com/p?p=Q5JvMjQVmXUtTuABRrJD7g,111.67,4.79,60.97,Float) |
+| E10 부속 창고 | L자 창고의 두 날개에 낮은 박공지붕을 씌웠다. 주차장 면의 작은 상층 창, 층 사이 세로창, 설비문 차양과 수평 골판 외장을 구분했다. | [2023-06 · 79°](https://map.naver.com/p?p=ejF0CleUvpB5RM73WMn6LQ,79.13,1.62,54.52,Float) · [2023-06 · 62°](https://map.naver.com/p?p=efZ9MznKVRB81DnrCvm42w,61.62,0.56,40.00,Float) · [2023-06 · 8°](https://map.naver.com/p?p=xyBzSW_NJqVDMRHhoxc1vQ,8.39,1.74,40.00,Float) |
+| E12 중앙기계실 | 지붕까지 흰 벽, 하부 짙은 벽돌, 가느다란 중간 창띠로 바꿨다. 세 거리뷰에서 굴뚝 위치를 교차 확인하고 기둥·다각형 확장부·붉은 꼭대기를 분리했다. | [2026-11 · 24°](https://map.naver.com/p?p=ec6lF0AdhdefLrLqpBb2Wg,24.39,0.87,66.90,Float) · [2023-06 · 111°](https://map.naver.com/p?p=VX7BxW58uq1r-tpvBfTHWQ,111.31,1.65,96.00,Float) · [2026-11 · 45°](https://map.naver.com/p?p=ldSUrvpB1oPzh1g5zi2vcw,44.58,1.22,40.00,Float) |
+| 캘리포니아 베이커리&카페 | 2026년 11월 두 방향에서 연결동 아래 점포 간판과 쇼윈도 두 구역의 위치를 다시 확인했다. 붉은 테두리 안 영문 상호와 흰 기둥 사이 창 분할을 반영했다. | [2026-11 · 94°](https://map.naver.com/p?p=ZH2ELBHd-anwIpvMIVQDFg,93.86,1.26,40.00,Float) · [2026-11 · 59°](https://map.naver.com/p?p=2mzDgRtWegUh4sGX8RDvUQ,58.98,3.72,40.00,Float) |
+| 폐기물 처리장 및 냉각가스 보관소 | 주차장 쪽 회색 쌍문과 작은 차양, 옆면 문, 단층 흰 벽 위로 이어지는 짙은 파라펫을 확인했다. 옛 모델의 일률적인 방창을 걷어냈다. | [2026-11 · 133°](https://map.naver.com/p?p=pXxg_YCSPRs6Mnh1qjrBXA,133.13,2.49,40.00,Float) · [2026-11 · 326°](https://map.naver.com/p?p=T87Q7r35A2nPcV4DUowMjg,325.56,2.37,40.00,Float) · [2026-11 · 350°](https://map.naver.com/p?p=IaPpDrOiN7mka9L4w3keVA,349.52,2.10,40.00,Float) |
+
+## 1차 조사 당시의 사진과 관찰
 
 | 동 | 게임에 반영한 외관 | 자료와 남은 차이 |
 | --- | --- | --- |
@@ -28,7 +54,7 @@
 | E6-5 궁리실험관 | 궁리실험관의 7층 연녹색 유리 외피와 촘촘한 수평띠. | 창 사이의 세로 바는 반복 간격으로 표현했다. [학교 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=231) [거리뷰 2026-11](https://map.naver.com/p?c=17.00,0,0,0,dh&p=UkNBBcXQdWMmgM7yEhjj9A,175,8,80,Float) |
 | E6-6 기초과학동 | 6층 기초과학동의 가늘고 밝은 금속 핀과 긴 수평 개구부. | 공식 지도 전경은 자연과학동 사진과 같아 화학과 별도 전경을 함께 확인했다. [학교 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=8) [거리뷰 2026-11](https://map.naver.com/p?c=17.00,0,0,0,dh&p=BEdkgBEvCaPh9GcT3LQjug,179,8,80,Float) |
 | E7 의과학연구센터 | 의과학연구센터의 회백색 몸체, 세로 띠, 진한 지붕 테두리와 8층까지 반복되는 창. | 게임 이름은 기존 명칭을 유지했다. 최신 배치도에는 융합과학관으로도 표기된다. [학교 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=64) [거리뷰 2026-11](https://map.naver.com/p?c=17.00,0,0,0,dh&p=6gN_rBh_kh-wiUGrRGrzNQ,249,8,80,Float) |
-| E8 세종관 | 세종관의 여러 날개를 각각 접힌 짙은 회색 지붕으로 덮고, 양쪽 지붕면에는 박공 도머와 작은 창을 넣었다. | 나무에 가린 곳은 표본 간격으로 배치했다. [학교 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=9) [거리뷰 2026-11](https://map.naver.com/p?c=17.00,0,0,0,dh&p=zTWkmiAU8DauGbsi0tHQhg,25,8,80,Float) |
+| E8 세종관 | 세종관의 여러 날개를 각각 접힌 짙은 회색 지붕으로 덮고, 양쪽 지붕면에는 박공 도머와 작은 창을 넣었다. | 중앙 마당에서는 낮은 채광 지붕 아래를 지나 유리 현관에 접근한다. [부속 현관과 같은 방향 사진](realism/review/street.md#b510) [학교 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=9) [거리뷰 2026-11](https://map.naver.com/p?c=17.00,0,0,0,dh&p=zTWkmiAU8DauGbsi0tHQhg,25,8,80,Float) |
 | E9 학술문화관 | 연못을 향한 돌출 열람실의 짙은 금속 옆면, 돌출된 유리 단면과 기울어진 하부, 흰 개구부 격자와 열린 중간층. | 도서관과 문화관이 합쳐진 게임 외곽선을 사용했다. 격자 칸수는 근사치다. [학교 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=10) [거리뷰 2026-11](https://map.naver.com/p?c=17.00,0,0,0,dh&p=RAT8CF-GtwoHkZh8lKtOGg,228,8,80,Float) |
 | KAIST 미술관 | 3층 미술관의 돌출된 밝은 상자, 주차 공간 전면 기둥, 넓은 중앙 창과 두 개의 가는 틈. | 개관 사진의 주차장 쪽 입면을 우선했다. [학교 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=621) [거리뷰 2026-11](https://map.naver.com/p?c=17.00,0,0,0,dh&p=OCo4CDrgv5N12ZX20BG4vg,242,8,80,Float) |
 | E10 중앙창고 | 중앙창고 표기 동의 갈색 벽돌과 밝은 외벽, 2층 규모. | 공식 사진과 공식 위치점이 서로 다른 동을 가리키는 듯해 현재 게임의 이름은 유지했다. [학교 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=11) [거리뷰 2026-11](https://map.naver.com/p?c=17.00,0,0,0,dh&p=mGWruyNHSwAqbM_YyTGsrA,2,8,80,Float) |
@@ -60,7 +86,7 @@
 
 학교 지도의 E18-1 바이오모델시스템파크 위치점은 게임 데이터에서 E18과 같은 외곽선 안에 있다. 이 증축부의 독립된 평면과 후면 창 배치는 확인하기 어렵다. [학교 캠퍼스맵](https://www.kaist.ac.kr/site/map/index.html?mng_no=602)
 
-## 개별 모델 재검토
+## 1차 개별 모델 검토
 
 동측 모델 44개를 게임 장면 안에서 동·서·남·북·상공에서 촬영했다. 옆 건물이나 나무에 가려지는 면은 같은 시점에서 해당 모델만 다시 렌더링했다. 사진과 게임을 함께 놓은 시트, 각 동의 5방향 결과, E19 연구동 정면 사진은 작업 폴더의 `KAIST-외관검토/재검토/동측/`에 있다. E3 연결부의 개별 명칭은 학교 코드가 없는 게임 지도 구획을 구별하기 위한 표기다.
 

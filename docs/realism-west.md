@@ -39,7 +39,7 @@
 | W15 스마트도시공학센터 | 번호 없는 외곽선과 공식 좌표를 대조했다. 남쪽 유리 입면의 붉은 수직재와 흰 슬래브가 보인다. 북쪽 주차장의 회색 벽은 붙어 있는 별도 외곽선에 속한다. | [준공 사진](https://cee.kaist.ac.kr/boards/view/department_news/1090/40/) · [2026 백서 182쪽](https://news.kaist.ac.kr/leaderkr/img/kaist/Kaist_White_Paper2026.pdf#page=92) · [외곽선](https://www.openstreetmap.org/way/49931909) |
 | W16 지오센트리퓨지 실험동 | 남쪽 정면의 왼쪽 유리 날개, 층과 층 사이 가로 차양, 오른쪽 벽의 높은 번호판을 적용했다. | [학교 지도](https://www.kaist.ac.kr/site/map/index.html?mng_no=79) |
 | 롯데-카이스트 R&D 센터 | 2026년 9월 준공된 지상 6층 건물이다. 옆 응용공학동보다 밝은 수평 띠와 세로 창살을 적용했다. | [KAIST 준공 기사와 실제 전경](https://www.kaist.ac.kr/site/news/html/news/?mng_no=66971&mode=V) |
-| 물탱크 | 원형 외곽선과 항공 영상의 원형 상부를 기준으로 탱크를 만들었다. 수목 때문에 측면 높이, 이음띠와 점검 덮개의 치수는 추정이다. | [외곽선](https://www.openstreetmap.org/way/78058682) · [Esri 항공 영상](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) |
+| 물탱크 | 지도와 수직 항공 사진으로 원형 테두리와 안쪽의 어두운 원판을 대조했다. 사선 항공사진에서 확인한 지지축과 탱크 측벽은 아래 추가 검토에 기록했다. | [외곽선](https://www.openstreetmap.org/way/78058682) · [Esri 항공 영상](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) |
 
 ## 게임 모델 재검토
 
@@ -80,7 +80,7 @@
 | W15 스마트도시공학센터 | 11월 거리뷰 남측 전면의 흰 슬래브와 붉은 세로재, 현관 차양과 기둥을 맞췄다. 북쪽 별관의 회색 가로창을 이 동에 중복해 붙였던 부분을 정리했다. |
 | W16 지오센트리퓨지 실험동 | 남면 왼쪽 유리동은 높이가 다르게 꺾이고 차양이 층마다 두 줄씩 있다. 오른쪽 흰 벽의 보통 창 두 개와 세로 실창 세 개를 층별로 그렸다. |
 | 롯데-카이스트 R&D 센터 | 9월 준공 사진과 11월 거리뷰에서 적벽돌 기단, 그 위 짙은 돌출층, 흰 상부 격자가 확인된다. 꼭대기 왼쪽의 넓은 유리창과 서측 수직재도 반영했다. |
-| 물탱크 | 항공 영상과 위에서 본 원통 외곽·점검 덮개를 대조했다. 도로에서 측면이 숲에 가려져 지름과 이음띠는 기존 근사를 유지했다. |
+| 물탱크 | 도로에서는 수목이 측면을 가린다. 탱크의 지름은 지도 외곽선을 따르고 벌어지는 윗부분의 단면은 헬기 자료로 확인했다. |
 
 거리뷰 링크는 지점마다 실제 촬영일이 다르다. [W1-2 주차장](https://map.naver.com/p?p=o4I7z-Sb0gOBaWZ2HO0qdw,352,5,80,Float) · [W2 옆 체육시설](https://map.naver.com/p?p=ZN9VZemwkOu6InGlMlHl7A,22,5,80,Float) · [W7 북쪽 현관](https://map.naver.com/p?p=5WWLE-OIrNUz7APWVa6c2w,187,5,80,Float) · [W10 셔터](https://map.naver.com/p?p=8MRku3qMTOr5UEWesC8k6g,121,5,80,Float) · [롯데센터 서측](https://map.naver.com/p?p=AEqscxAWZNj5fiLOaPq14Q,71,5,80,Float)
 
@@ -101,3 +101,18 @@
 공식 지도와 학과 사진의 촬영 연도는 상당수가 공개되지 않았다. 원본 게임 외곽선, 지도 위치, 대학 준공 기록과 2020~2026년 거리뷰를 함께 대조했다. W1 단지의 2013년 거리뷰에는 리모델링 전 푸른 타일이 남아 있고 W13·롯데 연구센터의 일부 거리뷰는 준공보다 이르다. 실물 치수나 보이지 않는 면의 창 수를 확인하기 어려운 곳은 게임 단위로 근사했다.
 
 서측 사진 원본과 자료별 URL은 작업 폴더의 `KAIST-외관검토/참고사진/<동>/`에, 방향과 촬영일이 있는 거리뷰 목록은 `KAIST-외관검토/거리뷰/survey.json`에 저장한다. 각 동의 지붕·입면 형상은 게임에서 생성하며 참고 사진은 런타임에 불러오지 않는다.
+
+## 추가 촬영 방향별 검토
+
+거리뷰의 촬영 좌표와 지상 카메라 높이, 방위, 상하각, 수평 화각을 게임 카메라에 적용했다. 날짜는 거리뷰 촬영일이다. W9 핸드북 사진은 무대와 객석의 상대 배치로 촬영 방향을 추정했다.
+
+| 건물 | 결과 | 확인한 면과 남은 범위 | 사진 |
+|---|---|---|---|
+| W1 응용공학동 | 부분 | 리모델링 후 2026년 사진 두 곳에서 응용공학동과 옆 학과동이 만나는 중정을 비교했다. 앞 수목과 다른 동의 외벽 때문에 해당 외곽선의 가려진 층과 마감은 확정하지 않았다. 2013년의 청색 타일은 반영하지 않았다. | [2026 · 321°](https://map.naver.com/p?p=o4I7z-Sb0gOBaWZ2HO0qdw,320.9,1.4,44.3,Float) · [2026 · 313°](https://map.naver.com/p?p=eW3vElDy6AzKpXbXyRZLPA,313.5,1.4,50.2,Float) |
+| W1-3 생명화학공학과 | 부분 | 최근 사진에서 주차장 뒤편의 상층과 벽돌 끝면을 확인했다. 북쪽의 수목과 동쪽 앞 건물이 출입층을 가려 기존 학과 현관 사진을 함께 사용했다. | [2026 · 111°](https://map.naver.com/p?p=NZp7SL4dmKeVANldejP81A,111.1,1.2,45.7,Float) · [2026 · 186°](https://map.naver.com/p?p=dP5Qbn_QvTsHcEJDfRZa4g,185.7,1.4,58.5,Float) |
+| 장영신학생회관 옆 체육관 | 부분 | 주차장 너머 3개 위치에서 서남향 입면을 확인했다. 큰 흰 직사각 패널을 7개로 늘리고 양 끝의 각진 마감과 뒤로 드러나는 연두색 곡면 금속지붕을 구분했다. 인접동이 반대면을 가린다. | [2026 · 64°](https://map.naver.com/p?p=2IrQXc7UQ0JXumYbIqcW1w,64.3,0.6,86.7,Float) · [2026 · 86°](https://map.naver.com/p?p=6QmlBcbqXSGxhl2exHFO4Q,86.3,0.7,100.0,Float) |
+| 서측 생활관지원실 | 외관 | 주차장 쪽 남서면에는 가운데가 높은 청색 유리 세 칸이 있다. 정면을 남서쪽으로 돌리고 계단형 흰 테두리를 추가했다. 북서쪽 측면의 W4 표기와 문, 독립된 사각 창은 옆에서 확인했다. | [2026 · 58°](https://map.naver.com/p?p=uECbdqTvVVeFwWcppP9Xjw,58.0,3.3,43.0,Float) · [2026 · 102°](https://map.naver.com/p?p=-GkwliMd4-KyDy1WoWT6Dg,102.0,3.7,43.0,Float) · [2026 · 151°](https://map.naver.com/p?p=Hxlj-jrv7wgck6J5dQlIvA,150.6,3.3,43.0,Float) |
+| W6 중앙 공용동 | 외관 | 북쪽의 낮고 짙은 유리 회랑과 반대편 남동쪽 현관을 구분했다. 남동면에 세로로 높은 유리 베이, 금속 창틀, 황갈색 문틀을 추가했다. | [2026 · 161°](https://map.naver.com/p?p=cDvqmrtlhhJbotkOrDVRnw,160.6,9.4,43.0,Float) · [2026 · 321°](https://map.naver.com/p?p=D69ilJExgPCBf2SlP7sdOA,321.5,13.5,59.2,Float) |
+| W9 노천극장 객석 | 부분 | 도로에서는 나무가 객석을 가린다. KAIST 영문 핸드북의 높은 시점 사진에서는 방사형 통로와 녹지가 섞인 단이 보인다. 객석의 잔디·돌 앞단을 나누고 끝부분이 지형을 따라 내려가도록 수정했다. 정확한 단 수는 실측 자료가 없다. | [2026 · 190°](https://map.naver.com/p?p=TCXk4vgbFnHN0c6MF6Q8eA,190.2,-0.7,68.6,Float) · [2026 · 205°](https://map.naver.com/p?p=TOscdqeT5iAl9kRmzOMkUA,204.8,-0.7,66.6,Float) · [KAIST 핸드북 57쪽](https://indico.cern.ch/event/801577/attachments/1801881/3076941/KAISTHandbook.pdf#page=57) |
+| W12 서측기계실 | 외관 | 남쪽·남서쪽 두 거리뷰의 모서리 방위를 교차해 작은 건물의 위치를 보정했다. 남면의 파란 반원통 차양, 문 양옆의 좁은 통로와 분리된 두 창, 암적색 박공지붕을 반영했다. | [2026 · 356°](https://map.naver.com/p?p=N1i9ntMVKR_eY6ih9ZqkPQ,356.3,6.3,65.3,Float) · [2026 · 26°](https://map.naver.com/p?p=wUU7ds4TZrakVB4GeNPEIg,26.2,17.9,100.0,Float) · [2026 · 133°](https://map.naver.com/p?p=VNMUnDAaVvFjRpX4FW2IKg,132.7,10.9,100.0,Float) |
+| 서측 물탱크 | 부분 | 지상에서는 수목에 가리지만, 2008년 헬기 다섯 지점에서 좁은 흰 축과 위로 벌어지는 탱크, 어두운 원형 윗면과 밝은 테두리를 식별했다. Esri 수직 항공사진에서도 같은 윗면이 보인다. 게임 높이 25.5m는 촬영각·지도 고도로 추정했으며 현재 측벽과 하부 출입부는 확인되지 않았다. | [2008 헬기 160°](https://map.naver.com/p?p=Q5o5RsLo6COlGUHw8V6tfA,160.30,-19.39,12,Float) · [2008 헬기 54°](https://map.naver.com/p?p=e6AZsHXLIT0LdXv2k-RXIA,54.02,-40.71,18,Float) · [2008 헬기 79°](https://map.naver.com/p?p=uSGQQhaOsdXC9_ka51NyPQ,78.65,-46.84,18,Float) · [2008 헬기 102°](https://map.naver.com/p?p=Qx1ivRar15juArsBjsMJVg,101.74,-46.93,18,Float) |

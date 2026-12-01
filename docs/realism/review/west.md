@@ -6,17 +6,17 @@
 
 각 건물에 연결한 여섯 시점은 윗줄 왼쪽부터 동·서·남, 아랫줄 왼쪽부터 북·상공·보행자 높이다.
 
-사진에서 주요 입면을 확인한 곳은 26개, 일부 면만 보이는 곳은 7개, 항공 윤곽으로 확인한 곳은 1개다. 실제 사진은 촬영 위치가 다를 수 있다.
+사진에서 주요 입면을 확인한 곳은 29개, 일부 면만 보이는 곳은 5개, 항공 윤곽으로 확인한 곳은 0개다. 실제 사진은 촬영 위치가 다를 수 있다.
 
 ## W1 응용공학동
 
-낮은 적갈색 연결동과 옥상 설비대를 확인했다. 3층 외피 아래 넓은 현관을 고정창, 0.93m 유리문 두 짝과 상부창으로 나눴다. 단독 입면의 신축 사진은 제한적이다.
+리모델링 후 2026년 사진 두 곳에서 응용공학동과 옆 학과동이 만나는 중정을 비교했다. 앞 수목과 다른 동의 외벽 때문에 해당 외곽선의 가려진 층과 마감은 확정하지 않았다. 2013년의 청색 타일은 반영하지 않았다.
 
 | main | 현재 브랜치 | 실제 사진 · 부분 |
 | --- | --- | --- |
 | [![W1 응용공학동 main](img/86-main.webp)](img/86-main.webp) | [![W1 응용공학동 branch](img/86-branch.webp)](img/86-branch.webp) | [![W1 응용공학동 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=30)](https://www.kaist.ac.kr/site/map/index.html?mng_no=30) |
 
-[현재 브랜치 여섯 시점](views/86.webp) · [KAIST 응용공학동 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=30) · [추가 참고 자료](https://news.kaist.ac.kr/leaderkr/img/kaist/Kaist_White_Paper2026.pdf#page=92) · [지도 외곽선](https://www.openstreetmap.org/way/223631482)
+[거리뷰와 같은 방향으로 비교](street.md#b86) · [현재 브랜치 여섯 시점](views/86.webp) · [KAIST 응용공학동 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=30) · [추가 참고 자료](https://news.kaist.ac.kr/leaderkr/img/kaist/Kaist_White_Paper2026.pdf#page=92) · [지도 외곽선](https://www.openstreetmap.org/way/223631482)
 
 ## W1-1 신소재공학과
 
@@ -40,13 +40,13 @@
 
 ## W1-3 생명화학공학과
 
-학과 사진의 유리 여닫이와 상부 고정창, 명판을 확인해 북서쪽 보행로가 닿는 노드로 옮겼다. 6층 창열과 지붕은 리모델링 조감도를 함께 봤으며 11월 거리뷰는 수목에 가린다.
+최근 사진에서 주차장 뒤편의 상층과 벽돌 끝면을 확인했다. 북쪽의 수목과 동쪽 앞 건물이 출입층을 가려 기존 학과 현관 사진을 함께 사용했다.
 
 | main | 현재 브랜치 | 실제 사진 · 부분 |
 | --- | --- | --- |
-| [![W1-3 생명화학공학과 main](img/21-main.webp)](img/21-main.webp) | [![W1-3 생명화학공학과 branch](img/21-branch.webp)](img/21-branch.webp) | [![W1-3 생명화학공학과 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=244)](https://www.kaist.ac.kr/site/map/index.html?mng_no=244) |
+| [![W1-3 생명화학공학과 main](img/21-main.webp)](img/21-main.webp) | [![W1-3 생명화학공학과 branch](img/21-branch.webp)](img/21-branch.webp) | [![W1-3 생명화학공학과 실제 사진](https://panorama.pstatic.net/image/NZp7SL4dmKeVANldejP81A/512/T/l)](https://map.naver.com/p?p=NZp7SL4dmKeVANldejP81A,111.1,1.2,45.7,Float) |
 
-[현재 브랜치 여섯 시점](views/21.webp) · [KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=244) · [지도 외곽선](https://www.openstreetmap.org/way/49931906)
+[거리뷰와 같은 방향으로 비교](street.md#b21) · [현재 브랜치 여섯 시점](views/21.webp) · [네이버 거리뷰](https://map.naver.com/p?p=NZp7SL4dmKeVANldejP81A,111.1,1.2,45.7,Float) · [추가 참고 자료](https://www.kaist.ac.kr/site/map/index.html?mng_no=244) · [지도 외곽선](https://www.openstreetmap.org/way/49931906)
 
 ## W2 학생회관 #1
 
@@ -60,13 +60,13 @@
 
 ## W2 인접 체육시설
 
-체육시설 전면에는 사람보다 훨씬 큰 막힌 직사각형 패널들과 그 위의 통지붕이 보인다. 장비 개구부의 실제 가동 방식이나 보행문 위치는 확인되지 않는다.
+주차장 너머 3개 위치에서 서남향 입면을 확인했다. 큰 흰 직사각 패널을 7개로 늘리고 양 끝의 각진 마감과 뒤로 드러나는 연두색 곡면 금속지붕을 구분했다. 인접동이 반대면을 가린다.
 
 | main | 현재 브랜치 | 실제 사진 · 부분 |
 | --- | --- | --- |
-| [![W2 인접 체육시설 main](img/72-main.webp)](img/72-main.webp) | [![W2 인접 체육시설 branch](img/72-branch.webp)](img/72-branch.webp) | [![W2 인접 체육시설 실제 사진](https://panorama.pstatic.net/image/ZN9VZemwkOu6InGlMlHl7A/512/T/b)](https://map.naver.com/p?p=ZN9VZemwkOu6InGlMlHl7A,22,5,80,Float) |
+| [![W2 인접 체육시설 main](img/72-main.webp)](img/72-main.webp) | [![W2 인접 체육시설 branch](img/72-branch.webp)](img/72-branch.webp) | [![W2 인접 체육시설 실제 사진](https://panorama.pstatic.net/image/2IrQXc7UQ0JXumYbIqcW1w/512/T/f)](https://map.naver.com/p?p=2IrQXc7UQ0JXumYbIqcW1w,64.3,0.6,86.7,Float) |
 
-[현재 브랜치 여섯 시점](views/72.webp) · [네이버 거리뷰](https://map.naver.com/p?p=ZN9VZemwkOu6InGlMlHl7A,22,5,80,Float) · [지도 외곽선](https://www.openstreetmap.org/way/78058776)
+[거리뷰와 같은 방향으로 비교](street.md#b72) · [현재 브랜치 여섯 시점](views/72.webp) · [네이버 거리뷰](https://map.naver.com/p?p=2IrQXc7UQ0JXumYbIqcW1w,64.3,0.6,86.7,Float) · [지도 외곽선](https://www.openstreetmap.org/way/78058776)
 
 ## W2-1 인터내셔널센터
 
@@ -90,13 +90,13 @@
 
 ## 서측 생활관지원실
 
-주차장에서 W4 표지와 현관이 있는 단층 건물을 확인했다. 유리문 높이 2.12m 위로 상부창을 두고, 반대편 일반 창은 허리 위에서 시작한다.
+주차장 쪽 남서면에는 가운데가 높은 청색 유리 세 칸이 있다. 정면을 남서쪽으로 돌리고 계단형 흰 테두리를 추가했다. 북서쪽 측면의 W4 표기와 문, 독립된 사각 창은 옆에서 확인했다.
 
-| main | 현재 브랜치 | 실제 사진 · 부분 |
+| main | 현재 브랜치 | 실제 사진 · 외관 |
 | --- | --- | --- |
-| [![서측 생활관지원실 main](img/467-main.webp)](img/467-main.webp) | [![서측 생활관지원실 branch](img/467-branch.webp)](img/467-branch.webp) | [![서측 생활관지원실 실제 사진](https://panorama.pstatic.net/image/HtXnW0jPUwtHjo9vaQOp8A/512/T/r)](https://map.naver.com/p?c=17.00,0,0,0,dh&p=HtXnW0jPUwtHjo9vaQOp8A,132,8,80,Float) |
+| [![서측 생활관지원실 main](img/467-main.webp)](img/467-main.webp) | [![서측 생활관지원실 branch](img/467-branch.webp)](img/467-branch.webp) | [![서측 생활관지원실 실제 사진](https://panorama.pstatic.net/image/uECbdqTvVVeFwWcppP9Xjw/512/T/r)](https://map.naver.com/p?p=uECbdqTvVVeFwWcppP9Xjw,58.0,3.3,43.0,Float) |
 
-[현재 브랜치 여섯 시점](views/467.webp) · [네이버 거리뷰](https://map.naver.com/p?c=17.00,0,0,0,dh&p=HtXnW0jPUwtHjo9vaQOp8A,132,8,80,Float) · [지도 외곽선](https://www.openstreetmap.org/way/1249366165)
+[거리뷰와 같은 방향으로 비교](street.md#b467) · [현재 브랜치 여섯 시점](views/467.webp) · [네이버 거리뷰](https://map.naver.com/p?p=uECbdqTvVVeFwWcppP9Xjw,58.0,3.3,43.0,Float) · [지도 외곽선](https://www.openstreetmap.org/way/1249366165)
 
 ## W4-1 여울관
 
@@ -210,13 +210,13 @@ B동은 주차장 방향의 닫힌 발코니와 반대편의 열린 난간을 �
 
 ## W6 미르관·나래관 공용동
 
-두 탑 사이 낮은 유리 공용동에 차양, 갈색 상층과 원기둥이 보인다. 세 지도 출입구에 실제 보행면부터 2.12m 높이의 유리문을 넣었다.
+북쪽의 낮고 짙은 유리 회랑과 반대편 남동쪽 현관을 구분했다. 남동면에 세로로 높은 유리 베이, 금속 창틀, 황갈색 문틀을 추가했다.
 
-| main | 현재 브랜치 | 실제 사진 · 부분 |
+| main | 현재 브랜치 | 실제 사진 · 외관 |
 | --- | --- | --- |
-| [![W6 미르관·나래관 공용동 main](img/258-main.webp)](img/258-main.webp) | [![W6 미르관·나래관 공용동 branch](img/258-branch.webp)](img/258-branch.webp) | [![W6 미르관·나래관 공용동 실제 사진](https://kds.kaist.ac.kr/resources/images/dorm/mr/room1.jpg)](https://kds.kaist.ac.kr/dormInfo/dormInfo.do?lang=ko) |
+| [![W6 미르관·나래관 공용동 main](img/258-main.webp)](img/258-main.webp) | [![W6 미르관·나래관 공용동 branch](img/258-branch.webp)](img/258-branch.webp) | [![W6 미르관·나래관 공용동 실제 사진](https://panorama.pstatic.net/image/cDvqmrtlhhJbotkOrDVRnw/512/T/f)](https://map.naver.com/p?p=cDvqmrtlhhJbotkOrDVRnw,160.6,9.4,43.0,Float) |
 
-[현재 브랜치 여섯 시점](views/258.webp) · [KAIST 생활관 사진](https://kds.kaist.ac.kr/dormInfo/dormInfo.do?lang=ko) · [지도 외곽선](https://www.openstreetmap.org/way/504247912)
+[거리뷰와 같은 방향으로 비교](street.md#b258) · [현재 브랜치 여섯 시점](views/258.webp) · [네이버 거리뷰](https://map.naver.com/p?p=cDvqmrtlhhJbotkOrDVRnw,160.6,9.4,43.0,Float) · [지도 외곽선](https://www.openstreetmap.org/way/504247912)
 
 ## W7 나눔관
 
@@ -250,13 +250,13 @@ B동은 주차장 방향의 닫힌 발코니와 반대편의 열린 난간을 �
 
 ## W9 노천극장
 
-객석 방향과 반원에 가까운 단·방사형 통로를 대조했다. 학생의 발과 허리 높이를 기준으로 통로를 두 디딤단으로 나눴다. 지형을 따르는 뒤쪽 단 수는 추정이다.
+도로에서는 나무가 객석을 가린다. KAIST 영문 핸드북의 높은 시점 사진에서는 방사형 통로와 녹지가 섞인 단이 보인다. 객석의 잔디·돌 앞단을 나누고 끝부분이 지형을 따라 내려가도록 수정했다. 정확한 단 수는 실측 자료가 없다.
 
 | main | 현재 브랜치 | 실제 사진 · 부분 |
 | --- | --- | --- |
 | [![W9 노천극장 main](img/36-main.webp)](img/36-main.webp) | [![W9 노천극장 branch](img/36-branch.webp)](img/36-branch.webp) | [![W9 노천극장 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=33)](https://www.kaist.ac.kr/site/map/index.html?mng_no=33) |
 
-[현재 브랜치 여섯 시점](views/36.webp) · [KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=33) · [지도 외곽선](https://www.openstreetmap.org/way/78058716)
+[거리뷰와 같은 방향으로 비교](street.md#b36) · [현재 브랜치 여섯 시점](views/36.webp) · [KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=33) · [지도 외곽선](https://www.openstreetmap.org/way/78058716)
 
 ## W9 노천극장 무대
 
@@ -290,13 +290,13 @@ B동은 주차장 방향의 닫힌 발코니와 반대편의 열린 난간을 �
 
 ## W12 서측기계실
 
-낮은 담장 안의 단층 설비동, 박공지붕과 안테나를 확인했다. 지면을 따르는 약 0.8m 담장, 2.17m 측문과 학생 높이를 비교했다. 안쪽 설비는 수목에 가린다.
+남쪽·남서쪽 두 거리뷰의 모서리 방위를 교차해 작은 건물의 위치를 보정했다. 남면의 파란 반원통 차양, 문 양옆의 좁은 통로와 분리된 두 창, 암적색 박공지붕을 반영했다.
 
-| main | 현재 브랜치 | 실제 사진 · 부분 |
+| main | 현재 브랜치 | 실제 사진 · 외관 |
 | --- | --- | --- |
-| [![W12 서측기계실 main](img/84-main.webp)](img/84-main.webp) | [![W12 서측기계실 branch](img/84-branch.webp)](img/84-branch.webp) | [![W12 서측기계실 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=78)](https://www.kaist.ac.kr/site/map/index.html?mng_no=78) |
+| [![W12 서측기계실 main](img/84-main.webp)](img/84-main.webp) | [![W12 서측기계실 branch](img/84-branch.webp)](img/84-branch.webp) | [![W12 서측기계실 실제 사진](https://panorama.pstatic.net/image/N1i9ntMVKR_eY6ih9ZqkPQ/512/T/b)](https://map.naver.com/p?p=N1i9ntMVKR_eY6ih9ZqkPQ,356.3,6.3,65.3,Float) |
 
-[현재 브랜치 여섯 시점](views/84.webp) · [KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=78) · [지도 외곽선](https://www.openstreetmap.org/way/223629135)
+[거리뷰와 같은 방향으로 비교](street.md#b84) · [현재 브랜치 여섯 시점](views/84.webp) · [네이버 거리뷰](https://map.naver.com/p?p=N1i9ntMVKR_eY6ih9ZqkPQ,356.3,6.3,65.3,Float) · [추가 참고 자료](https://www.kaist.ac.kr/site/map/index.html?mng_no=78) · [지도 외곽선](https://www.openstreetmap.org/way/223629135)
 
 ## W13 메타융합관
 
@@ -340,10 +340,10 @@ B동은 주차장 방향의 닫힌 발코니와 반대편의 열린 난간을 �
 
 ## 물탱크
 
-항공 영상으로 원형 탱크의 지름과 상부 평면을 대조했다. 게임상 5.25m 높이는 약 세 사람 키지만 수목에 가려 실제 측면 높이는 추정이다.
+지상에서는 수목에 가리지만, 2008년 헬기 다섯 지점에서 좁은 흰 축과 위로 벌어지는 탱크, 어두운 원형 윗면과 밝은 테두리를 식별했다. Esri 수직 항공사진에서도 같은 윗면이 보인다. 게임 높이 25.5m는 촬영각·지도 고도로 추정했으며 현재 측벽과 하부 출입부는 확인되지 않았다.
 
-| main | 현재 브랜치 | 실제 사진 · 항공 |
+| main | 현재 브랜치 | 실제 사진 · 부분 |
 | --- | --- | --- |
-| [![물탱크 main](img/27-main.webp)](img/27-main.webp) | [![물탱크 branch](img/27-branch.webp)](img/27-branch.webp) | [![물탱크 실제 사진](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=127.35689001560375%2C36.36932805180241%2C127.35825108359911%2C36.37043138531662&bboxSR=4326&imageSR=3857&format=jpg&size=512%2C512&f=image)](https://www.arcgis.com/apps/mapviewer/index.html?center=127.3575711,36.3698793&level=19&basemap=satellite) |
+| [![물탱크 main](img/27-main.webp)](img/27-main.webp) | [![물탱크 branch](img/27-branch.webp)](img/27-branch.webp) | [![물탱크 실제 사진](https://panorama.pstatic.net/image/uSGQQhaOsdXC9_ka51NyPQ/512/M/d/1/2)](https://map.naver.com/p?p=uSGQQhaOsdXC9_ka51NyPQ,78.65,-46.84,18,Float) |
 
-[현재 브랜치 여섯 시점](views/27.webp) · [Esri 항공사진](https://www.arcgis.com/apps/mapviewer/index.html?center=127.3575711,36.3698793&level=19&basemap=satellite) · [지도 외곽선](https://www.openstreetmap.org/way/78058682)
+[거리뷰와 같은 방향으로 비교](street.md#b27) · [현재 브랜치 여섯 시점](views/27.webp) · [네이버 항공 사선](https://map.naver.com/p?p=uSGQQhaOsdXC9_ka51NyPQ,78.65,-46.84,18,Float) · [추가 참고 자료](https://www.arcgis.com/apps/mapviewer/index.html?center=127.3575711,36.3698793&level=19&basemap=satellite) · [지도 외곽선](https://www.openstreetmap.org/way/78058682)

@@ -6,7 +6,7 @@
 
 각 건물에 연결한 여섯 시점은 윗줄 왼쪽부터 동·서·남, 아랫줄 왼쪽부터 북·상공·보행자 높이다.
 
-사진에서 주요 입면을 확인한 곳은 27개, 일부 면만 보이는 곳은 12개, 항공 윤곽으로 확인한 곳은 5개다. 실제 사진은 촬영 위치가 다를 수 있다.
+사진에서 주요 입면을 확인한 곳은 39개, 일부 면만 보이는 곳은 5개, 항공 윤곽으로 확인한 곳은 0개다. 실제 사진은 촬영 위치가 다를 수 있다.
 
 ## E1 KAIST 정문 경비실
 
@@ -20,33 +20,33 @@
 
 ## E2 산업경영학동
 
-회백색 연결부의 두 줄 창이 양옆 학과동보다 낮다. 출입층 인물 위로 첫 층간 턱이 지나며, 나무 뒤 하부는 전경에서 가려진다.
+주차장에서 보이는 두 층짜리 연결부의 짙은 회색 패널, 얇은 윗창과 넓은 하부 벽을 반영했다. 두 학과 건물 사이로 들어가는 반대쪽 저층은 가려진다.
 
 | main | 현재 브랜치 | 실제 사진 · 부분 |
 | --- | --- | --- |
-| [![E2 산업경영학동 main](img/319-main.webp)](img/319-main.webp) | [![E2 산업경영학동 branch](img/319-branch.webp)](img/319-branch.webp) | [![E2 산업경영학동 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=62)](https://www.kaist.ac.kr/site/map/index.html?mng_no=62) |
+| [![E2 산업경영학동 main](img/319-main.webp)](img/319-main.webp) | [![E2 산업경영학동 branch](img/319-branch.webp)](img/319-branch.webp) | [![E2 산업경영학동 실제 사진](https://panorama.pstatic.net/image/vqCPmgPnC7J3TUh-2T7bmg/512/T/l)](https://map.naver.com/p?p=vqCPmgPnC7J3TUh-2T7bmg,223.07,4.30,40.00,Float) |
 
-[현재 브랜치 여섯 시점](views/319.webp) · [KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=62) · [지도 외곽선](https://www.openstreetmap.org/way/543300590)
+[거리뷰와 같은 방향으로 비교](street.md#b319) · [현재 브랜치 여섯 시점](views/319.webp) · [네이버 거리뷰](https://map.naver.com/p?p=vqCPmgPnC7J3TUh-2T7bmg,223.07,4.30,40.00,Float) · [추가 참고 자료](https://www.kaist.ac.kr/site/map/index.html?mng_no=62) · [지도 외곽선](https://www.openstreetmap.org/way/543300590)
 
 ## E2-1 지식서비스공학과
 
-남측에서 긴 창 세 줄과 층간 돌출 벽체가 보인다. 남단 보행로와 외벽 비율을 봤고, 주출입구의 세부 창짝은 사진에서 분간하기 어렵다.
+북쪽 주차장과 남쪽 잔디 쪽에서 흰 날개의 지상층과 위 세 창열을 확인해 기존 세 줄을 네 줄로 고쳤다. 남측 차양과 층별로 들어간 창틀을 분리했다.
 
-| main | 현재 브랜치 | 실제 사진 · 부분 |
+| main | 현재 브랜치 | 실제 사진 · 외관 |
 | --- | --- | --- |
-| [![E2-1 지식서비스공학과 main](img/320-main.webp)](img/320-main.webp) | [![E2-1 지식서비스공학과 branch](img/320-branch.webp)](img/320-branch.webp) | [![E2-1 지식서비스공학과 실제 사진](https://panorama.pstatic.net/image/k2GlFhrNDN5dtPMXAj16Rw/512/T/f)](https://map.naver.com/p?c=17.00,0,0,0,dh&p=k2GlFhrNDN5dtPMXAj16Rw,355,8,80,Float) |
+| [![E2-1 지식서비스공학과 main](img/320-main.webp)](img/320-main.webp) | [![E2-1 지식서비스공학과 branch](img/320-branch.webp)](img/320-branch.webp) | [![E2-1 지식서비스공학과 실제 사진](https://panorama.pstatic.net/image/5JwXmwbb83KmiIqxLWmZMw/512/T/b)](https://map.naver.com/p?p=5JwXmwbb83KmiIqxLWmZMw,185.40,4.28,42.30,Float) |
 
-[현재 브랜치 여섯 시점](views/320.webp) · [네이버 거리뷰](https://map.naver.com/p?c=17.00,0,0,0,dh&p=k2GlFhrNDN5dtPMXAj16Rw,355,8,80,Float) · [지도 외곽선](https://www.openstreetmap.org/way/543300592)
+[거리뷰와 같은 방향으로 비교](street.md#b320) · [현재 브랜치 여섯 시점](views/320.webp) · [네이버 거리뷰](https://map.naver.com/p?p=5JwXmwbb83KmiIqxLWmZMw,185.40,4.28,42.30,Float) · [지도 외곽선](https://www.openstreetmap.org/way/543300592)
 
 ## E2-2 산업및시스템공학과
 
-북서 날개는 네 줄의 긴 창이 이웃한 낮은 연결부 위로 올라온다. 보행자 높이는 첫 줄 하단과 상단 사이이며 학과 독립 정면 사진은 부족하다.
+북동단의 낮은 회색 두 층을 앞으로 빼고 흰 상층을 뒤로 물렸다. 잔디 쪽에는 네 행의 창과 짙은 수직 계단실을 배치했다.
 
-| main | 현재 브랜치 | 실제 사진 · 부분 |
+| main | 현재 브랜치 | 실제 사진 · 외관 |
 | --- | --- | --- |
-| [![E2-2 산업및시스템공학과 main](img/14-main.webp)](img/14-main.webp) | [![E2-2 산업및시스템공학과 branch](img/14-branch.webp)](img/14-branch.webp) | [![E2-2 산업및시스템공학과 실제 사진](https://panorama.pstatic.net/image/rfkpXEjjGSefj8pN2itrPQ/512/T/l)](https://map.naver.com/p?c=17.00,0,0,0,dh&p=rfkpXEjjGSefj8pN2itrPQ,230,8,80,Float) |
+| [![E2-2 산업및시스템공학과 main](img/14-main.webp)](img/14-main.webp) | [![E2-2 산업및시스템공학과 branch](img/14-branch.webp)](img/14-branch.webp) | [![E2-2 산업및시스템공학과 실제 사진](https://panorama.pstatic.net/image/vqCPmgPnC7J3TUh-2T7bmg/512/T/l)](https://map.naver.com/p?p=vqCPmgPnC7J3TUh-2T7bmg,244.19,2.43,40.00,Float) |
 
-[현재 브랜치 여섯 시점](views/14.webp) · [네이버 거리뷰](https://map.naver.com/p?c=17.00,0,0,0,dh&p=rfkpXEjjGSefj8pN2itrPQ,230,8,80,Float)
+[거리뷰와 같은 방향으로 비교](street.md#b14) · [현재 브랜치 여섯 시점](views/14.webp) · [네이버 거리뷰](https://map.naver.com/p?p=vqCPmgPnC7J3TUh-2T7bmg,244.19,2.43,40.00,Float)
 
 ## E3 정보전자공학동
 
@@ -110,43 +110,43 @@
 
 ## E3 북측 연결부
 
-북쪽 두 날개 사이 짧은 연결부의 지붕 윤곽을 항공에서 확인했다. 게임은 두 층으로 만들었고 서 있는 학생과 창 높이를 비교했다. 정확한 층수와 창 배치는 항공으로 확인할 수 없다.
+두 건물 사이 보행 진입면의 갈색 문틀과 회색 벽 안 유리 출입문을 확인했다. 거리뷰 광선이 닿는 벽에 출입문을 옮겼다. 뒤편과 이웃 돌출부의 경계는 가려진다.
 
-| main | 현재 브랜치 | 실제 사진 · 항공 |
+| main | 현재 브랜치 | 실제 사진 · 부분 |
 | --- | --- | --- |
-| [![E3 북측 연결부 main](img/322-main.webp)](img/322-main.webp) | [![E3 북측 연결부 branch](img/322-branch.webp)](img/322-branch.webp) | [![E3 북측 연결부 실제 사진](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=127.36448189%2C36.36851412%2C127.36490582%2C36.36885778&bboxSR=4326&imageSR=3857&format=jpg&size=140%2C140&f=image)](https://www.arcgis.com/apps/mapviewer/index.html?center=127.3646939,36.3686859&level=19&basemap=satellite) |
+| [![E3 북측 연결부 main](img/322-main.webp)](img/322-main.webp) | [![E3 북측 연결부 branch](img/322-branch.webp)](img/322-branch.webp) | [![E3 북측 연결부 실제 사진](https://panorama.pstatic.net/image/PTrgRflx-wUPaJc13AUXiA/512/T/r)](https://map.naver.com/p?p=PTrgRflx-wUPaJc13AUXiA,147.98,1.73,40.00,Float) |
 
-[현재 브랜치 여섯 시점](views/322.webp) · [Esri 항공사진](https://www.arcgis.com/apps/mapviewer/index.html?center=127.3646939,36.3686859&level=19&basemap=satellite) · [지도 외곽선](https://www.openstreetmap.org/way/543304600)
+[거리뷰와 같은 방향으로 비교](street.md#b322) · [현재 브랜치 여섯 시점](views/322.webp) · [네이버 거리뷰](https://map.naver.com/p?p=PTrgRflx-wUPaJc13AUXiA,147.98,1.73,40.00,Float) · [추가 참고 자료](https://www.arcgis.com/apps/mapviewer/index.html?center=127.3646939,36.3686859&level=19&basemap=satellite) · [지도 외곽선](https://www.openstreetmap.org/way/543304600)
 
 ## E3 연구동 사이 연결부
 
-꺾인 연결부가 장변 연구동 두 곳과 만나는 위치를 항공으로 확인했다. 게임에서는 세 층의 가로 창이 대략 3.9m 간격이다. 연결부만 찍은 입면 사진은 확보하지 못했다.
+밝은 연구동 사이에 들어간 3층 짙은 회색 벽, 분리된 창과 지상 문을 반영했다. 마주 붙은 반대쪽 구획은 도로에서 보이지 않는다.
 
-| main | 현재 브랜치 | 실제 사진 · 항공 |
+| main | 현재 브랜치 | 실제 사진 · 부분 |
 | --- | --- | --- |
-| [![E3 연구동 사이 연결부 main](img/325-main.webp)](img/325-main.webp) | [![E3 연구동 사이 연결부 branch](img/325-branch.webp)](img/325-branch.webp) | [![E3 연구동 사이 연결부 실제 사진](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=127.36508970%2C36.36859942%2C127.36569366%2C36.36908901&bboxSR=4326&imageSR=3857&format=jpg&size=200%2C200&f=image)](https://www.arcgis.com/apps/mapviewer/index.html?center=127.3653917,36.3688442&level=19&basemap=satellite) |
+| [![E3 연구동 사이 연결부 main](img/325-main.webp)](img/325-main.webp) | [![E3 연구동 사이 연결부 branch](img/325-branch.webp)](img/325-branch.webp) | [![E3 연구동 사이 연결부 실제 사진](https://panorama.pstatic.net/image/jrVWf7xdzudlNHMWeBlg4Q/512/T/r)](https://map.naver.com/p?p=jrVWf7xdzudlNHMWeBlg4Q,171.26,4.88,40.00,Float) |
 
-[현재 브랜치 여섯 시점](views/325.webp) · [Esri 항공사진](https://www.arcgis.com/apps/mapviewer/index.html?center=127.3653917,36.3688442&level=19&basemap=satellite) · [지도 외곽선](https://www.openstreetmap.org/way/543304603)
+[거리뷰와 같은 방향으로 비교](street.md#b325) · [현재 브랜치 여섯 시점](views/325.webp) · [네이버 거리뷰](https://map.naver.com/p?p=jrVWf7xdzudlNHMWeBlg4Q,171.26,4.88,40.00,Float) · [추가 참고 자료](https://www.arcgis.com/apps/mapviewer/index.html?center=127.3653917,36.3688442&level=19&basemap=satellite) · [지도 외곽선](https://www.openstreetmap.org/way/543304603)
 
 ## E3 동측 연결동
 
-동쪽 연결부의 긴 직선 구간과 꺾이는 지붕을 대조했다. 학생 옆 가로창은 한 층씩 구분된다. 출입구, 창 개수, 창틀은 항공 해상도로 판별할 수 없다.
+동쪽 주차장에서 낮은 연결부 위 유리 채광지붕과 옆의 흰 단부를 확인해 세 층 높이의 평지붕을 낮췄다. 나무에 가린 하부의 정확한 층수와 뒤편 창은 미확인이다.
 
-| main | 현재 브랜치 | 실제 사진 · 항공 |
+| main | 현재 브랜치 | 실제 사진 · 부분 |
 | --- | --- | --- |
-| [![E3 동측 연결동 main](img/327-main.webp)](img/327-main.webp) | [![E3 동측 연결동 branch](img/327-branch.webp)](img/327-branch.webp) | [![E3 동측 연결동 실제 사진](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=127.36540320%2C36.36817662%2C127.36608859%2C36.36873223&bboxSR=4326&imageSR=3857&format=jpg&size=227%2C227&f=image)](https://www.arcgis.com/apps/mapviewer/index.html?center=127.3657459,36.3684544&level=19&basemap=satellite) |
+| [![E3 동측 연결동 main](img/327-main.webp)](img/327-main.webp) | [![E3 동측 연결동 branch](img/327-branch.webp)](img/327-branch.webp) | [![E3 동측 연결동 실제 사진](https://panorama.pstatic.net/image/_sMc9pcz171hHwv62WAijg/512/T/f)](https://map.naver.com/p?p=_sMc9pcz171hHwv62WAijg,258.02,3.54,40.00,Float) |
 
-[현재 브랜치 여섯 시점](views/327.webp) · [Esri 항공사진](https://www.arcgis.com/apps/mapviewer/index.html?center=127.3657459,36.3684544&level=19&basemap=satellite) · [지도 외곽선](https://www.openstreetmap.org/way/543304606)
+[거리뷰와 같은 방향으로 비교](street.md#b327) · [현재 브랜치 여섯 시점](views/327.webp) · [네이버 거리뷰](https://map.naver.com/p?p=_sMc9pcz171hHwv62WAijg,258.02,3.54,40.00,Float) · [추가 참고 자료](https://www.arcgis.com/apps/mapviewer/index.html?center=127.3657459,36.3684544&level=19&basemap=satellite) · [지도 외곽선](https://www.openstreetmap.org/way/543304606)
 
 ## E3 북측 별동
 
-정보전자공학동 북측 긴 날개의 지붕과 인접 날개의 접합 위치를 확인했다. 게임의 7층은 약 3.8m씩 나뉜다. 항공 사진만으로 북측 개별 창과 층고는 확인할 수 없다.
+두 계단실의 짙은 수직 띠와 엇갈린 슬릿, 그 사이 돌출된 층별 차양을 만들었다. 밝은 박공 없는 단부에는 좁은 세로창을 쌍으로 냈다.
 
-| main | 현재 브랜치 | 실제 사진 · 항공 |
+| main | 현재 브랜치 | 실제 사진 · 외관 |
 | --- | --- | --- |
-| [![E3 북측 별동 main](img/323-main.webp)](img/323-main.webp) | [![E3 북측 별동 branch](img/323-branch.webp)](img/323-branch.webp) | [![E3 북측 별동 실제 사진](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=127.36450696%2C36.36843406%2C127.36561260%2C36.36933033&bboxSR=4326&imageSR=3857&format=jpg&size=367%2C367&f=image)](https://www.arcgis.com/apps/mapviewer/index.html?center=127.3650598,36.3688822&level=19&basemap=satellite) |
+| [![E3 북측 별동 main](img/323-main.webp)](img/323-main.webp) | [![E3 북측 별동 branch](img/323-branch.webp)](img/323-branch.webp) | [![E3 북측 별동 실제 사진](https://panorama.pstatic.net/image/UPW2MN95eex9B0eHp3nDuw/512/T/r)](https://map.naver.com/p?p=UPW2MN95eex9B0eHp3nDuw,156.97,8.64,96.00,Float) |
 
-[현재 브랜치 여섯 시점](views/323.webp) · [Esri 항공사진](https://www.arcgis.com/apps/mapviewer/index.html?center=127.3650598,36.3688822&level=19&basemap=satellite) · [지도 외곽선](https://www.openstreetmap.org/way/543304601)
+[거리뷰와 같은 방향으로 비교](street.md#b323) · [현재 브랜치 여섯 시점](views/323.webp) · [네이버 거리뷰](https://map.naver.com/p?p=UPW2MN95eex9B0eHp3nDuw,156.97,8.64,96.00,Float) · [추가 참고 자료](https://www.arcgis.com/apps/mapviewer/index.html?center=127.3650598,36.3688822&level=19&basemap=satellite) · [지도 외곽선](https://www.openstreetmap.org/way/543304601)
 
 ## E4 홍&박 KI빌딩
 
@@ -170,53 +170,53 @@
 
 ## E6 자연과학동
 
-2022년 개수 후 테라코타와 회색 원형 코어의 접합을 따랐다. 공용 보행로와 만나는 동쪽 1층 문을 지면에 맞춰 2.18m 유리문이 묻히던 위치를 보정했다. 자료는 여러 날개를 함께 담은 전경이다.
+서쪽 잔디와 동쪽 주차장에서 확인한 은회색 세 층의 연결부, 곡면 창띠와 그보다 높은 둥근 코어를 반영했다.
 
-| main | 현재 브랜치 | 실제 사진 · 부분 |
+| main | 현재 브랜치 | 실제 사진 · 외관 |
 | --- | --- | --- |
-| [![E6 자연과학동 main](img/83-main.webp)](img/83-main.webp) | [![E6 자연과학동 branch](img/83-branch.webp)](img/83-branch.webp) | [![E6 자연과학동 실제 사진](https://panorama.pstatic.net/image/txbjV5-DtZFiOkFSoOGMcg/512/T/l)](https://map.naver.com/p?c=17.00,0,0,0,dh&p=txbjV5-DtZFiOkFSoOGMcg,321,8,80,Float) |
+| [![E6 자연과학동 main](img/83-main.webp)](img/83-main.webp) | [![E6 자연과학동 branch](img/83-branch.webp)](img/83-branch.webp) | [![E6 자연과학동 실제 사진](https://panorama.pstatic.net/image/vR_V8rqlV6ChoZ_mDphCEw/512/T/l)](https://map.naver.com/p?p=vR_V8rqlV6ChoZ_mDphCEw,296.42,2.96,40.00,Float) |
 
-[현재 브랜치 여섯 시점](views/83.webp) · [네이버 거리뷰](https://map.naver.com/p?c=17.00,0,0,0,dh&p=txbjV5-DtZFiOkFSoOGMcg,321,8,80,Float) · [추가 참고 자료](https://mathsci.kaist.ac.kr/newsletter/wp-content/uploads/2022/06/15%ED%98%B8-2022%EB%85%84-5%EC%9B%94-%ED%99%88%ED%8E%98%EC%9D%B4%EC%A7%80-%EC%97%85%EB%A1%9C%EB%93%9C%EC%9A%A9.pdf) · [지도 외곽선](https://www.openstreetmap.org/way/223624108)
+[거리뷰와 같은 방향으로 비교](street.md#b83) · [현재 브랜치 여섯 시점](views/83.webp) · [네이버 거리뷰](https://map.naver.com/p?p=vR_V8rqlV6ChoZ_mDphCEw,296.42,2.96,40.00,Float) · [추가 참고 자료](https://mathsci.kaist.ac.kr/newsletter/wp-content/uploads/2022/06/15%ED%98%B8-2022%EB%85%84-5%EC%9B%94-%ED%99%88%ED%8E%98%EC%9D%B4%EC%A7%80-%EC%97%85%EB%A1%9C%EB%93%9C%EC%9A%A9.pdf) · [지도 외곽선](https://www.openstreetmap.org/way/223624108)
 
 ## E6-1 수리과학과
 
-남측 3층 테라코타 벽에서 학과 문 위치에 낮은 석재 현관과 2.18m 쌍문을 놓았다. 전체 색은 개수 후 자료, 현관 비율은 이전 학교 사진을 기준으로 했다.
+남쪽 현관 차양을 실사진의 폭으로 넓히고 어두운 처마와 기둥으로 바꿨다. 3층 벽면에는 폭이 다른 창들이 묶여 있다.
 
-| main | 현재 브랜치 | 실제 사진 · 부분 |
+| main | 현재 브랜치 | 실제 사진 · 외관 |
 | --- | --- | --- |
-| [![E6-1 수리과학과 main](img/16-main.webp)](img/16-main.webp) | [![E6-1 수리과학과 branch](img/16-branch.webp)](img/16-branch.webp) | [![E6-1 수리과학과 실제 사진](https://panorama.pstatic.net/image/iPHiQjA7pE3O0K8vs_Pm0w/512/T/l)](https://map.naver.com/p?c=17.00,0,0,0,dh&p=iPHiQjA7pE3O0K8vs_Pm0w,9,8,80,Float) |
+| [![E6-1 수리과학과 main](img/16-main.webp)](img/16-main.webp) | [![E6-1 수리과학과 branch](img/16-branch.webp)](img/16-branch.webp) | [![E6-1 수리과학과 실제 사진](https://panorama.pstatic.net/image/iPHiQjA7pE3O0K8vs_Pm0w/512/T/l)](https://map.naver.com/p?p=iPHiQjA7pE3O0K8vs_Pm0w,10.49,6.04,96.00,Float) |
 
-[현재 브랜치 여섯 시점](views/16.webp) · [네이버 거리뷰](https://map.naver.com/p?c=17.00,0,0,0,dh&p=iPHiQjA7pE3O0K8vs_Pm0w,9,8,80,Float) · [추가 참고 자료](https://mathsci.kaist.ac.kr/newsletter/wp-content/uploads/2022/06/15%ED%98%B8-2022%EB%85%84-5%EC%9B%94-%ED%99%88%ED%8E%98%EC%9D%B4%EC%A7%80-%EC%97%85%EB%A1%9C%EB%93%9C%EC%9A%A9.pdf) · [지도 외곽선](https://www.openstreetmap.org/way/49931562)
+[거리뷰와 같은 방향으로 비교](street.md#b16) · [현재 브랜치 여섯 시점](views/16.webp) · [네이버 거리뷰](https://map.naver.com/p?p=iPHiQjA7pE3O0K8vs_Pm0w,10.49,6.04,96.00,Float) · [추가 참고 자료](https://mathsci.kaist.ac.kr/newsletter/wp-content/uploads/2022/06/15%ED%98%B8-2022%EB%85%84-5%EC%9B%94-%ED%99%88%ED%8E%98%EC%9D%B4%EC%A7%80-%EC%97%85%EB%A1%9C%EB%93%9C%EC%9A%A9.pdf) · [지도 외곽선](https://www.openstreetmap.org/way/49931562)
 
 ## E6-2 물리학과
 
-서쪽 짙은 원형 계단실 옆 문의 두 짝이 보이도록 계단실이 문에 겹친 부분을 바로잡았다. 근거리에서 학생과 출입문 높이, 리모델링한 4층 붉은 창열을 확인했다.
+어두운 지상층 위에 적갈색 네 창열이 올라간다. 기존 네 층에서 지상층을 분리하고 층마다 넓은 창과 작은 창을 섞었다. 계단탑에는 긴 수직창을 냈다.
 
-| main | 현재 브랜치 | 실제 사진 · 부분 |
+| main | 현재 브랜치 | 실제 사진 · 외관 |
 | --- | --- | --- |
-| [![E6-2 물리학과 main](img/47-main.webp)](img/47-main.webp) | [![E6-2 물리학과 branch](img/47-branch.webp)](img/47-branch.webp) | [![E6-2 물리학과 실제 사진](https://panorama.pstatic.net/image/RKWwGUNMabqfn77UYWrOLw/512/T/l)](https://map.naver.com/p?c=17.00,0,0,0,dh&p=RKWwGUNMabqfn77UYWrOLw,57,8,80,Float) |
+| [![E6-2 물리학과 main](img/47-main.webp)](img/47-main.webp) | [![E6-2 물리학과 branch](img/47-branch.webp)](img/47-branch.webp) | [![E6-2 물리학과 실제 사진](https://panorama.pstatic.net/image/CMvo0GZPza9Oho9txpIHYg/512/T/l)](https://map.naver.com/p?p=CMvo0GZPza9Oho9txpIHYg,31.30,4.90,89.39,Float) |
 
-[현재 브랜치 여섯 시점](views/47.webp) · [네이버 거리뷰](https://map.naver.com/p?c=17.00,0,0,0,dh&p=RKWwGUNMabqfn77UYWrOLw,57,8,80,Float) · [지도 외곽선](https://www.openstreetmap.org/way/78058730)
+[거리뷰와 같은 방향으로 비교](street.md#b47) · [현재 브랜치 여섯 시점](views/47.webp) · [네이버 거리뷰](https://map.naver.com/p?p=CMvo0GZPza9Oho9txpIHYg,31.30,4.90,89.39,Float) · [지도 외곽선](https://www.openstreetmap.org/way/78058730)
 
 ## E6-3 생명과학과
 
-생명과학과 동쪽 OSM 문 위치에 2.18m 쌍문을 두고 4층 외장과 계단 코어를 대조했다. 리모델링 후 문틀 색과 손잡이 모양은 사진에서 명료하지 않다.
+주차장을 향한 적갈색 네 창열 아래 어두운 지상층을 복원했다. 가운데 좁은 수직 줄과 끝 계단실을 구별했다. 반대편의 가까운 거리뷰는 리모델링 전 촬영본이다.
 
 | main | 현재 브랜치 | 실제 사진 · 부분 |
 | --- | --- | --- |
-| [![E6-3 생명과학과 main](img/46-main.webp)](img/46-main.webp) | [![E6-3 생명과학과 branch](img/46-branch.webp)](img/46-branch.webp) | [![E6-3 생명과학과 실제 사진](https://panorama.pstatic.net/image/vR_V8rqlV6ChoZ_mDphCEw/512/T/l)](https://map.naver.com/p?c=17.00,0,0,0,dh&p=vR_V8rqlV6ChoZ_mDphCEw,332,8,80,Float) |
+| [![E6-3 생명과학과 main](img/46-main.webp)](img/46-main.webp) | [![E6-3 생명과학과 branch](img/46-branch.webp)](img/46-branch.webp) | [![E6-3 생명과학과 실제 사진](https://panorama.pstatic.net/image/epl2s52xJukJVNaZ9PSt5g/512/T/l)](https://map.naver.com/p?p=epl2s52xJukJVNaZ9PSt5g,346.94,2.87,60.53,Float) |
 
-[현재 브랜치 여섯 시점](views/46.webp) · [네이버 거리뷰](https://map.naver.com/p?c=17.00,0,0,0,dh&p=vR_V8rqlV6ChoZ_mDphCEw,332,8,80,Float) · [지도 외곽선](https://www.openstreetmap.org/way/78058729)
+[거리뷰와 같은 방향으로 비교](street.md#b46) · [현재 브랜치 여섯 시점](views/46.webp) · [네이버 거리뷰](https://map.naver.com/p?p=epl2s52xJukJVNaZ9PSt5g,346.94,2.87,60.53,Float) · [지도 외곽선](https://www.openstreetmap.org/way/78058729)
 
 ## E6-4 화학과
 
-11월 서쪽 통로는 유리 연결동 밑으로 걸어가는 구조다. 부속동 506과 문 지면을 맞춰 학생 위로 필로티가 보인다. 학교 옛 사진의 별도 박공형 통로 위치는 확인되지 않는다.
+북쪽 입면에 네 줄의 붉은 창 아래 지상층을 드러내고 긴 면 한가운데의 짙은 줄과 폭이 다른 창들을 구분했다. 서편 연결동의 보행 통로는 유지했다.
 
-| main | 현재 브랜치 | 실제 사진 · 부분 |
+| main | 현재 브랜치 | 실제 사진 · 외관 |
 | --- | --- | --- |
-| [![E6-4 화학과 main](img/48-main.webp)](img/48-main.webp) | [![E6-4 화학과 branch](img/48-branch.webp)](img/48-branch.webp) | [![E6-4 화학과 실제 사진](https://panorama.pstatic.net/image/ldSUrvpB1oPzh1g5zi2vcw/512/T/r)](https://map.naver.com/p?p=ldSUrvpB1oPzh1g5zi2vcw,178.2,-2.1,42.4,Float) |
+| [![E6-4 화학과 main](img/48-main.webp)](img/48-main.webp) | [![E6-4 화학과 branch](img/48-branch.webp)](img/48-branch.webp) | [![E6-4 화학과 실제 사진](https://panorama.pstatic.net/image/Q5JvMjQVmXUtTuABRrJD7g/512/T/b)](https://map.naver.com/p?p=Q5JvMjQVmXUtTuABRrJD7g,203.14,2.29,73.13,Float) |
 
-[현재 브랜치 여섯 시점](views/48.webp) · [네이버 거리뷰](https://map.naver.com/p?p=ldSUrvpB1oPzh1g5zi2vcw,178.2,-2.1,42.4,Float) · [지도 외곽선](https://www.openstreetmap.org/way/78058731)
+[거리뷰와 같은 방향으로 비교](street.md#b48) · [현재 브랜치 여섯 시점](views/48.webp) · [네이버 거리뷰](https://map.naver.com/p?p=Q5JvMjQVmXUtTuABRrJD7g,203.14,2.29,73.13,Float) · [지도 외곽선](https://www.openstreetmap.org/way/78058731)
 
 ## E6-5 궁리실험관
 
@@ -230,13 +230,13 @@
 
 ## E6-6 기초과학동
 
-북쪽 거리뷰의 은빛 세로 핀, 반대편 화학과 전경의 파란 가로 차양과 동쪽 분홍 석재 벽의 세로 틈을 구분했다. 사진에 잘린 뒤편 하부와 루버 단면은 추정했다.
+세로 루버를 북·서측의 층별 띠로 끊고 하부 설비벽에는 슬릿과 주차장 입구를 분리했다. 남측의 푸른 가로 차양 아래에는 벽이 들어간 포치와 기둥이 있다.
 
-| main | 현재 브랜치 | 실제 사진 · 부분 |
+| main | 현재 브랜치 | 실제 사진 · 외관 |
 | --- | --- | --- |
-| [![E6-6 기초과학동 main](img/170-main.webp)](img/170-main.webp) | [![E6-6 기초과학동 branch](img/170-branch.webp)](img/170-branch.webp) | [![E6-6 기초과학동 실제 사진](https://chem.kaist.ac.kr/public/images/sub/sub01/campusmap/building/img02.jpg)](https://chem.kaist.ac.kr/map) |
+| [![E6-6 기초과학동 main](img/170-main.webp)](img/170-main.webp) | [![E6-6 기초과학동 branch](img/170-branch.webp)](img/170-branch.webp) | [![E6-6 기초과학동 실제 사진](https://panorama.pstatic.net/image/Gmb7YcjSITjucu4fggCoeg/512/T/f)](https://map.naver.com/p?p=Gmb7YcjSITjucu4fggCoeg,89.79,2.86,40.00,Float) |
 
-[현재 브랜치 여섯 시점](views/170.webp) · [KAIST 화학과 사진](https://chem.kaist.ac.kr/map) · [지도 외곽선](https://www.openstreetmap.org/way/476920766)
+[거리뷰와 같은 방향으로 비교](street.md#b170) · [현재 브랜치 여섯 시점](views/170.webp) · [네이버 거리뷰](https://map.naver.com/p?p=Gmb7YcjSITjucu4fggCoeg,89.79,2.86,40.00,Float) · [지도 외곽선](https://www.openstreetmap.org/way/476920766)
 
 ## E7 의과학연구센터
 
@@ -250,7 +250,7 @@
 
 ## E8 세종관
 
-반복되는 박공 지붕과 도머 아래에 생활실별 창이 놓인다. 보행자와 1층 창턱을 비교했다. 잎에 가려진 뒤편 도머의 수와 간격은 근사치다.
+양쪽 생활관의 경사 지붕과 도머는 이어지지만 가운데 마당은 낮은 채광 지붕 아래로 열린다. 510번 부속동을 바라보는 거리뷰에서 이 통로와 뒤쪽 유리 출입문을 확인했다.
 
 | main | 현재 브랜치 | 실제 사진 · 외관 |
 | --- | --- | --- |
@@ -280,13 +280,13 @@
 
 ## E10 부속 창고
 
-L자 작은 창고 전면의 낮은 문 두 개와 각 문 위 작은 차양이 거리뷰에 함께 나온다. 근거리에서 문·사람·상층 작은 창의 상대 크기를 확인했다.
+L자 창고의 두 날개에 낮은 박공지붕을 씌웠다. 주차장 면의 작은 상층 창, 층 사이 세로창, 설비문 차양과 수평 골판 외장을 구분했다.
 
-| main | 현재 브랜치 | 실제 사진 · 부분 |
+| main | 현재 브랜치 | 실제 사진 · 외관 |
 | --- | --- | --- |
-| [![E10 부속 창고 main](img/514-main.webp)](img/514-main.webp) | [![E10 부속 창고 branch](img/514-branch.webp)](img/514-branch.webp) | [![E10 부속 창고 실제 사진](https://panorama.pstatic.net/image/UBB2cMg7KSTf4w3P-3LnLw/512/T/r)](https://map.naver.com/p?c=17.00,0,0,0,dh&p=UBB2cMg7KSTf4w3P-3LnLw,38,8,80,Float) |
+| [![E10 부속 창고 main](img/514-main.webp)](img/514-main.webp) | [![E10 부속 창고 branch](img/514-branch.webp)](img/514-branch.webp) | [![E10 부속 창고 실제 사진](https://panorama.pstatic.net/image/ejF0CleUvpB5RM73WMn6LQ/512/T/b)](https://map.naver.com/p?p=ejF0CleUvpB5RM73WMn6LQ,79.13,1.62,54.52,Float) |
 
-[현재 브랜치 여섯 시점](views/514.webp) · [네이버 거리뷰](https://map.naver.com/p?c=17.00,0,0,0,dh&p=UBB2cMg7KSTf4w3P-3LnLw,38,8,80,Float) · [지도 외곽선](https://www.openstreetmap.org/way/1525077033)
+[거리뷰와 같은 방향으로 비교](street.md#b514) · [현재 브랜치 여섯 시점](views/514.webp) · [네이버 거리뷰](https://map.naver.com/p?p=ejF0CleUvpB5RM73WMn6LQ,79.13,1.62,54.52,Float) · [지도 외곽선](https://www.openstreetmap.org/way/1525077033)
 
 ## E11 창의학습관
 
@@ -300,13 +300,13 @@ L자 작은 창고 전면의 낮은 문 두 개와 각 문 위 작은 차양이 
 
 ## E12 중앙기계실
 
-하단의 어두운 벽, 슬릿창, 흰 가로 띠가 거리뷰에서 보인다. 창 높은 부분과 굴뚝 옆 저층 몸체를 사람과 비교했다. 사진에는 옥상 전체가 보이지 않는다.
+지붕까지 흰 벽, 하부 짙은 벽돌, 가느다란 중간 창띠로 바꿨다. 세 거리뷰에서 굴뚝 위치를 교차 확인하고 기둥·다각형 확장부·붉은 꼭대기를 분리했다.
 
-| main | 현재 브랜치 | 실제 사진 · 부분 |
+| main | 현재 브랜치 | 실제 사진 · 외관 |
 | --- | --- | --- |
-| [![E12 중앙기계실 main](img/52-main.webp)](img/52-main.webp) | [![E12 중앙기계실 branch](img/52-branch.webp)](img/52-branch.webp) | [![E12 중앙기계실 실제 사진](https://panorama.pstatic.net/image/efZ9MznKVRB81DnrCvm42w/512/T/l)](https://map.naver.com/p?c=17.00,0,0,0,dh&p=efZ9MznKVRB81DnrCvm42w,135,8,80,Float) |
+| [![E12 중앙기계실 main](img/52-main.webp)](img/52-main.webp) | [![E12 중앙기계실 branch](img/52-branch.webp)](img/52-branch.webp) | [![E12 중앙기계실 실제 사진](https://panorama.pstatic.net/image/ec6lF0AdhdefLrLqpBb2Wg/512/T/f)](https://map.naver.com/p?p=ec6lF0AdhdefLrLqpBb2Wg,24.39,0.87,66.90,Float) |
 
-[현재 브랜치 여섯 시점](views/52.webp) · [네이버 거리뷰](https://map.naver.com/p?c=17.00,0,0,0,dh&p=efZ9MznKVRB81DnrCvm42w,135,8,80,Float) · [지도 외곽선](https://www.openstreetmap.org/way/78058735)
+[거리뷰와 같은 방향으로 비교](street.md#b52) · [현재 브랜치 여섯 시점](views/52.webp) · [네이버 거리뷰](https://map.naver.com/p?p=ec6lF0AdhdefLrLqpBb2Wg,24.39,0.87,66.90,Float) · [지도 외곽선](https://www.openstreetmap.org/way/78058735)
 
 ## E13 인공위성연구센터
 
@@ -430,20 +430,20 @@ L자 작은 창고 전면의 낮은 문 두 개와 각 문 위 작은 차양이 
 
 ## 캘리포니아 베이커리&카페
 
-궁리실험관 저층 연결동 아래 쇼윈도 두 칸과 붉은 간판 띠를 학교 점포 사진에서 확인했다. 상층 아랫면을 점포 기준 약 4.1m에 놓아 간판이 가려지던 부분을 바로잡았다. 현재 입점 상호는 미확인이다.
+2026년 11월 두 방향에서 연결동 아래 점포 간판과 쇼윈도 두 구역의 위치를 다시 확인했다. 붉은 테두리 안 영문 상호와 흰 기둥 사이 창 분할을 반영했다.
 
-| main | 현재 브랜치 | 실제 사진 · 부분 |
+| main | 현재 브랜치 | 실제 사진 · 외관 |
 | --- | --- | --- |
-| [![캘리포니아 베이커리&카페 main](img/505-main.webp)](img/505-main.webp) | [![캘리포니아 베이커리&카페 branch](img/505-branch.webp)](img/505-branch.webp) | [![캘리포니아 베이커리&카페 실제 사진](https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&func_gbn_cd=locate&atch=atch_img&mng_no=381)](https://www.kaist.ac.kr/site/map/index.html?mng_no=381) |
+| [![캘리포니아 베이커리&카페 main](img/505-main.webp)](img/505-main.webp) | [![캘리포니아 베이커리&카페 branch](img/505-branch.webp)](img/505-branch.webp) | [![캘리포니아 베이커리&카페 실제 사진](https://panorama.pstatic.net/image/ZH2ELBHd-anwIpvMIVQDFg/512/T/l)](https://map.naver.com/p?p=ZH2ELBHd-anwIpvMIVQDFg,93.86,1.26,40.00,Float) |
 
-[현재 브랜치 여섯 시점](views/505.webp) · [KAIST 공식 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=381) · [지도 외곽선](https://www.openstreetmap.org/way/1524702805)
+[거리뷰와 같은 방향으로 비교](street.md#b505) · [현재 브랜치 여섯 시점](views/505.webp) · [네이버 거리뷰](https://map.naver.com/p?p=ZH2ELBHd-anwIpvMIVQDFg,93.86,1.26,40.00,Float) · [추가 참고 자료](https://www.kaist.ac.kr/site/map/index.html?mng_no=381) · [지도 외곽선](https://www.openstreetmap.org/way/1524702805)
 
 ## 폐기물 처리장 및 냉각가스 보관소
 
-처리장 단층 지붕과 긴 직사각 외곽만 항공에서 확인된다. 게임에서는 사람과 단층 처마 높이를 비교했으며 설비, 출입문, 창의 실제 배치는 검증할 수 없다.
+주차장 쪽 회색 쌍문과 작은 차양, 옆면 문, 단층 흰 벽 위로 이어지는 짙은 파라펫을 확인했다. 옛 모델의 일률적인 방창을 걷어냈다.
 
-| main | 현재 브랜치 | 실제 사진 · 항공 |
+| main | 현재 브랜치 | 실제 사진 · 외관 |
 | --- | --- | --- |
-| [![폐기물 처리장 및 냉각가스 보관소 main](img/472-main.webp)](img/472-main.webp) | [![폐기물 처리장 및 냉각가스 보관소 branch](img/472-branch.webp)](img/472-branch.webp) | [![폐기물 처리장 및 냉각가스 보관소 실제 사진](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=127.36747233%2C36.36784669%2C127.36789627%2C36.36819035&bboxSR=4326&imageSR=3857&format=jpg&size=140%2C140&f=image)](https://www.arcgis.com/apps/mapviewer/index.html?center=127.3676843,36.3680185&level=19&basemap=satellite) |
+| [![폐기물 처리장 및 냉각가스 보관소 main](img/472-main.webp)](img/472-main.webp) | [![폐기물 처리장 및 냉각가스 보관소 branch](img/472-branch.webp)](img/472-branch.webp) | [![폐기물 처리장 및 냉각가스 보관소 실제 사진](https://panorama.pstatic.net/image/pXxg_YCSPRs6Mnh1qjrBXA/512/T/l)](https://map.naver.com/p?p=pXxg_YCSPRs6Mnh1qjrBXA,133.13,2.49,40.00,Float) |
 
-[현재 브랜치 여섯 시점](views/472.webp) · [Esri 항공사진](https://www.arcgis.com/apps/mapviewer/index.html?center=127.3676843,36.3680185&level=19&basemap=satellite) · [지도 외곽선](https://www.openstreetmap.org/way/1290618742)
+[거리뷰와 같은 방향으로 비교](street.md#b472) · [현재 브랜치 여섯 시점](views/472.webp) · [네이버 거리뷰](https://map.naver.com/p?p=pXxg_YCSPRs6Mnh1qjrBXA,133.13,2.49,40.00,Float) · [추가 참고 자료](https://www.arcgis.com/apps/mapviewer/index.html?center=127.3676843,36.3680185&level=19&basemap=satellite) · [지도 외곽선](https://www.openstreetmap.org/way/1290618742)
