@@ -1,6 +1,6 @@
 {
  "v": 1,
- "note": "장소에 붙는 로어. cat true 는 공개 자료로 확인한 사실이고 src 에 출처를 단다(정리본은 docs/CONTENT.md). cat tale 은 지어낸 이야기이고 화면에도 그렇게 표시된다. 건물에 붙이면 d(건물 번호), 필요하면 osm 을 쓰고, 길이나 연못처럼 건물이 아닌 곳은 c [x,z] 와 r(미터)을 쓴다. 실존 인물 이름 금지. 각 항목에 en 을 같이 둔다. id 는 저장 파일이 기억하므로 바꾸지 않는다.",
+ "note": "장소에 붙는 로어. cat true 는 공개 자료로 확인한 사실이고 src 에 출처를 단다(정리본은 docs/CONTENT.md). cat say 는 캠퍼스 사람들 사이에 도는 이야기로, 공개 자료로 확인하지 못했으니 \"라고 한다\"로 쓰고 src 없이 둔다. cat tale 은 지어낸 이야기이고 화면에도 그렇게 표시된다. 건물에 붙이면 d(건물 번호), 필요하면 osm 을 쓰고, 길이나 연못처럼 건물이 아닌 곳은 c [x,z] 와 r(미터)을 쓴다. 실존 인물 이름 금지. 각 항목에 en 을 같이 둔다. id 는 저장 파일이 기억하므로 바꾸지 않는다.",
  "lore": [
   {"id":"kitsat1","cat":"true","y":"1992","d":"E13","where":"인공위성연구센터",
    "t":"1992년 8월 11일, 이 연구센터가 개발을 맡은 우리별 1호가 남미 기아나의 쿠루 우주센터에서 올라갔다. 무게 48.6kg짜리 작은 위성이었고, 한국은 스물두 번째 위성 보유국이 됐다.",
@@ -50,6 +50,10 @@
    "t":"4월 벚꽃 철이면 이 잔디밭은 돗자리와 딸기 상자로 가득 찬다. 줄여서 딸파라고 부르는 딸기파티다. 1995년에 학교 주변 딸기 농가를 돕자고 시작했고, 지금도 학과, 동아리, 연구실마다 둘러앉아 딸기를 먹는다.",
    "src":"https://kaist.ac.kr/kr/html/campus/053502.html",
    "en":{"where":"Lawn in front of the Main Library","t":"When the cherry blossoms open in April, this lawn fills with picnic mats and boxes of strawberries. This is the Strawberry Party, ttalpa for short. It began in 1995 to help strawberry farms near campus, and departments, clubs and labs still sit in circles here eating strawberries."}},
+
+  {"id":"s_pondname","cat":"say","c":[139.5,218.3],"r":55,"where":"오리연못",
+   "t":"오리연못이라는 이름은 오리가 살아서가 아니라 연못 모양이 오리를 닮아서 붙었다고 한다. 위에서 내려다봐야 보인다니, 미니맵으로 확인해 보자.",
+   "en":{"where":"Duck Pond","t":"They say the Duck Pond got its name not from the ducks living here but because the pond itself is shaped like a duck. You can only tell from above, so check the minimap."}},
 
   {"id":"t_timetable","cat":"tale","c":[139.5,218.3],"r":55,"where":"오리연못 횡단보도",
    "t":"연못의 오리들은 셔틀 시간표를 외운다는 말이 있다. 버스가 올 때에 맞춰 길을 건너기 때문이다. 우연이라고 하기에는 너무 정확하다.",

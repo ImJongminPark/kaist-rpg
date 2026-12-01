@@ -1,5 +1,5 @@
 /* lore.js: 장소에 붙은 로어. 건물 카드를 열거나 그 자리를 지나가면 발견하고, 로어 수첩(L)에 모인다.
-   글은 content/lore.json 에 있다. cat "true" 는 출처가 있는 사실, "tale" 은 지어낸 이야기로 화면에서도 구분해 보여 준다.
+   글은 content/lore.json 에 있다. cat "true" 는 출처가 있는 사실, "say" 는 캠퍼스에 도는 이야기, "tale" 은 지어낸 이야기로 화면에서도 구분해 보여 준다.
    저장: localStorage "kaist.lore.v1" {got:{로어id:시각}}
    API: KRPG.lore {list, state, count(), open(), find(id)} . 발견하면 KRPG.emit("lore", 항목). */
 (function () {
@@ -28,8 +28,9 @@
   };
   fetch("content/lore.json").then(r => r.json()).then(j => { if (j && j.v === 1) LIST = I18N.data(j.lore); }).catch(e => console.warn("lore", e));
 
-  const tag = x => x.cat === "tale" ? L("지어낸 이야기", "Tall tale") : L("실화", "True story");
-  const color = x => x.cat === "tale" ? "#b4552d" : "#1a73e8";
+  const CAT = { true: ["실화", "True story", "#1a73e8"], say: ["캠퍼스에 도는 이야기", "Campus saying", "#2e7d5b"], tale: ["지어낸 이야기", "Tall tale", "#b4552d"] };
+  const tag = x => { const c = CAT[x.cat] || CAT.tale; return L(c[0], c[1]); };
+  const color = x => (CAT[x.cat] || CAT.tale)[2];
   const block = (x, fresh) => `<div class="fact" style="border-left-color:${color(x)}">` +
     `<div style="font-size:12px;font-weight:700;color:${color(x)}">📜 ${esc(tag(x))}${x.y ? "  " + esc(x.y) : ""}  ${esc(x.where)}${fresh ? "  +" + XP + " XP" : ""}</div>` +
     `${esc(x.t)}` + (x.src ? `<div style="font-size:11px;color:#6b7686;margin-top:4px">${esc(L("근거", "Source"))}: ${esc(host(x.src))}</div>` : "") + `</div>`;
