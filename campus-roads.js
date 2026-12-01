@@ -1028,6 +1028,11 @@
         }
       }
     }
+    const pondStripes = spatial(1), stripeLift = 0.021;
+    K.pondMarkingLiftAt = (x, z) => {
+      for (const stripe of pondStripes.near([x, z, x, z])) if (contains(stripe.p, x, z)) return stripeLift;
+      return 0;
+    };
     function crossing(piece, near) {
       const f = piece.feat;
       if (!piece.left) return;
@@ -1045,7 +1050,9 @@
       const marking = (p) => {
         for (const o of roadSurfaces) {
           const q = intersection(p, o.p);
-          if (q.length >= 3) drape(q, (v) => o.feat.height(v) + 0.021, kind.white);
+          if (q.length < 3) continue;
+          drape(q, (v) => o.feat.height(v) + stripeLift, kind.white);
+          if (f.geeseCrossing) pondStripes.add({ p: ccw(q), box: bounds(q) });
         }
       };
       // Across the north approach the two pedestrian directions are marked

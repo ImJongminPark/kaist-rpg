@@ -92,31 +92,70 @@
     return geometry;
   }
 
-  // One shank and splayed web. The ankle is the rotation origin for a walking step.
-  function footGeometry() {
-    const p=[], indices=[];
-    const toes = [[-.013,-.02],[-.041,.004],[-.076,.084],[-.038,.066],[-.011,.111],
-      [.011,.070],[.053,.094],[.047,.044],[.023,.002],[.011,-.020]];
-    for(const h of [-.190,-.177])for(const [x,z] of toes) p.push(x,h,z);
-    for (let k=0; k<toes.length; k++) {
-      const next=(k+1)%toes.length, upper=toes.length;
-      indices.push(k,next,k+upper,next,next+upper,k+upper);
+  // Three joints per leg skin the whole flock in a single draw. Webs can stay
+  // flat on the paving while the hocks flex and the body rolls above them.
+  function makeLegs(flock) {
+    const pos=[], colors=[], joints=[], weights=[], indices=[], bones=[];
+    const shank=new T.Color("#cf813b"), ankle=new T.Color("#bf692a");
+    const web=new T.Color("#ed973f"), sole=new T.Color("#bf6a30"), toes=new T.Color("#f6b563");
+    const outline=[[-.019,-.029],[-.042,.012],[-.083,.111],[-.079,.124],[-.039,.098],
+      [-.022,.103],[-.005,.148],[.005,.155],[.022,.103],[.040,.098],
+      [.077,.124],[.082,.115],[.044,.012],[.019,-.029]];
+    function vertex(x,y,z,color,bone) {
+      pos.push(x,y,z);colors.push(color.r,color.g,color.b);
+      joints.push(bone,0,0,0);weights.push(1,0,0,0);
+      return pos.length/3-1;
     }
-    const webCenter=p.length/3;
-    p.push(0,-.164,.017);
-    for(let k=0;k<toes.length;k++) {
-      indices.push(k+toes.length,(k+1)%toes.length+toes.length,webCenter);
+    for(const bird of flock) {
+      bird.legs=[];
+      for(const side of [-1,1]) {
+        const joint=bones.length;
+        const heel=new T.Bone(),hock=new T.Bone(),hip=new T.Bone();
+        hock.position.set(0,.125,-.055);hip.position.set(0,.245,0);
+        bird.legs.push({side,heel,hock,hip});bones.push(heel,hock,hip);
+        const top=vertex(0,.026,.021,web,joint),bottom=vertex(0,.004,.021,sole,joint);
+        const rim=pos.length/3, n=outline.length;
+        for(const [x,z] of outline) {
+          vertex(x,.012,z,web,joint);vertex(x,.004,z,sole,joint);
+        }
+        for(let i=0;i<n;i++) {
+          const a=rim+2*i,b=rim+2*((i+1)%n);
+          indices.push(top,a,b,bottom,b+1,a+1,a,a+1,b,b,a+1,b+1);
+        }
+        // Three raised toe rays hold the thin web and remain visible edge-on.
+        for(const [x,z] of [[-.080,.119],[.004,.153],[.079,.119]]) {
+          const a=vertex(-.009,.021,.016,toes,joint);
+          vertex(.009,.021,.016,toes,joint);
+          vertex(x*.40,.034,z*.43,toes,joint);vertex(x,.014,z,toes,joint);
+          indices.push(a,a+2,a+1,a,a+3,a+2,a+1,a+2,a+3);
+        }
+        let previous=null;
+        for(const [y,z,r,j] of [[.018,.000,.031,0],[.045,-.005,.023,0],
+          [.108,-.052,.020,1],[.130,-.055,.030,1],[.149,-.050,.026,1],
+          [.226,-.007,.033,2],[.254,.000,.038,2]]) {
+          const start=pos.length/3;
+          for(let i=0;i<8;i++) {
+            const angle=tau*i/8;
+            vertex(r*Math.cos(angle),y,z-r*Math.sin(angle),j===1?ankle:shank,joint+j);
+          }
+          if(previous!==null)for(let i=0;i<8;i++) {
+            const next=(i+1)%8;
+            indices.push(previous+i,previous+next,start+i,previous+next,start+next,start+i);
+          }
+          previous=start;
+        }
+      }
     }
-    const first=p.length/3, sides=7;
-    for (const [y,z,r] of [[-.182,.004,.014],[-.122,-.015,.014],[.019,.014,.019]]) {
-      for (let j=0;j<sides;j++) p.push(r*Math.cos(tau*j/sides),y,z-r*Math.sin(tau*j/sides));
-    }
-    for(let k=0;k<2;k++)for(let j=0;j<sides;j++){
-      const a=first+k*sides+j,b=first+k*sides+(j+1)%sides;
-      indices.push(a,b,a+sides,b,b+sides,a+sides);
-    }
-    const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(p,3));g.setIndex(indices);
-    g.computeVertexNormals();return g;
+    const geometry=new T.BufferGeometry();
+    geometry.setAttribute("position",new T.Float32BufferAttribute(pos,3));
+    geometry.setAttribute("color",new T.Float32BufferAttribute(colors,3));
+    geometry.setAttribute("skinIndex",new T.Uint16BufferAttribute(joints,4));
+    geometry.setAttribute("skinWeight",new T.Float32BufferAttribute(weights,4));
+    geometry.setIndex(indices);geometry.computeVertexNormals();
+    const mesh=new T.SkinnedMesh(geometry,new T.MeshStandardMaterial({vertexColors:true,roughness:.85}));
+    mesh.name="pond-webbed-feet";mesh.add(...bones);mesh.updateMatrixWorld(true);
+    mesh.bind(new T.Skeleton(bones));
+    return mesh;
   }
 
   function wakeGeometry() {
@@ -209,7 +248,7 @@
         radius:kind==="young"?.32:.45, bodyRadius:.21*scale, massKg:kind==="young"?.24:kind==="duck"?1.4:4.8,
         velocity:new T.Vector3(), recoil:null, maxHp, hp:maxHp, flinch:0, rest:0,
         attackPhase:"approach", attackTarget:null, course:new T.Vector3(), runSpeed:0,
-        pitch:0, hop:0, stride:i*2.17, phaseTime:0, waterline:(kind==="young"?.258:.269)*scale,
+        pitch:0, hop:0, stride:(i*.347)%1, gait:0, phaseTime:0, waterline:(kind==="young"?.258:.269)*scale,
         get hitHeight() { return scale*(this.swimming ? .18 : .42); },
         name:()=>kind==="duck"?I18N.L("오리","Duck"):kind==="young"?I18N.L("새끼 오리","Duckling"):I18N.L("거위","Goose"),
         onVehicleHit(event) {
@@ -271,8 +310,8 @@
       bird.billTip=batch.mesh.geometry.userData.billTip.clone().multiplyScalar(bird.scale);
       bird.headCenter=batch.mesh.geometry.userData.headCenter.clone().multiplyScalar(bird.scale);
     }
-    const feet=instances("pond-webbed-feet",footGeometry(),
-      new T.MeshStandardMaterial({color:"#cc8038",roughness:.86,side:T.DoubleSide}),flock.length*2);
+    const feet=makeLegs(flock);
+    feet.boundingSphere=flock[0].mesh.boundingSphere.clone();rig.add(feet);
     const wake=instances("pond-duck-wakes",wakeGeometry(),
       new T.MeshBasicMaterial({color:"#d7e1d7",transparent:true,opacity:.34,depthWrite:false,side:T.DoubleSide}),flock.length);
     // One tapered, feathered wing, mirrored for the left side and flapped at the shoulder.
@@ -620,6 +659,9 @@
       }
     }
 
+    // Horizontal speeds in m/s. A full-speed shuttle can pull away from the
+    // flock but a bird already ahead of it can still make a short diving pass.
+    const flightChaseSpeed=13, diveSpeed=18;
     function attack(bird,v,dt) {
       const target=v || K.player.pos,p=bird.position;
       if(bird.attackTarget!==target) {
@@ -666,19 +708,23 @@
       bird.pitch=0;
       const gap=Math.hypot(x-p.x,z-p.z);
       if(flight) {
-        fly(bird,x,z,aimY+1.8+.5*Math.cos(bird.approachAngle),Math.min(38,Math.abs(v.speed)+11),dt,6.5);
+        fly(bird,x,z,aimY+1.8+.5*Math.cos(bird.approachAngle),flightChaseSpeed,dt,6.5);
       } else move(bird,x,z,bird.swimming?5.1:5.9,dt);
       if(gap>(flight?1.2:.38) || flight && p.y<aimY+.8)return;
 
-      bird.runSpeed=flight?Math.min(44,Math.max(19,Math.abs(v.speed)+13)):7.6;
+      bird.runSpeed=flight?diveSpeed:7.6;
       if(v) {
         // Intercept the current velocity once. A driver can turn or accelerate
         // out of this pass; no part of the charge is parented to the vehicle.
         const vx=Math.sin(v.yaw)*v.speed,vz=Math.cos(v.yaw)*v.speed;
         const rx=aimX-p.x,rz=aimZ-p.z,along=rx*vx+rz*vz;
-        const a=bird.runSpeed**2-v.speed**2;
-        const t=a>.01?(along+Math.sqrt(along*along+a*(rx*rx+rz*rz)))/a:0;
-        aimX+=vx*Math.min(1.35,t);aimZ+=vz*Math.min(1.35,t);
+        const distanceSq=rx*rx+rz*rz;
+        const discriminant=along*along+(bird.runSpeed**2-v.speed**2)*distanceSq;
+        const closing=discriminant>=0 ? Math.sqrt(discriminant)-along : 0;
+        // An oncoming car can reach the bill even when it is faster than a dive.
+        // A receding car with no intercept leaves the bird aiming at its old panel.
+        const t=closing>.001 ? Math.min(1.35,distanceSq/closing) : 0;
+        aimX+=vx*t;aimZ+=vz*t;
       }
       bird.course.set(aimX,aimY,aimZ);
       bird.attackPhase="rush";bird.phaseTime=0;
@@ -713,6 +759,63 @@
       remember(bird);
     }
 
+    const hipPoint=new T.Vector3();
+    const soleContacts=[[-.019,-.029],[.019,-.029],[0,.021],[-.079,.124],[.077,.124],[.005,.155]];
+    function soleHeight(x,z) {
+      return K.walkHeightAt(x,z)+K.pondMarkingLiftAt(x,z);
+    }
+    function poseLegs(bird,cycleLength,airborne) {
+      const {scale,yaw,position:p}=bird,dx=Math.sin(yaw),dz=Math.cos(yaw);
+      // A running bird spends less of each cycle on the ground. During stance
+      // the foot travels backwards in body space exactly as fast as the hips advance.
+      const stance=Math.min(.56,.26*scale/cycleLength);
+      for(const {side,heel,hock,hip} of bird.legs) {
+        const phase=(bird.stride+(side<0?0:.5))%1;
+        hip.position.set(side*.093,.245,-.048).applyMatrix4(pose.matrix);
+        let pitch;
+        if(airborne || bird.swimming || bird.mode==="rest") {
+          const paddle=bird.swimming?Math.sin(time*5+bird.phase+side*Math.PI/2):0;
+          heel.position.set(side*.105,.215+.034*paddle,-.255+.085*paddle).applyMatrix4(pose.matrix);
+          hock.position.set(side*.10,.167,-.162).applyMatrix4(pose.matrix);
+          pitch=bird.swimming?1.4-.7*paddle:2.74;
+        } else {
+          const swing=Math.max(0,(phase-stance)/(1-stance));
+          const reach=stance*cycleLength*.5/scale;
+          const ease=swing*swing*(3-2*swing);
+          const forward=-.048+bird.gait*reach*(swing?2*ease-1:1-2*phase/stance);
+          const lift=bird.gait*Math.sin(Math.PI*swing);
+          const lateral=side*(.107+.013*lift);
+          const x=p.x+(forward*dx+lateral*dz)*scale, z=p.z+(forward*dz-lateral*dx)*scale;
+          const toeYaw=yaw+side*.11,tx=Math.sin(toeYaw),tz=Math.cos(toeYaw);
+          const ground=K.walkHeightAt(x,z),toeLength=.155*scale;
+          const toeGround=K.walkHeightAt(x+toeLength*tx,z+toeLength*tz);
+          pitch=Math.atan2(ground-toeGround,toeLength)+.68*lift*(1-1.7*swing);
+          const sin=Math.sin(pitch),cos=Math.cos(pitch);
+          let floor=Math.max(ground,toeGround+sin*toeLength);
+          // At touchdown the heel, palm and three separate toe tips can
+          // straddle asphalt, a raised stripe, or the edge of the sidewalk.
+          if(lift<.55)for(const [sx,sz] of soleContacts) {
+            const along=scale*(cos*sz+sin*.004),across=scale*sx;
+            const y=soleHeight(x+tx*along+tz*across,z+tz*along-tx*across);
+            floor=Math.max(floor,y+scale*sz*sin);
+          }
+          heel.position.set(x,floor+bird.hop+.107*scale*lift,z);
+          // Solve the two segments in the bird's sagittal plane. The hock
+          // folds towards the tail as the airborne foot is drawn forwards.
+          hipPoint.subVectors(hip.position,heel.position);
+          const along=hipPoint.x*dx+hipPoint.z*dz,up=hipPoint.y;
+          const distance=Math.max(.001,Math.hypot(along,up));
+          const t=T.MathUtils.clamp((distance*distance+scale*scale*(.144**2-.154**2))/(2*distance*distance),0,1);
+          const bend=Math.sqrt(Math.max(0,(.144*scale)**2-(t*distance)**2))/distance;
+          hock.position.copy(heel.position).addScaledVector(hipPoint,t);
+          hock.position.x-=dx*bend*up;hock.position.z-=dz*bend*up;hock.position.y+=bend*along;
+        }
+        heel.rotation.set(pitch,yaw+side*.11,0,"YXZ");
+        hock.rotation.y=hip.rotation.y=yaw;
+        heel.scale.setScalar(scale);hock.scale.setScalar(scale);hip.scale.setScalar(scale);
+      }
+    }
+
     function animate(dt) {
       if(anger>0) {
         const p=K.player.pos;
@@ -720,7 +823,7 @@
         if(anger<=0 || K.combat.down || Math.hypot(p.x-116,p.z-239)>(K.vehicles.active ? 255 : 110))disperse();
       }
       advanceCrossing(dt);
-      let footIndex=0,wakeIndex=0,wingIndex=0;
+      let wakeIndex=0,wingIndex=0;
       for(const bird of flock) {
         oldPosition.copy(bird.position);
         const height=bird.hop+.35*bird.scale-(bird.swimming?bird.waterline:0);
@@ -735,16 +838,20 @@
           sweptBirdContact(bird,oldPosition,height);
         }
         const {x,y:level,z}=bird.position,scale=bird.scale,yaw=bird.yaw;
-        const travel=Math.hypot(x-oldPosition.x,z-oldPosition.z),idle=travel<.001 || !dt;
+        const travel=Math.hypot(x-oldPosition.x,z-oldPosition.z);
         const dx=Math.sin(yaw),dz=Math.cos(yaw),airborne=bird.flying || bird.recoil?.airborne;
         const stroll=!bird.swimming && !airborne;
-        if(!idle)bird.stride+=Math.min(travel,.7)*(bird.mode==="patrol"?9:4.2)/scale;
-        const step=idle?0:bird.stride, attacking=bird.mode==="chase";
-        const bob=attacking?0:bird.flying?.045*Math.sin(time*17+bird.phase):stroll?.008*Math.cos(2*step):-.004+.006*Math.sin(time*1.7+bird.phase);
+        const moving=dt>0 && travel>.0001 && stroll && !bird.recoil && bird.mode!=="rest";
+        const speed=moving?travel/dt:0,cycleLength=Math.max(.43*scale,speed/4.3);
+        bird.gait=T.MathUtils.clamp(bird.gait+(moving?9:-9)*dt,0,1);
+        if(moving)bird.stride=(bird.stride+travel/cycleLength)%1;
+        const step=tau*bird.stride,attacking=bird.mode==="chase";
+        const bob=attacking?0:bird.flying?.045*Math.sin(time*17+bird.phase):stroll?.012*bird.gait*Math.cos(2*step):-.004+.006*Math.sin(time*1.7+bird.phase);
         pose.position.set(x,level+bird.hop+bob*scale-(bird.swimming?bird.waterline:0)+bird.flinch*.36,z);
-        pose.rotation.set(bird.pitch-bird.flinch*1.7+(stroll && !attacking?.016*Math.cos(step):0),yaw,
-          bird.mode==="rest"?1.25:stroll && !attacking?.036*Math.sin(step):0,"YXZ");
+        pose.rotation.set(bird.pitch-bird.flinch*1.7+(stroll && !attacking?.024*bird.gait*Math.cos(step):0),yaw,
+          bird.mode==="rest"?1.25:stroll && !attacking?.066*bird.gait*Math.sin(step):0,"YXZ");
         pose.scale.setScalar(scale);pose.updateMatrix();bird.mesh.setMatrixAt(bird.index,pose.matrix);
+        poseLegs(bird,cycleLength,airborne);
         if(airborne && bird.kind!=="young") {
           const gliding=attacking && bird.attackPhase==="rush";
           const flap=gliding?.07+.12*Math.sin(time*13+bird.phase):.13+.70*Math.sin(time*17+bird.phase);
@@ -756,19 +863,6 @@
             pose.updateMatrix();flightWings.setMatrixAt(wingIndex++,pose.matrix);
           }
           pose.scale.setScalar(scale);
-        } else if(!bird.swimming && bird.mode!=="rest") {
-          for(const side of [-1,1]) {
-            const stride=side*Math.sin(step),forward=.04*stride-.035;
-            const footX=x+(.066*side*dz+forward*dx)*scale;
-            const footZ=z+(-.066*side*dx+forward*dz)*scale;
-            const pitch=stride*.35;
-            const heel=airborne?level:K.walkHeightAt(footX,footZ);
-            const toe=airborne?level:K.walkHeightAt(footX+.10*scale*dx,footZ+.10*scale*dz);
-            const surface=Math.max(heel,toe+Math.sin(pitch)*.10*scale);
-            const lift=idle ? 0 : Math.max(0,side*Math.cos(step))*.036;
-            pose.position.set(footX,surface+bird.hop+(.19*Math.cos(pitch)+lift+.015)*scale,footZ);
-            pose.rotation.set(pitch,yaw,0,"YXZ");pose.updateMatrix();feet.setMatrixAt(footIndex++,pose.matrix);
-          }
         } else if(bird.swimming) {
           pose.position.set(x,level+.018,z);pose.rotation.set(0,yaw,0);pose.updateMatrix();
           wake.setMatrixAt(wakeIndex++,pose.matrix);
@@ -777,8 +871,7 @@
       for(const {mesh} of bodies.values())mesh.instanceMatrix.needsUpdate=true;
       flightWings.count=wingIndex;flightWings.visible=wingIndex>0;
       if(wingIndex)flightWings.instanceMatrix.needsUpdate=true;
-      feet.count=footIndex;wake.count=wakeIndex;
-      feet.instanceMatrix.needsUpdate=true;wake.instanceMatrix.needsUpdate=true;
+      wake.count=wakeIndex;wake.instanceMatrix.needsUpdate=true;
     }
     animate(0);
     K.waterbirds={flock,crossing:crossingState,shouldYield};

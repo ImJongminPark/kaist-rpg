@@ -35,6 +35,11 @@ module.exports = async ({browser, base}) => {
       const [west, , east] = K.D.r.find(r => r.n === "거위들의 횡단보도").p;
       const x = east[0] - west[0], z = east[1] - west[1], span = Math.hypot(x, z);
       window.positions = () => family.map(b => ((b.position.x - center.x) * x + (b.position.z - center.z) * z) / span);
+      // Sample the underside of each web at its rendered bone, relative to the paving.
+      window.soles = () => family.map(bird => bird.legs.map(({heel}) => {
+        const p = heel.localToWorld(new K.T.Vector3(0, .004, .021));
+        return {x: p.x, z: p.z, clearance: p.y - K.walkHeightAt(p.x, p.z) - K.pondMarkingLiftAt(p.x, p.z)};
+      }));
       window.approach = (before, speed) => { placeOnPondRoad(before, speed); step(3); };
       window.trafficYields = () => {
         const bus = K.vehicles.active, {yaw} = bus;
@@ -51,11 +56,34 @@ module.exports = async ({browser, base}) => {
     const initial = await page.evaluate(() => ({xp: __g.rpg.state.xp, side: positions()}));
     assert.equal(initial.side.length, 4);
     assert.ok(initial.side.every(x => x > 5));
+    const idle = await page.evaluate(() => { const before = soles(); step(12); return [before, soles()]; });
+    const later = idle[1].flat();
+    assert.ok(idle[0].flat().every((foot, i) => Math.abs(foot.clearance) < .025 &&
+      Math.hypot(later[i].x - foot.x, later[i].z - foot.z, later[i].clearance - foot.clearance) < .002),
+      "all eight soles stay on the curb while the family waits");
     await page.evaluate(() => approach(22, 6));
     assert.ok(await page.evaluate(() => __g.waterbirds.crossing.active && trafficYields()));
     await page.keyboard.down("Space");
-    const middle = await page.evaluate(() => { step(360); return positions(); });
+    const {middle, frames} = await page.evaluate(() => {
+      step(240);
+      const frames = [];
+      for (let i = 0; i < 120; i++) { step(1); frames.push(soles()); }
+      return {middle: positions(), frames};
+    });
     assert.ok(middle.every((x, i) => Math.abs(x) < 4 && (!i || x > middle[i - 1] + .7)), middle);
+    for (let bird = 0; bird < 4; bird++) {
+      for (let side = 0; side < 2; side++) {
+        // The body advances over 7 cm in three frames. The planted web stays
+        // on the same paving while the opposite web swings clear of the ground.
+        const planted = frames.slice(3).some((frame, i) => {
+          const foot = frame[bird][side], earlier = frames[i][bird][side];
+          const swing = frame[bird][1 - side];
+          return Math.abs(foot.clearance) < .02 && swing.clearance > foot.clearance + .025 &&
+            Math.hypot(foot.x - earlier.x, foot.z - earlier.z) < .012;
+        });
+        assert.ok(planted, `bird ${bird} plants foot ${side} during the opposite swing`);
+      }
+    }
     const finish = await page.evaluate(() => {
       step(620);
       return {side: positions(), active: __g.waterbirds.crossing.active, yields: trafficYields(), xp: __g.rpg.state.xp};
