@@ -19,7 +19,7 @@ KAIST 대전 본원 3D 오픈월드 RPG. 관악 RPG(yj-yu/gwanak-rpg, 서울대)
 | `i18n.js` | `I18N.L(ko,en)`, `I18N.data(obj)` |
 | `content/facts.json` | 학교 이야기와 건물 종류별 장면(ko + en) |
 | `lore.js` | 장소에 붙은 로어. 건물 카드에 덧붙이고, 건물이 아닌 자리는 가까이 가면 발견. 로어 수첩(L). 저장 `kaist.lore.v1` |
-| `poster-wall.js` | 신학관과 스포츠 컴플렉스 사이 내리막길의 벽과 동아리 포스터(지어낸 문구). 그리기 호출 2번, 보행 충돌은 `K.buildingAt` 보행 판정에 덧붙임 |
+| `poster-wall.js` | 신학관과 스포츠 컴플렉스 사이 내리막길의 벽과 동아리 포스터(제보받은 동아리 이름 4개와 지어낸 포스터 4개). 그리기 호출 2번, 보행 충돌은 `K.buildingAt` 보행 판정에 덧붙임 |
 | `content/lore.json` | 로어 자료. `true`(출처 있는 사실)와 `tale`(지어낸 이야기), 건물 번호 `d` 또는 좌표 `c`에 붙인다. 출처 정리는 `docs/CONTENT.md` |
 | `campus.json` | 지도 자료(tools/build_campus.py 생성물, 손으로 고치지 않음) |
 | `tools/site.json` | 학교 설정: 원점, 범위(bbox), 캠퍼스 경계 OSM id |

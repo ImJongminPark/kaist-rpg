@@ -1,7 +1,7 @@
 /* poster-wall.js: 신학관(N13-1)과 스포츠 컴플렉스(N3) 사이 내리막길에서 스포츠 컴플렉스 쪽에 선 벽과 동아리 홍보 포스터.
    벽은 계단과 건물 앞 보도 사이 단차에 서고, 포스터는 내리막길을 보는 서쪽 면에 붙는다.
    벽은 InstancedMesh 하나, 포스터는 캔버스 한 장을 나눠 쓰는 메시 하나라 그리기 호출은 2번이다.
-   포스터의 동아리와 문구는 모두 지어낸 것이다(실제 동아리 이름을 쓰지 않는다).
+   인피니트, 동틀무렵, 루나틱, ELKA 는 재학생이 알려 준 실제 동아리 이름이고 종류만 적었다. 나머지 포스터는 지어낸 것이다.
    걸어서 통과하지 못하게 K.buildingAt 의 보행 판정(pedestrian=true)에만 벽 자리를 더한다. */
 window.KRPG.onBuilt(K => {
   "use strict";
@@ -24,14 +24,14 @@ window.KRPG.onBuilt(K => {
 
   // 포스터 그림: 256px 칸 8개(4 x 2)를 1024 x 512 캔버스 한 장에
   const POSTERS = [
-    ["#f4d35e", "#1d3557", L("밴드 신입 모집", "BAND AUDITIONS"), L("악기 못 다뤄도 환영", "No experience needed")],
-    ["#1d3557", "#f1faee", L("별 보러 가자", "STARGAZING NIGHT"), L("금요일 밤 관측회", "Friday observing")],
-    ["#e76f51", "#fff8f0", L("댄스 정기 공연", "DANCE SHOWCASE"), L("노천극장 저녁 7시", "Open-Air Theater 7 pm")],
+    ["#f4d35e", "#1d3557", "인피니트", L("밴드 동아리", "Band")],
+    ["#1d3557", "#f1faee", "동틀무렵", L("밴드 동아리", "Band")],
+    ["#e76f51", "#fff8f0", "루나틱", L("춤 동아리", "Dance crew")],
+    ["#bc4749", "#fff8f0", "ELKA", L("응원단", "Cheer squad")],
+    ["#2a9d8f", "#fdfcdc", L("별 보러 가자", "STARGAZING NIGHT"), L("금요일 밤 관측회", "Friday observing")],
     ["#f1faee", "#2a9d8f", L("코딩 스터디", "CODING STUDY"), L("버그는 같이 잡자", "Squash bugs together")],
-    ["#2a9d8f", "#fdfcdc", L("보드게임 모임", "BOARD GAME CLUB"), L("매주 수요일", "Every Wednesday")],
-    ["#fdfcdc", "#6d597a", L("사진 전시", "PHOTO EXHIBIT"), L("오리연못의 사계절", "Four seasons at the pond")],
-    ["#6d597a", "#ffe8d6", L("아침 달리기", "MORNING RUN"), L("거위보다 먼저 출발", "Start before the geese")],
-    ["#ffe8d6", "#bc4749", L("연극 가을 공연", "FALL PLAY"), L("배우와 스태프 모집", "Cast and crew wanted")]
+    ["#6d597a", "#ffe8d6", L("보드게임 모임", "BOARD GAME CLUB"), L("매주 수요일", "Every Wednesday")],
+    ["#fdfcdc", "#6d597a", L("사진 전시", "PHOTO EXHIBIT"), L("오리연못의 사계절", "Four seasons at the pond")]
   ];
   const cv = document.createElement("canvas"); cv.width = 1024; cv.height = 512;
   const g = cv.getContext("2d"); g.textAlign = "center"; g.textBaseline = "middle";
