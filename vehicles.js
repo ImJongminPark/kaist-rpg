@@ -5,6 +5,7 @@
   const L = window.I18N.L;
   const clamp = (x, min, max) => Math.max(min, Math.min(max, x));
   const towards = (a, b, step) => a + clamp(b - a, -step, step);
+  const carMaxHp = 300;
   const specs = {
     compact: { name: ["경차", "Hatchback"], mass: .98, width: 1.60, length: 3.60, height: 1.55, paint: "#df7440", max: 19, accel: 4.8 },
     sedan:   { name: ["세단", "Sedan"], mass: 1.48, width: 1.78, length: 4.63, height: 1.46, paint: "#4486ab", max: 32, accel: 5.3 },
@@ -412,11 +413,12 @@
     function spawn(type,route,s,parked,police=false) {
       const spec = specs[type];
       const model=police ? "patrol" : type;
+      const maxHp=type==="shuttle" ? 2*carMaxHp : carMaxHp;
       if (!models.has(model)) models.set(model,makeModel(T,type,police ? {...spec,paint:"#f3f5f5"} : spec));
       const mesh = models.get(model).clone();
       mesh.rotation.order="YXZ";
       const v = { type, name:L(...spec.name), spec, mesh, hinge:mesh.getObjectByName("boarding-door"), occupant:mesh.getObjectByName("driver"), driver:true, speed:0, s,
-        hp:100,maxHp:100,model,police,contacts:new Set(),doorOpen:0,
+        hp:maxHp,maxHp,model,police,contacts:new Set(),doorOpen:0,
         mode:police ? "patrol" : parked ? "parked" : "traffic", route, wait:0, nextStop:0,
         ...(parked || routePose(route,s,spec.length)) };
       v.wheels=mesh.getObjectByName("wheels");
@@ -608,7 +610,7 @@
     }
 
     // Only clone the geometry of the individual car that was actually struck.
-    function dent(v, nx, nz, loss) {
+    function dent(v, nx, nz, percentLost) {
       const sin=Math.sin(v.yaw), cos=Math.cos(v.yaw);
       const side=nx*cos-nz*sin, along=nx*sin+nz*cos;
       const w=v.spec.width/2, l=v.spec.length/2;
@@ -620,7 +622,7 @@
           const x=orig.getX(i), y=orig.getY(i), z=orig.getZ(i);
           const near=clamp((side*x/w+along*z/l-.43)/.58,0,1);
           if (!near) continue;
-          const depth=near*near*Math.min(.4,loss*.007);
+          const depth=near*near*Math.min(.4,percentLost*.007);
           pos.setXYZ(i,x+clamp(pos.getX(i)-x-side*depth,-.38,.38),
             y+clamp(pos.getY(i)-y+depth*.32*Math.cos(z*2.3+x*2.1),-.16,.16),
             z+clamp(pos.getZ(i)-z-along*depth,-.65,.65));
@@ -633,8 +635,8 @@
         geo.computeVertexNormals(); geo.computeBoundingSphere();
       }
     }
-    function damage(v,delta,nx,nz) {
-      loseCondition(v,Math.round(Math.max(0,delta-1.2)**1.28*1.45),nx,nz);
+    function impactSeverity(deltaSpeed) {
+      return Math.round(Math.max(0,deltaSpeed-1.2)**1.28*1.45);
     }
     // Find the panel within reach in the car's own (possibly tilted) frame.
     // Over a sedan's bonnet the body stops at the beltline; a bus has a tall cab.
@@ -747,8 +749,8 @@
     function loseCondition(v,amount,nx,nz) {
       const loss=Math.min(v.hp,amount);
       if (!loss) return;
-      v.hp-=loss; dent(v,nx,nz,loss);
-      if (v.hp<=35 && !v.smoke) {
+      v.hp-=loss; dent(v,nx,nz,100*loss/v.maxHp);
+      if (v.hp<=v.maxHp*.35 && !v.smoke) {
         v.smoke=new T.InstancedMesh(smokeShape,smokeMat,5);
         v.smoke.frustumCulled=false; v.mesh.add(v.smoke); v.smokeTime=0;
       }
@@ -877,8 +879,10 @@
       else v.speed-=dv*(nx*Math.sin(v.yaw)+nz*Math.cos(v.yaw));
       // A patrol's push bumper absorbs its own impact and concentrates the
       // damage on the target. The motion still follows the two vehicle masses.
-      damage(v,ram ? dv*.48 : dv,nx,nz);
-      damage(o,ram ? Math.max(otherDv,closing*.9) : otherDv,-nx,-nz);
+      const strikerPercent=impactSeverity(ram ? dv*.48 : dv);
+      const targetPercent=impactSeverity(ram ? Math.max(otherDv,closing*.9) : otherDv);
+      loseCondition(v,Math.round(v.maxHp*strikerPercent/100),nx,nz);
+      loseCondition(o,Math.round(o.maxHp*targetPercent/100),-nx,-nz);
       if ((v===active || o===active) && closing>1.2) {
         // Passive police contact against a stopped player is not a new offense.
         const other=v===active ? o : v;
@@ -908,7 +912,7 @@
       for (let j=0;j<steps;j++) {
         const x=v.x+p.vx*slice,z=v.z+p.vz*slice,yaw=v.yaw+p.spin*slice;
         if (!clearGround(v,x,z,yaw)) {
-          damage(v,Math.hypot(p.vx,p.vz),p.vx/(speed || 1),p.vz/(speed || 1));
+          loseCondition(v,impactSeverity(Math.hypot(p.vx,p.vz)),p.vx/(speed || 1),p.vz/(speed || 1));
           p.vx=p.vz=p.spin=0; break;
         }
         const other=fleet.find(o=>o!==v && intersects(v,x,z,yaw,o,0));
@@ -1353,7 +1357,7 @@
         const x=v.x+Math.sin(facing)*distance/steps, z=v.z+Math.cos(facing)*distance/steps;
         if (!clearGround(v,x,z,yaw)) {
           const sign=Math.sign(v.speed);
-          damage(v,Math.abs(v.speed),sign*Math.sin(facing),sign*Math.cos(facing));
+          loseCondition(v,impactSeverity(Math.abs(v.speed)),sign*Math.sin(facing),sign*Math.cos(facing));
           v.speed=0; break;
         }
         const other=fleet.find(o=>o!==v && intersects(v,x,z,yaw,o,0));

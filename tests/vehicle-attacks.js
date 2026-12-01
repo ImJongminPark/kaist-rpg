@@ -11,7 +11,7 @@ module.exports = async ({browser, base}) => {
       const K = __g, hooks = K.frameHooks.splice(0);
       // Stage each parked vehicle on the same clear stretch of road.
       window.stage = type => {
-        const v = window.car = K.vehicles.fleet.find(v => v.type === type);
+        const v = window.car = type === "patrol" ? K.vehicles.createPatrol(168, -671, 0) : K.vehicles.fleet.find(v => v.type === type);
         v.mode = "parked"; v.speed = 0;
         v.x = 168; v.z = -671; v.yaw = Math.atan2(123.7, 31.9);
         v.mesh.position.set(v.x, K.walkHeightAt(v.x, v.z) + .035, v.z);
@@ -33,16 +33,17 @@ module.exports = async ({browser, base}) => {
       step(1);
     });
     const punch = async () => { await page.keyboard.press("f"); await page.evaluate(() => step(32)); };
-    for (const type of ["compact", "sedan", "suv", "shuttle"]) {
+    for (const type of ["compact", "sedan", "suv", "patrol", "shuttle"]) {
+      const maxHp = type === "shuttle" ? 600 : 300;
       await page.evaluate(type => { stage(type); stand(2.1); step(1); }, type);
       await punch();
       await page.evaluate(() => { stand(.80, true); step(1); });
       await punch();
-      assert.equal(await page.evaluate(() => car.hp), 100, type + " out of reach and facing away");
+      assert.equal(await page.evaluate(() => car.hp), maxHp, type + " out of reach and facing away");
       await page.evaluate(() => { stand(.80); step(1); });
       await punch();
-      assert.equal(await page.evaluate(() => car.hp), 95, type + " takes one hit");
-      assert.equal(await page.locator("#enemy-hp").evaluate(el => el.value), 95);
+      assert.equal(await page.evaluate(() => car.hp), maxHp - 5, type + " takes five HP per punch");
+      assert.deepEqual(await page.locator("#enemy-hp").evaluate(el => [el.value, el.max]), [maxHp - 5, maxHp]);
       if (type !== "shuttle") {
         await page.evaluate(() => {
           // Leave the tested vehicle parked clear of the next fixture.
@@ -50,9 +51,13 @@ module.exports = async ({browser, base}) => {
         });
       }
     }
-    // Use real punches to bring the shuttle into the smoking range.
-    for (let i = 0; i < 13; i++) await punch();
-    assert.ok(await page.evaluate(() => car.hp === 30 && car.smoke));
+    // Punch through the 35% smoke threshold, then leave the last 25 HP for the flock.
+    for (let i = 0; i < 76; i++) await punch();
+    assert.ok(await page.evaluate(() => car.hp === 215 && !car.smoke));
+    await punch();
+    assert.ok(await page.evaluate(() => car.hp === 210 && car.smoke));
+    for (let i = 0; i < 37; i++) await punch();
+    assert.equal(await page.evaluate(() => car.hp), 25);
     assert.equal(await page.evaluate(() => __g.rpg.state.xp), 0);
     await page.evaluate(() => {
       // Select an unreported entry so only the flock can damage the bus.
@@ -62,6 +67,8 @@ module.exports = async ({browser, base}) => {
     });
     await page.keyboard.press("e");
     assert.ok(await page.evaluate(() => { step(360); return __g.vehicles.active === car; }));
+    assert.deepEqual(await page.locator("#car-hp").evaluate(el => [el.value, el.max]), [25, 600]);
+    assert.equal(await page.locator("#car-hp-value").innerText(), "4.2%");
     await page.evaluate(() => {
       const K = __g;
       window.duck = K.combat.targets.find(b => b.kind === "duck" && !b.swimming);
@@ -98,7 +105,7 @@ module.exports = async ({browser, base}) => {
     });
     await page.keyboard.up("w");
     assert.deepEqual(contact.hits, [true], "a moving player shuttle makes one contact with the duck");
-    assert.equal(contact.hp, 30, "a duck's retaliation starts after it reaches the bodywork");
+    assert.equal(contact.hp, 25, "a duck's retaliation starts after it reaches the bodywork");
     await page.keyboard.down("Space");
     const destroyed = await page.evaluate(() => {
       const hp = new Set(), moved = car.speed;
@@ -106,7 +113,7 @@ module.exports = async ({browser, base}) => {
       return {hp: [...hp], moved, blasts, wreck: car.exploded, down: __g.combat.down, active: !!__g.vehicles.active};
     });
     await page.keyboard.up("Space");
-    assert.ok(destroyed.moved > .25 && destroyed.hp.some(h => h > 0 && h < 30), JSON.stringify(destroyed));
+    assert.ok(destroyed.moved > .25 && destroyed.hp.some(h => h > 0 && h < 25), JSON.stringify(destroyed));
     assert.ok(destroyed.blasts === 1 && destroyed.wreck && destroyed.down && !destroyed.active, JSON.stringify(destroyed));
     await page.evaluate(() => step(240));
     assert.equal(await page.evaluate(() => blasts), 1, "a wreck cannot explode twice");

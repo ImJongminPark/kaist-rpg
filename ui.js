@@ -215,7 +215,7 @@
       const car = K.vehicles.active;
       condition.hidden = !car;
       if (car && (lastCarHP !== car.hp || carHP.max !== car.maxHp)) {
-        const percent = Math.round(100 * car.hp / car.maxHp);
+        const percent = Math.round(1000 * car.hp / car.maxHp) / 10;
         lastCarHP = car.hp;
         carHP.max = car.maxHp; carHP.value = car.hp;
         hpText.textContent = percent + "%";
