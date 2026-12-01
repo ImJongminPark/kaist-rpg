@@ -4,7 +4,7 @@
   "use strict";
   const K = window.KRPG;
   K.onBuilt(function () {
-    const T = K.T, scene = K.scene, camera = K.camera, hAt = K.hAt;
+    const T = K.T, scene = K.scene, camera = K.camera, hAt = K.walkHeightAt;
     const [X0, Z0, X1, Z1] = K.bounds;
 
     /* 캐릭터: 과잠(파란 점퍼) 입은 학생. 단순 도형이라 그리기 호출이 적다 */
@@ -13,9 +13,11 @@
       const body = new T.Mesh(new T.CapsuleGeometry(.32, .7, 4, 8), M(jacket)); body.position.y = 1.0;
       const head = new T.Mesh(new T.SphereGeometry(.24, 12, 10), M("#f1c9a5")); head.position.y = 1.72;
       const hair = new T.Mesh(new T.SphereGeometry(.255, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), M("#1d1d22")); hair.position.y = 1.76;
-      const legL = new T.Mesh(new T.CapsuleGeometry(.11, .5, 3, 6), M("#2b3240")); legL.position.set(-.14, .38, 0);
+      const legL = new T.Mesh(new T.CapsuleGeometry(.11, .5, 3, 6), M("#2b3240")); legL.position.set(-.14, .36, 0);
       const legR = legL.clone(); legR.position.x = .14;
       const bag = new T.Mesh(new T.BoxGeometry(.42, .5, .2), M("#e8e3d5")); bag.position.set(0, 1.1, -.32);
+      // 미터 단위 지도에서 발바닥이 y=0이고 머리카락 끝까지 1.75m인 기본 학생.
+      g.scale.setScalar(1.75 / (hair.position.y + hair.geometry.parameters.radius));
       g.add(body, head, hair, legL, legR, bag); g.userData = { legL, legR, body };
       g.traverse(o => { if (o.isMesh) o.castShadow = true; });
       return g;
@@ -28,8 +30,35 @@
     try { const s = JSON.parse(localStorage.getItem("kaist.pos") || "null"); if (s && s.x > X0 && s.x < X1 && s.z > Z0 && s.z < Z1) { P.pos.set(s.x, 0, s.z); P.yaw = P.cam.yaw = s.yaw || 0; } } catch (e) {}
     P.setLook = obj => { if (P.mesh) scene.remove(P.mesh); P.mesh = obj; scene.add(obj); };
     P.setLook(makeStudent());
+    function openWater(x, z) {
+      if (K.waterAt(x, z) == null) return false;
+      const path = K.roadAt(x, z);
+      return !(path?.bridge || path?.waterCrossing);
+    }
+    const strandedIsland = (x, z) => {
+      const island = K.waterIslandAt(x, z);
+      if (!island || K.accessibleWaterIslands.has(island)) return false;
+      const path = K.roadAt(x, z);
+      return !(path?.bridge || path?.waterCrossing);
+    };
+    const blocked = (x, z) => x < X0 + 2 || x > X1 - 2 || z < Z0 + 2 || z > Z1 - 2 ||
+      !!K.buildingAt(x, z, true) || openWater(x, z);
     // 건물 안에서 시작하면 밖으로
-    for (let i = 0; i < 40 && K.buildingAt(P.pos.x, P.pos.z); i++) P.pos.z += 4;
+    for (let i = 0; i < 40 && K.buildingAt(P.pos.x, P.pos.z, true); i++) P.pos.z += 4;
+
+    // 예전 버전에서 수면이나 고립된 섬에 저장한 경우 가까운 강둑 또는 다리로 복귀한다.
+    if (openWater(P.pos.x, P.pos.z) || strandedIsland(P.pos.x, P.pos.z)) {
+      let landing;
+      for (let radius = 2; radius <= 250 && !landing; radius += 2) {
+        for (let i = 0; i < 32; i++) {
+          const angle = i * Math.PI / 16;
+          const x = P.pos.x + radius * Math.cos(angle), z = P.pos.z + radius * Math.sin(angle);
+          if (!blocked(x, z) && !strandedIsland(x, z)) { landing = [x, z]; break; }
+        }
+      }
+      const [x, z] = landing || [start.c[0], start.c[1] + 40];
+      P.pos.set(x, 0, z);
+    }
 
     /* 입력 */
     const keys = {};
@@ -58,7 +87,6 @@
     cv.addEventListener("touchend", e => { for (const t of e.changedTouches) tp.delete(t.identifier); pinch = 0; }, { passive: true });
 
     /* 이동 + 충돌(건물 바닥 다각형 안으로 못 들어감, 축별로 미끄러지기) */
-    const blocked = (x, z) => x < X0 + 2 || x > X1 - 2 || z < Z0 + 2 || z > Z1 - 2 || !!K.buildingAt(x, z);
     let walkT = 0, saveT = 0;
     K.onFrame(dt => {
       let fx = 0, fz = 0;

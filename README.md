@@ -12,3 +12,4 @@ An open-world 3D RPG on KAIST's Daejeon campus. Walk around, discover buildings,
 Unofficial fan project, not affiliated with KAIST.
 
 지도: © OpenStreetMap contributors (ODbL 1.0). 고도: Mapzen Terrain Tiles on AWS.
+지면에는 ESA WorldCover와 WRI·Meta 수관 높이 자료를 사용했습니다. [지도와 그래픽 출처](docs/CREDITS.md)
