@@ -24,9 +24,9 @@ window.KRPG.onBuilt(K => {
 
   // 포스터 그림: 256px 칸 8개(4 x 2)를 1024 x 512 캔버스 한 장에
   const POSTERS = [
-    ["#f4d35e", "#1d3557", "인피니트", L("밴드 동아리", "Band")],
-    ["#1d3557", "#f1faee", "동틀무렵", L("밴드 동아리", "Band")],
-    ["#e76f51", "#fff8f0", "루나틱", L("춤 동아리", "Dance crew")],
+    ["#f4d35e", "#1d3557", L("인피니트", "Infinite"), L("밴드 동아리", "Band")],
+    ["#1d3557", "#f1faee", L("동틀무렵", "Twilight"), L("밴드 동아리", "Band")],
+    ["#e76f51", "#fff8f0", L("루나틱", "Lunatic"), L("춤 동아리", "Dance crew")],
     ["#bc4749", "#fff8f0", "ELKA", L("응원단", "Cheer squad")],
     ["#2a9d8f", "#fdfcdc", L("별 보러 가자", "STARGAZING NIGHT"), L("금요일 밤 관측회", "Friday observing")],
     ["#f1faee", "#2a9d8f", L("코딩 스터디", "CODING STUDY"), L("버그는 같이 잡자", "Squash bugs together")],
