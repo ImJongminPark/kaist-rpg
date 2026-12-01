@@ -1,5 +1,6 @@
-/* n10-forecourt.js: 교양분관(N10) 북쪽 정면 앞마당의 소품. 벤치와 책상, 가로등, 둥근 관목, 낮은 벽돌 화단, 자전거 거치대 두 곳.
-   건물 앞 보도와 차도 사이의 빈 띠(z -488.5 ~ -493)에만 놓고, 보도와 계단 자리는 비워 둔다.
+/* n10-forecourt.js: 교양분관(N10) 남쪽 앞마당의 소품. 신학관에서 교분으로 걸어올 때 보이는 쪽이다.
+   벤치와 책상, 가로등, 둥근 관목, 낮은 벽돌 화단, 자전거 거치대 두 곳.
+   건물 앞 보도와 그 아래 보도 사이의 빈 띠(z -437 ~ -433), 그리고 그 남쪽 잔디에만 놓고 보도와 계단 자리는 비워 둔다.
    모두 꼭짓점 색으로 칠해 메시 하나로 합친다(그리기 호출 1번). 건물 모델과 텍스처는 건드리지 않는다.
    걸어서 통과하지 못하게 K.buildingAt 의 보행 판정(pedestrian=true)에만 소품 자리를 더한다. */
 window.KRPG.onBuilt(K => {
@@ -38,19 +39,19 @@ window.KRPG.onBuilt(K => {
     box(.48, .03, .03, "#2b2f33", 0, .96, .27); box(.13, .04, .25, "#2b2f33", 0, .93, -.24);
   }
   const FRAMES = ["#2f6fb0", "#c0392b", "#e0e3e6", "#2e8b57", "#f0b429", "#3a3f45", "#7d5ba6"];
-  function rack(x0, z, count, seed) {
+  function rack(x0, z, count, seed) { // 앞바퀴와 가로대가 건물 쪽(북쪽, -z)
     const gap = .72, y = K.hAt(x0, z);
     base.makeTranslation(x0, y, z);
-    bar([-.3, .5, .55], [(count - 1) * gap + .3, .5, .55], .05, "#9aa0a6"); // 거치대 가로대
-    for (const x of [-.3, (count - 1) * gap + .3]) bar([x, 0, .55], [x, .5, .55], .05, "#9aa0a6");
+    bar([-.3, .5, -.55], [(count - 1) * gap + .3, .5, -.55], .05, "#9aa0a6"); // 거치대 가로대
+    for (const x of [-.3, (count - 1) * gap + .3]) bar([x, 0, -.55], [x, .5, -.55], .05, "#9aa0a6");
     for (let i = 0; i < count; i++) {
       if ((i * 7 + seed) % 5 === 3) continue; // 빈 칸도 하나쯤
       bike(x0 + i * gap, z, Math.PI, FRAMES[(i * 3 + seed) % FRAMES.length], ((i * 5 + seed) % 3 - 1) * .09);
     }
     blocks.push([x0 - .5, z - .8, x0 + (count - 1) * gap + .5, z + .8]);
   }
-  rack(-76, -490.2, 7, 1);
-  rack(-42.5, -490.2, 5, 4);
+  rack(-69.7, -435.1, 7, 1);
+  rack(-46.2, -435.1, 5, 4);
 
   // 벤치: 앉는 쪽이 +z
   function bench(x, z, yaw) {
@@ -75,20 +76,19 @@ window.KRPG.onBuilt(K => {
     const c = Math.abs(Math.cos(yaw)), n = Math.abs(Math.sin(yaw)), hx = .8 * c + .85 * n, hz = .8 * n + .85 * c;
     blocks.push([x - hx, z - hz, x + hx, z + hz]);
   }
-  desk(-81.6, -490.7, 0);
-  desk(-36, -490.7, 0);
-  bench(-69, -491.2, 0);
-  bench(-33, -491.2, 0);
-  bench(-52.1, -488.9, Math.PI);
+  desk(-72, -435, 0);
+  desk(-58.5, -427.6, 0);
+  bench(-63.6, -435.3, 0);
+  bench(-52.3, -428.6, Math.PI);
+  bench(-68, -427, Math.PI);
 
   // 둥글게 다듬은 관목
   function shrub(x, z, r, color) {
     place(x, z); add(new T.SphereGeometry(r, 10, 7), color, 0, r * .72, 0, 0, 0, 0, 1, .82, 1);
     blocks.push([x - r * .8, z - r * .8, x + r * .8, z + r * .8]);
   }
-  shrub(-65.5, -490.6, 1.15, "#3f6b33");
-  shrub(-63.2, -491.4, .8, "#6d3f35");
-  shrub(-30.5, -490.8, 1.0, "#44703a");
+  shrub(-60.6, -435.1, 1.0, "#3f6b33");
+  shrub(-58.5, -434.6, .75, "#6d3f35");
 
   // 낮은 벽돌 화단과 그 안의 생울타리
   function planter(x0, z0, x1, z1) {
@@ -103,7 +103,7 @@ window.KRPG.onBuilt(K => {
     box(w - 2 * t - .3, .7, d - 2 * t - .3, "#4d7a3c", 0, h + .3, 0);
     blocks.push([x0, z0, x1, z1]);
   }
-  planter(-55.6, -492.8, -48.6, -489.9);
+  planter(-51.7, -436.5, -47.4, -433.7);
 
   // 등이 세 개 달린 가로등
   (function lamp(x, z) {
@@ -112,7 +112,7 @@ window.KRPG.onBuilt(K => {
     bar([-.55, 4.1, 0], [.55, 4.1, 0], .05, "#1d2023");
     for (const [gx, gy] of [[-.55, 4.32], [0, 4.55], [.55, 4.32]]) { bar([gx, 4.1, 0], [gx, gy - .18, 0], .04, "#1d2023"); add(new T.SphereGeometry(.2, 10, 8), "#f4f1e4", gx, gy, 0); }
     blocks.push([x - .2, z - .2, x + .2, z + .2]);
-  })(-56.6, -489.2);
+  })(-56, -435.2);
 
   const geo = new T.BufferGeometry();
   geo.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
