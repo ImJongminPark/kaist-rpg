@@ -148,6 +148,7 @@
     const frontTop = front - (bus ? .14 : .52);
     const roofHeight = bus ? .34 : .10;
     const roofY = h-roofHeight;
+    group.userData.panels={bottom,belt,half,roofW,rear,front,rearTop,frontTop,roofY};
     const doorSide = bus ? -1 : 1;
     const doorRear = bus ? 3.14 : (rear+front)/2;
     const doorFront = bus ? 4.30 : front;
@@ -327,6 +328,20 @@
       return { ...center, yaw:Math.atan2(front.x-back.x,front.z-back.z) };
     }
     function place(v) {
+      if (v.dutyShuttle && !v.impact) {
+        // The long chassis spans several metres of grade at the Main Building kerb.
+        const axleHeight=(side,along)=>{
+          const p=local(v.x,v.z,v.yaw,side,along);
+          return K.walkHeightAt(p.x,p.z);
+        };
+        const half=v.spec.width/2-.10, front=v.spec.length*.24, rear=-v.spec.length*.32;
+        const fl=axleHeight(-half,front), fr=axleHeight(half,front);
+        const rl=axleHeight(-half,rear), rr=axleHeight(half,rear);
+        const frontY=(fl+fr)/2, rearY=(rl+rr)/2, wheelbase=front-rear;
+        const pitch=-Math.atan2(frontY-rearY,wheelbase), roll=Math.atan2(fr+rr-fl-rl,4*half);
+        v.mesh.position.set(v.x,rearY+(frontY-rearY)*(-rear/wheelbase)+.035,v.z);
+        v.mesh.rotation.set(pitch,v.yaw,roll,"YXZ"); return;
+      }
       const y = K.walkHeightAt(v.x,v.z);
       v.mesh.position.set(v.x,y+.035,v.z);
       v.mesh.rotation.y = v.yaw;
@@ -552,6 +567,27 @@
     }
     function damage(v,delta,nx,nz) {
       loseCondition(v,Math.round(Math.max(0,delta-1.2)**1.28*1.45),nx,nz);
+    }
+    // Find the panel within reach in the car's own (possibly tilted) frame.
+    // Over a sedan's bonnet the body stops at the beltline; a bus has a tall cab.
+    function bodyPoint(v,point) {
+      const p=v.mesh.worldToLocal(new T.Vector3(point.x,point.y,point.z));
+      const {bottom,belt,half,roofW,rear,front,rearTop,frontTop,roofY}=v.mesh.userData.panels;
+      const sill=new T.Vector3(clamp(p.x,-v.spec.width/2,v.spec.width/2),clamp(p.y,bottom,belt),
+        clamp(p.z,-v.spec.length/2,v.spec.length/2));
+      const t=clamp((p.y-belt)/(roofY-belt),0,1),w=mix(half,roofW,t);
+      const cabin=new T.Vector3(clamp(p.x,-w,w),clamp(p.y,belt,v.spec.height),
+        clamp(p.z,mix(rear,rearTop,t),mix(front,frontTop,t)));
+      return v.mesh.localToWorld(sill.distanceToSquared(p)<cabin.distanceToSquared(p) ? sill : cabin);
+    }
+    function hitBody(v,point,amount,reach) {
+      if (!v.hp || !v.mesh.visible || amount<=0) return false;
+      const panel=bodyPoint(v,point);
+      if (panel.distanceToSquared(point)>reach*reach ||
+          K.buildingAt((point.x+panel.x)/2,(point.z+panel.z)/2,true)) return false;
+      const dx=panel.x-v.x,dz=panel.z-v.z,length=Math.hypot(dx,dz) || 1;
+      loseCondition(v,amount,dx/length,dz/length);
+      return true;
     }
     function loseCondition(v,amount,nx,nz) {
       const loss=Math.min(v.hp,amount);
@@ -806,17 +842,19 @@
       if (!v) return null;
       return v.driver ? L(v.name+" 빼앗기","Take "+v.name) : L(v.name+" 운전","Drive "+v.name);
     }
-    function clearFoot(v,x,z) {
+    function clearFoot(v,x,z,height=v.mesh.position.y) {
       return !P.blocked(x,z) && !fleet.some(o => o !== v && contains(o,x,z,.32)) &&
-        Math.abs(K.walkHeightAt(x,z)-v.mesh.position.y)<.86;
+        Math.abs(K.walkHeightAt(x,z)-height)<.86;
     }
     function entryPath(v,side,stance) {
       const start = {x:P.pos.x,z:P.pos.z};
       const clearSegment = (a,b) => {
         const count = Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.32));
+        let height=K.walkHeightAt(a.x,a.z);
         for (let j=1; j<=count; j++) {
           const x=mix(a.x,b.x,j/count), z=mix(a.z,b.z,j/count);
-          if (!clearFoot(v,x,z) || contains(v,x,z,.18)) return false;
+          if (!clearFoot(v,x,z,height) || contains(v,x,z,.18)) return false;
+          height=K.walkHeightAt(x,z);
         }
         return true;
       };
@@ -1086,7 +1124,7 @@
     function drive(dt,steer,throttle,brake) {
       const v=active;
       if (!v) return;
-      if (!v.hp || v.impact) { syncPlayer(v); return; }
+      if (!v.hp || v.impact || (K.shuttleJob?.servicing && K.shuttleJob.vehicle===v)) { syncPlayer(v); return; }
       steer=clamp(steer,-1,1); throttle=clamp(throttle,-1,1);
       v.driverSteer=-steer*.53;
       if (brake) v.speed=towards(v.speed,0,dt*15);
@@ -1124,13 +1162,13 @@
       if (startSpeed) K.combat.hitByVehicle?.(v,fromX,fromZ,startSpeed);
     }
     function openDoor() {
-      const v=transition?.vehicle;
+      const v=transition?.vehicle || (K.shuttleJob?.servicing && K.shuttleJob.vehicle);
       return v && Math.abs(v.hinge.rotation.y)>.08 ? doorLeaf(v,v.hinge.rotation.y) : null;
     }
     function occupiedAt(x,z,padding=.25,ignoreVehicle=null) {
       if (fleet.some(v => v!==ignoreVehicle && contains(v,x,z,padding))) return true;
       const leaf=openDoor();
-      return !!leaf && transition.vehicle!==ignoreVehicle && contains(leaf,x,z,padding);
+      return !!leaf && (transition?.vehicle || K.shuttleJob?.vehicle)!==ignoreVehicle && contains(leaf,x,z,padding);
     }
     function createPatrol(x,z,yaw) {
       return spawn("sedan",null,0,{x,z,yaw},true);
@@ -1144,8 +1182,11 @@
       } else disposePatrol(v);
     }
     function disposePatrol(v) {
+      if (v.police) disposeVehicle(v);
+    }
+    function disposeVehicle(v) {
       const idx=fleet.indexOf(v);
-      if (!v.police || idx<0) return;
+      if (idx<0) return;
       fleet.splice(idx,1); coasting.delete(v);
       for (const o of fleet) o.contacts.delete(v);
       K.scene.remove(v.mesh);
@@ -1156,6 +1197,24 @@
       v.smoke?.dispose();
       v.wheels.dispose();
     }
+    // Dispatch a driverless spare at the kerb, clear of the circulating buses.
+    let dutyBus=null;
+    function dispatchShuttle() {
+      if (active || transition) return null;
+      const spec=specs.shuttle;
+      for (const offset of [-3.7,-13.7,6.5]) {
+        const s=stops[0].s+offset, lane=routePose(east,s,spec.length);
+        const bay={...local(lane.x,lane.z,lane.yaw,-.65,0),yaw:lane.yaw,spec,dutyShuttle:true};
+        if (contains(bay,P.pos.x,P.pos.z,.28) ||
+            fleet.some(o=>o!==dutyBus && intersects(bay,bay.x,bay.z,bay.yaw,o,.38))) continue;
+        if (dutyBus) disposeVehicle(dutyBus);
+        dutyBus=spawn("shuttle",east,s,bay);
+        dutyBus.driver=false; dutyBus.occupant.visible=false;
+        beginEntry(dutyBus);
+        return dutyBus;
+      }
+      return null;
+    }
     function releasePlayer() {
       const v=active || transition?.vehicle;
       if (!v) return;
@@ -1164,8 +1223,9 @@
       if (!v.impact) { v.speed=0; v.mode=v.hp ? "parked" : "wreck"; }
       showPose(P.pos,P.pos.y,P.yaw,0,0,0); P.speed=0;
     }
-    K.vehicles={ fleet, shuttle, shuttles, stops, get active() { return active; }, get transition() { return transition; },
-      prompt, interact, animateEntry, drive, occupiedAt, update, createPatrol, movePatrol, removePatrol, releasePlayer };
+    K.vehicles={ bodyPoint, hitBody, fleet, shuttle, shuttles, stops, get active() { return active; }, get transition() { return transition; },
+      prompt, interact, animateEntry, drive, occupiedAt, update, createPatrol, movePatrol, removePatrol, releasePlayer,
+      dispatchShuttle, canOpenDoor: v=>canOpen(v,v.mesh.userData.doorSide) };
     // If an abandoned car occupies a lane, move out and rejoin gradually.
     // A manoeuvre is checked against the mapped carriageway before it starts.
     function passPoint(route,s,pass) {
@@ -1308,7 +1368,8 @@
         const s=(v.s+advance)%route.length, next=trafficPose(v,s);
         const playerInPath=!active && contains({...v,...next},P.pos.x,P.pos.z,.4);
         const doorInPath=leaf && intersects(v,next.x,next.z,next.yaw,leaf);
-        if (occupied || onFoot || playerInPath || doorInPath || fleet.some(o => o!==v && intersects(v,next.x,next.z,next.yaw,o)) || yieldAtCrossing(v,next)) {
+        if (occupied || onFoot || playerInPath || doorInPath || K.waterbirds?.shouldYield(v) ||
+            fleet.some(o => o!==v && intersects(v,next.x,next.z,next.yaw,o)) || yieldAtCrossing(v,next)) {
           v.speed=0; continue;
         }
         const fromX=v.x,fromZ=v.z;

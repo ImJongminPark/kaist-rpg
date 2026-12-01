@@ -114,29 +114,47 @@
     }
 
     // 같은 벽 양쪽이나 다리 위아래에 있는 대상을 때릴 수 없게 한다.
-    function inReach(from, to, reach) {
+    function inReach(from, to, reach, vehicle = null) {
       const dx = to.x - from.x, dz = to.z - from.z;
       if (Math.abs(from.y - to.y) > 1.7 || dx * dx + dz * dz > reach * reach) return false;
       for (const t of [.25, .5, .75]) {
-        if (K.buildingAt(from.x + dx * t, from.z + dz * t, true)) return false;
+        const x = from.x + dx * t, z = from.z + dz * t;
+        if (K.buildingAt(x, z, true) || K.vehicles.occupiedAt(x, z, -.04, vehicle)) return false;
       }
       return true;
     }
     function punchTarget() {
       const fx = Math.sin(P.yaw), fz = Math.cos(P.yaw);
       let best, bestScore = Infinity;
-      for (const target of targets) {
-        if (target.hp <= 0 || target.impact || target.prone) continue;
+      function consider(target) {
         const to = target.position, dx = to.x - P.pos.x, dz = to.z - P.pos.z;
         const distance = Math.hypot(dx, dz), facing = (dx * fx + dz * fz) / (distance || 1);
-        if (distance > .15 && facing < .38) continue;
-        if (!inReach(P.pos, to, 1.28 + target.radius)) continue;
+        if (distance > .15 && facing < .38) return;
+        if (!inReach(P.pos, to, 1.28 + target.radius, target.vehicle)) return;
         const score = distance + (1 - facing) * .35;
         if (score < bestScore) { bestScore = score; best = target; }
       }
+      for (const target of targets) {
+        if (target.hp > 0 && !target.impact && !target.prone) consider(target);
+      }
+      const chest = {x: P.pos.x, y: P.pos.y + 1.12, z: P.pos.z};
+      for (const vehicle of K.vehicles.fleet) {
+        if (!vehicle.hp || !vehicle.mesh.visible ||
+            Math.hypot(vehicle.x - chest.x, vehicle.z - chest.z) > vehicle.spec.length * .6 + 1.4) continue;
+        const panel = K.vehicles.bodyPoint(vehicle, chest);
+        consider({ vehicle, position: panel, radius: 0, hitHeight: 0 });
+      }
       return best;
     }
-    function strike(best) {
+    function strike(best, fist) {
+      if (best.vehicle) {
+        const v = best.vehicle;
+        if (fist && K.vehicles.hitBody(v, fist, 5, .12)) {
+          targetTime = 2.2;
+          K.emit("targetHealth", { name: v.name + I18N.L(" 내구도", " condition"), hp: v.hp, maxHp: v.maxHp });
+        }
+        return;
+      }
       if (pedestrians.includes(best)) {
         if (!best.assaultTime) K.wanted?.report("assault", 0);
         best.assaultTime = 9;
@@ -384,8 +402,8 @@
       const lean = (.28 * stretch + .60 * low) * k;
       rig.torso.rotation.x = lean;
       rig.torso.position.set(0, .8 * (1 - Math.cos(lean)) - low * .45 * k, .15 * stretch * k - .8 * Math.sin(lean));
-      // A distant target needs a step; at close range the feet stay planted.
-      const step = Math.min(.41, Math.max(0, distance - .98 + .18 * low)) * k;
+      // A panel is aimed at its surface; a person's aim point lies inside their chest.
+      const step = Math.min(.41, Math.max(0, distance - .66 - Math.min(radius, .32) + .18 * low)) * k;
       rig.figure.position.z = step / mesh.scale.z;
       if (low > 0) {
         // Bend both knees and leave the rear foot behind the lowered torso.
@@ -548,7 +566,7 @@
             if (swingTarget) {
               const p = swingTarget.position;
               const gap = fist ? Math.hypot(fist.x - p.x, fist.y - p.y - height, fist.z - p.z) : 0;
-              if (gap <= swingTarget.radius + .12) strike(swingTarget);
+              if (gap <= swingTarget.radius + .12) strike(swingTarget, fist);
             }
           }
         } else {

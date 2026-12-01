@@ -54,6 +54,7 @@
       [L("운전", "Drive"), L("W/S로 가속과 후진, A/D로 조향. 스페이스로 제동", "W/S to accelerate or reverse, A/D to steer. Space to brake")]
     ];
     controls.push([L("수배", "Wanted"), L("차를 빼앗거나 사람이나 남의 차를 치면 신고가 들어올 수 있습니다. 오른쪽 아래 별이 뜨면 순찰차가 들이받고, 차에서 내리면 순경이 쫓아와 주먹을 휘두릅니다.", "Stealing a vehicle or hitting someone or their car can get you reported. When stars appear in the lower right, patrol cars ram your vehicle. On foot, officers chase you and throw punches.")]);
+    controls.push([L("셔틀 알바", "Shuttle shift"), L("본관 정류장 표지에서 E로 근무를 시작합니다. 정류장에 멈춰 E로 문을 열고 학생을 태우세요. 오리연못에 내려 준 학생 한 명당 10 XP를 받습니다.", "Press E at the Main Building stop sign to start a shift. Stop and press E to board students. Earn 10 XP for each student dropped off at Duck Pond.")]);
     $("card").innerHTML = `<h2>${esc(L("조작법", "Controls"))}</h2><div class="sub">KAIST RPG</div>` +
       `<dl class="controls">${controls.map(([key, action]) => `<dt>${esc(key)}</dt><dd>${esc(action)}</dd>`).join("")}</dl>` +
       `<div class="fact">${esc(L("건물을 처음 찾거나 퀘스트를 완료하거나 주먹 대결에서 이기면 XP를 받습니다. 레벨이 오르면 새 칭호를 얻을 수 있습니다.", "Earn XP by discovering buildings, completing quests, or winning fistfights. Higher levels unlock new titles."))}</div>` +
@@ -107,6 +108,19 @@
       g.rotate(-P.cam.yaw); g.fillStyle = "#004191"; g.fillRect(-5, -6, 10, 12);
       g.fillStyle = "#fff"; g.fillRect(-3, -4, 6, 4); g.fillRect(-3, 3, 2, 1); g.fillRect(1, 3, 2, 1);
       g.restore();
+    }
+    const job=K.shuttleJob, stop=job.marker;
+    if (job.phase!=="idle" || !K.vehicles.active) {
+      const xy=p=>[(p.x-P.pos.x)*k,(p.z-P.pos.z)*k];
+      if (job.phase==="driving") {
+        g.beginPath(); job.line.forEach((p,i)=>i ? g.lineTo(...xy(p)) : g.moveTo(...xy(p)));
+        g.strokeStyle="#07817c"; g.lineWidth=2.3; g.stroke();
+      }
+      const [x,y]=xy(stop), d=Math.hypot(x,y), inset=Math.min(1,(W/2-9)/(d || 1));
+      g.save(); g.translate(x*inset,y*inset); g.rotate(-P.cam.yaw);
+      g.fillStyle="#086963"; g.strokeStyle="#fff"; g.lineWidth=1.6;
+      g.beginPath(); g.roundRect(-6,-7,12,14,3); g.fill(); g.stroke();
+      g.fillStyle="white"; g.fillRect(-3.5,-4.5,7,5); g.fillRect(-3.5,2.5,2,1.5); g.fillRect(1.5,2.5,2,1.5); g.restore();
     }
     for (const unit of K.wanted.units) {
       const mark = (p, color, radius) => {
@@ -192,7 +206,7 @@
     K.on("quest", q => toast(L(`퀘스트 완료: ${q.t}  +${q.xp} XP`, `Quest complete: ${q.t}  +${q.xp} XP`), true));
     K.on("act", () => {
       if (!$("card").hidden) return closeCard();
-      if (K.combat.down || K.combat.recovering || K.vehicles.interact()) return;
+      if (K.combat.down || K.combat.recovering || K.shuttleJob.interact() || K.vehicles.interact()) return;
       if (near) openCard(near, K.rpg.visit(near));
     });
     K.on("close", closeCard);
@@ -208,14 +222,20 @@
         updateDriveControl();
         updateStatus();
         const h = $("hint");
-        let msg = K.vehicles.prompt();
+        const shift=$("shuttle-shift"), status=K.shuttleJob.status();
+        shift.hidden=!status;
+        if (status) {
+          if (shift.firstElementChild.textContent!==status[0]) shift.firstElementChild.textContent=status[0];
+          if (shift.lastElementChild.textContent!==status[1]) shift.lastElementChild.textContent=status[1];
+        }
+        let msg = K.shuttleJob.prompt() || K.vehicles.prompt();
         if (!msg && near) {
           const b = near.b;
           msg = ((I18N.lang === "en" && b.en) || b.n || b.d || L("건물", "Building")) +
             (K.rpg.state.seen[K.rpg.key(near)] ? "" : L("  (처음)", "  (new)"));
         }
         if (msg) {
-          msg = (touch ? "Ⓔ  " : "E  ") + msg;
+          if (!K.shuttleJob.servicing) msg = (touch ? "Ⓔ  " : "E  ") + msg;
           if (driving) msg += "  |  " + Math.round(Math.abs(P.speed) * 3.6) + " km/h";
           if (h.textContent !== msg) h.textContent = msg;
         }
