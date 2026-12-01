@@ -34,6 +34,7 @@
     [-149,700.1],[-140.5,713.3],[-25.5,618.8]];
   const forecourtLoop = [[-20.3,14.1],[-7.6,6.4],[65.1,-41.8],[46.6,-48.6],[26.5,-16.2],
     [-7.6,6.4],[-20.3,14.1],[-61.8,-31.8],[-82.4,-8.6],[-53.7,34],[-27.4,17.5],[-20.3,14.1]];
+  const taxiStand = { x:-124.3, z:[-352,-358.6], yaw:Math.PI };
   function makeRoute(id,roads,junctions) {
     // The mapped cherry-blossom road at the north cafeteria carries OLEV through a pedestrian zone.
     const streets = roads.filter(r => r.t === "unclassified" || r.t === "service" || r.t === "residential" || id === "olev" &&
@@ -312,6 +313,7 @@
       box(side*driverX,headY-.11,driverZ-.23,.22,.16,.11,"#515b63");
     }
     if (suv) for (const side of [-1,1]) box(side*w*.32,h+.045,-.32,.075,.10,1.48,trim);
+    if (spec.roofLamp) box(0,h+.07,(rearTop+frontTop)/2,.46,.15,.21,spec.roofLamp);
     if (bus) {
       box(0,h+.12,-.8,1.5,.25,2.5,"#b2b7bd");
       function label(text,width,height,ink,paper) {
@@ -426,22 +428,22 @@
       v.mesh.position.set(v.x,y+.035+(v.recoil?.height || 0),v.z);
       v.mesh.rotation.y = v.yaw;
     }
-    function cloneVehicleModel(type, police = false) {
-      const model = police ? "patrol" : type;
+    function cloneVehicleModel(type, police = false, livery = null) {
+      const model = police ? "patrol" : livery ? livery.id : type;
       if (!models.has(model)) {
         const spec = specs[type];
-        const mesh = makeModel(T, type, police ? {...spec, paint:"#f3f5f5"} : spec);
+        const mesh = makeModel(T, type, police ? {...spec, paint:"#f3f5f5"} : livery ? {...spec, ...livery} : spec);
         if (police) mesh.add(K.wanted.patrolLivery());
         models.set(model, mesh);
       }
       return models.get(model).clone();
     }
-    function spawn(type,route,s,parked,police=false) {
-      const spec = specs[type], model = police ? "patrol" : type;
+    function spawn(type,route,s,parked,police=false,livery=null) {
+      const spec = specs[type], model = police ? "patrol" : livery ? livery.id : type;
       const maxHp=type==="shuttle" ? 2*carMaxHp : carMaxHp;
-      const mesh = cloneVehicleModel(type, police);
+      const mesh = cloneVehicleModel(type, police, livery);
       mesh.rotation.order="YXZ";
-      const v = { type, name:police ? L("순찰차","Patrol car") : L(...spec.name), spec, mesh, hinge:mesh.getObjectByName("boarding-door"), occupant:mesh.getObjectByName("driver"), driver:true, speed:0, s,
+      const v = { type, name:police ? L("순찰차","Patrol car") : L(...(livery?.name || spec.name)), spec, mesh, hinge:mesh.getObjectByName("boarding-door"), occupant:mesh.getObjectByName("driver"), driver:true, speed:0, s,
         hp:maxHp,maxHp,model,police,contacts:new Set(),doorOpen:0,
         mode:police ? "patrol" : parked ? "parked" : "traffic", route, wait:0, nextStop:0,
         ...(parked || routePose(route,s,spec.length)) };
@@ -483,6 +485,10 @@
       const types = ["sedan", "compact", "suv"];
       slots.forEach((fraction, i) => spawn(types[i % types.length], route, route.length * fraction));
     }
+    // Taxis wait at the stand beside N13 on Oreum-gil. They stay sedans for physics and
+    // traffic rules, and are appended last so existing fleet order is unchanged.
+    const taxi={id:"taxi",name:["택시","Taxi"],paint:"#c9ced2",roofLamp:"#f6cf3a"};
+    for (const z of taxiStand.z) spawn("sedan",north,0,{x:taxiStand.x,z,yaw:taxiStand.yaw},false,taxi);
 
     function local(x,z,yaw,side,along) {
       return {x:x+Math.cos(yaw)*side+Math.sin(yaw)*along,z:z-Math.sin(yaw)*side+Math.cos(yaw)*along};
