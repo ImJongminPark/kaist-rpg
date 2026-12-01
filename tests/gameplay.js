@@ -203,7 +203,7 @@ module.exports = async ({ browser, base }) => {
         for (let i = 0; i < 40 && !__g.combat.down; i++) {
           stepGame(6);
           for (const bird of flock) {
-            if (bird.peck > 0 && !attackers.has(bird)) attackers.set(bird, bird.position.clone());
+            if (bird.mode === "chase" && bird.attackPhase === "rush" && !attackers.has(bird)) attackers.set(bird, bird.position.clone());
           }
         }
         const spots = [...attackers.values()];
