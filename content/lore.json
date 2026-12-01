@@ -46,6 +46,10 @@
    "t":"오리연못 근처에서는 거위 가족이 떼 지어 길을 건넌다. 학교 공식 소개에도 나오는 풍경이다. 차를 세우고 끝까지 기다려 주는 것이 이 캠퍼스의 예의다.",
    "src":"https://news.kaist.ac.kr/kr/html/campus/05.html",
    "en":{"where":"Duck Pond","t":"Near the Duck Pond, goose families cross the road in a line. Even the university's official campus guide mentions it. Stopping your car and waiting for the last one is good manners here."}},
+  {"id":"strawberry","cat":"true","y":"1995","c":[80,85],"r":75,"where":"중앙도서관 앞 잔디밭",
+   "t":"4월 벚꽃 철이면 이 잔디밭은 돗자리와 딸기 상자로 가득 찬다. 줄여서 딸파라고 부르는 딸기파티다. 1995년에 학교 주변 딸기 농가를 돕자고 시작했고, 지금도 학과, 동아리, 연구실마다 둘러앉아 딸기를 먹는다.",
+   "src":"https://kaist.ac.kr/kr/html/campus/053502.html",
+   "en":{"where":"Lawn in front of the Main Library","t":"When the cherry blossoms open in April, this lawn fills with picnic mats and boxes of strawberries. This is the Strawberry Party, ttalpa for short. It began in 1995 to help strawberry farms near campus, and departments, clubs and labs still sit in circles here eating strawberries."}},
 
   {"id":"t_timetable","cat":"tale","c":[139.5,218.3],"r":55,"where":"오리연못 횡단보도",
    "t":"연못의 오리들은 셔틀 시간표를 외운다는 말이 있다. 버스가 올 때에 맞춰 길을 건너기 때문이다. 우연이라고 하기에는 너무 정확하다.",
