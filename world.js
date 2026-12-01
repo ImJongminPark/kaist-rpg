@@ -38,7 +38,10 @@
     const sun = new T.DirectionalLight("#fff2dc", 2.2); sun.position.set(-180, 260, 120);
     if (renderer.shadowMap.enabled) {
       sun.castShadow = true; const S = TIER === "high" ? 2048 : 1024; sun.shadow.mapSize.set(S, S);
-      const c = sun.shadow.camera; c.left = c.bottom = -90; c.right = c.top = 90; c.near = 10; c.far = 700; sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.6;
+      const c = sun.shadow.camera; c.left = c.bottom = -90; c.right = c.top = 90; c.near = 10; c.far = 700;
+      // Keep feet and tires grounded while avoiding self-shadow bands on the pale facades.
+      sun.shadow.bias = TIER === "high" ? -.00016 : -.00023;
+      sun.shadow.normalBias = TIER === "high" ? .16 : .25;
     }
     scene.add(sun, sun.target); K.sun = sun; K.hemi = hemi;
     K.followShadow = (x, z) => { sun.position.set(x - 180, 260, z + 120); sun.target.position.set(x, 0, z); };
