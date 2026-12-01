@@ -1,7 +1,8 @@
 const assert = require("node:assert/strict");
 
 module.exports = async ({ browser, base }) => {
-  for (const scene of ["traffic", "ram", "driving", "fight"]) {
+  const bumperCases = ["oncoming-player-step", "oncoming-patrol-step", "overtaking-patrol"];
+  for (const scene of ["traffic", "ram", "driving", ...bumperCases, "fight"]) {
     const mobile = scene === "ram";
     const page = await browser.newPage(mobile
       ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }
@@ -52,17 +53,24 @@ module.exports = async ({ browser, base }) => {
         assert.ok(wanted.y + wanted.height < brake.y, "stars leave touch controls clear");
         const result = await page.evaluate(() => {
           const K = __g, car = K.vehicles.active;
-          let patrol = false, hits = 0, previousHP = car.hp, blasts = 0;
+          let patrol = false, hits = 0, previousHP = car.hp, blasts = 0, lift = 0, recovered = false;
+          const start = { x: car.x, z: car.z };
           K.on("vehicleExplosion", ({vehicle}) => { if (vehicle === car) blasts++; });
           for (let i = 0; i < 30 * 120 && !K.combat.down; i++) {
             tick(1);
             patrol ||= K.wanted.units.some(u => K.vehicles.fleet.includes(u.car));
             if (car.hp < previousHP) hits++;
             previousHP = car.hp;
+            if (hits === 1 && car.impact) {
+              lift = Math.max(lift, car.mesh.position.y - K.walkHeightAt(car.x, car.z) - .035);
+            }
+            if (hits === 1 && !car.impact && K.vehicles.active === car &&
+                Math.hypot(car.x - start.x, car.z - start.z) > 3) recovered = true;
           }
-          return { patrol, hits, blasts, wreck: car.exploded, hp: K.combat.hp, driving: !!K.vehicles.active };
+          return { patrol, hits, blasts, lift, recovered, wreck: car.exploded, hp: K.combat.hp, driving: !!K.vehicles.active };
         });
         assert.ok(result.patrol && result.hits > 1 && result.blasts === 1 && result.wreck, JSON.stringify(result));
+        assert.ok(result.lift > .08 && result.recovered, "the first ram lifts the occupied sedan, pushes it and returns control");
         assert.ok(result.hp === 0 && !result.driving);
         assert.equal(await page.locator("#overwork").innerText(), "Overworked");
         await page.evaluate(() => tick(90));
@@ -110,6 +118,35 @@ module.exports = async ({ browser, base }) => {
         assert.ok(impact.behind > 2 && impact.alignment > .7, "patrol hits the rear while travelling in the same direction");
         assert.ok(Math.abs(impact.gap) < .015, `bumpers at first damage are ${impact.gap} metres apart`);
         assert.ok(impact.after < impact.hp && impact.stars === 1);
+      } else if (bumperCases.includes(scene)) {
+        const hit = await page.evaluate(scene => {
+          const K = __g, V = K.vehicles, car = V.active, cop = K.wanted.units[0].car;
+          const yaw = Math.atan2(123.7, 31.9), overtaking = scene === "overtaking-patrol";
+          // On a straight road, either car can cross the last 5 cm this frame.
+          const place = (v, along, heading, speed) => {
+            v.x = 183 + Math.sin(yaw) * along; v.z = -665 + Math.cos(yaw) * along;
+            v.yaw = heading; v.speed = speed;
+            v.mesh.position.set(v.x, K.walkHeightAt(v.x, v.z) + .035, v.z);
+            v.mesh.rotation.y = heading;
+          };
+          place(car, 0, yaw, 8);
+          place(cop, car.spec.length + .05, overtaking ? yaw : yaw + Math.PI, overtaking ? 5 : 10);
+          cop.ramming = true;
+          if (scene === "oncoming-patrol-step") V.movePatrol(cop, 1 / 60);
+          else V.drive(1 / 60, 0, 0, false);
+          const target = overtaking ? cop : car, striker = overtaking ? car : cop;
+          return { lift: target.impact?.vy, bounced: !!striker.impact, hp: car.hp, copHP: cop.hp,
+            reported: reports.some(r => r.reason === "collision") };
+        }, scene);
+        if (scene === "overtaking-patrol") {
+          assert.equal(hit.lift, 0, "a low closing speed shoves the overtaken patrol along the ground");
+          assert.equal(hit.reported, true, "the driver who rear-ends a patrol can be reported");
+        } else {
+          assert.ok(Math.abs(hit.lift - 3.12) < .03, "both update orders give the player's sedan the same upward kick");
+          assert.equal(hit.hp, 54); assert.equal(hit.copHP, 89);
+          assert.equal(hit.reported, false, "being rammed is not a new offense");
+        }
+        assert.equal(hit.bounced, false);
       } else if (scene === "fight") {
         await use();
         assert.ok(await page.evaluate(() => !__g.vehicles.active));

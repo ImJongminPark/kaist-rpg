@@ -645,17 +645,32 @@
       return v.impact || {vx:Math.sin(v.yaw)*v.speed,vz:Math.cos(v.yaw)*v.speed};
     }
     function collide(v,x,z,yaw,o) {
-      const {nx,nz}=contactNormal(v,x,z,yaw,o), a=velocity(v), b=velocity(o);
+      const {nx,nz}=contactNormal(v,x,z,yaw,o);
+      const dx=x-o.x, dz=z-o.z;
+      // Either car can reach contact first this frame. An oncoming patrol still
+      // delivers the ram; a driver rear-ending a departing patrol hits the patrol.
+      const patrol=v.police && o===active ? v : o.police && v===active ? o : null;
+      let striker=v, ram=false;
+      if (patrol?.ramming && !patrol.impact) {
+        const towardPlayer=patrol===v ? 1 : -1;
+        ram=towardPlayer*patrol.speed*(Math.sin(patrol.yaw)*nx+Math.cos(patrol.yaw)*nz)>.30;
+        striker=ram ? patrol : active;
+      }
+      if (striker===o) transferImpulse(o,v,-nx,-nz,-dx,-dz,ram);
+      else transferImpulse(v,o,nx,nz,dx,dz,ram);
+    }
+    function transferImpulse(v,o,nx,nz,dx,dz,ram) {
+      const a=velocity(v), b=velocity(o);
       const closing=(a.vx-b.vx)*nx+(a.vz-b.vz)*nz;
       if (closing<=0) return;
       if (v.contacts.has(o) || o===transition?.vehicle) { v.speed=0; return; }
-      const m=v.spec.mass, n=o.spec.mass, force=1.37*closing/(1/m+1/n);
+      const m=v.spec.mass, n=o.spec.mass, impulse=1.37*closing/(1/m+1/n);
       // A commanded bumper touch can push a light parked car without damaging it.
       if (closing<.30) { v.speed=0; return; }
       v.contacts.add(o); o.contacts.add(v);
-      const dv=force/m, otherDv=force/n, incoming=v.speed;
+      const dv=impulse/m, otherDv=impulse/n, incoming=v.speed;
       const vx=b.vx+nx*otherDv, vz=b.vz+nz*otherDv;
-      const offset=clamp(((x-o.x)*nz-(z-o.z)*nx)/(o.spec.length*.5),-1,1);
+      const offset=clamp((dx*nz-dz*nx)/(o.spec.length*.5),-1,1);
       const before=o.impact;
       const lift=Math.min(8,Math.max(0,otherDv-5.4)*.45);
       coasting.delete(o);
@@ -670,13 +685,12 @@
       else v.speed-=dv*(nx*Math.sin(v.yaw)+nz*Math.cos(v.yaw));
       // A patrol's push bumper absorbs its own impact and concentrates the
       // damage on the target. The motion still follows the two vehicle masses.
-      const ram=v.police && v.ramming && o===active;
       damage(v,ram ? dv*.48 : dv,nx,nz);
       damage(o,ram ? Math.max(otherDv,closing*.9) : otherDv,-nx,-nz);
       if ((v===active || o===active) && closing>1.2) {
         // Passive police contact against a stopped player is not a new offense.
         const other=v===active ? o : v;
-        if ((other.driver || other.police) && !(other.police && other.ramming) && (v===active || b.vx*nx+b.vz*nz<-.7))
+        if ((other.driver || other.police) && !ram && (v===active || b.vx*nx+b.vz*nz<-.7))
           K.wanted?.report("collision",closing*3.6);
       }
       if (!v.impact && v.hp && Math.abs(v.speed)<.42 && Math.abs(incoming)<1) v.speed=0;
@@ -694,7 +708,8 @@
       } else v.mode="parked";
     }
     function slide(v,dt) {
-      const p=v.impact, fromX=v.x, fromZ=v.z, speed=Math.hypot(p.vx,p.vz);
+      let p=v.impact;
+      const fromX=v.x, fromZ=v.z, speed=Math.hypot(p.vx,p.vz);
       const steps=Math.max(1,Math.ceil((speed+Math.abs(p.spin)*v.spec.length*.5)*dt/.32));
       const slice=dt/steps;
       for (let j=0;j<steps;j++) {
@@ -708,6 +723,8 @@
           if (!v.contacts.has(other)) {
             advanceToContact(v,x,z,yaw,other);
             collide(v,x,z,yaw,other);
+            // A second ram replaces this skid. Keep its new velocity and lift.
+            if (v.impact!==p) { p=v.impact; break; }
           }
           // Allow a previously hit pair to move apart while the bumpers clear.
           if (Math.hypot(x-other.x,z-other.z)<=Math.hypot(v.x-other.x,v.z-other.z)) {
@@ -719,7 +736,7 @@
       if (speed>.2) K.combat.hitByVehicle?.(v,fromX,fromZ,speed);
       p.height=Math.max(0,p.height+(p.vy-9.5*dt)*dt);
       p.vy=p.height ? p.vy-19*dt : 0;
-      const drag=Math.max(0,1-(p.height ? .22 : 5.5)*dt/(speed || 1));
+      const drag=Math.max(0,1-(p.height ? .22 : 5.5)*dt/(Math.hypot(p.vx,p.vz) || 1));
       p.vx*=drag; p.vz*=drag; p.spin*=Math.exp(-(p.height ? .5 : 3)*dt);
       const bank=Math.min(1,p.height*1.8);
       place(v); v.mesh.position.y+=p.height;
