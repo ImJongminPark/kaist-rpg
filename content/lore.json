@@ -54,6 +54,12 @@
   {"id":"s_pondname","cat":"say","c":[139.5,218.3],"r":55,"where":"오리연못",
    "t":"오리연못이라는 이름은 오리가 살아서가 아니라 연못 모양이 오리를 닮아서 붙었다고 한다. 위에서 내려다봐야 보인다니, 미니맵으로 확인해 보자.",
    "en":{"where":"Duck Pond","t":"They say the Duck Pond got its name not from the ducks living here but because the pond itself is shaped like a duck. You can only tell from above, so check the minimap."}},
+  {"id":"s_gorani","cat":"say","c":[-181,85],"r":110,"where":"어은동산",
+   "t":"어은동산에는 고라니가 산다고 한다. 밤에 숲 쪽에서 비명 같은 소리가 들리면 대개 고라니다. 가끔은 마감을 앞둔 누군가일 때도 있다.",
+   "en":{"where":"Eoeun Hill","t":"Water deer are said to live on Eoeun Hill. If you hear something like a scream from the woods at night, it is usually a water deer. Now and then it is someone with a deadline."}},
+  {"id":"s_haunted","cat":"say","c":[-181,85],"r":110,"where":"어은동산 숲길",
+   "t":"물리학과는 어은동산에서 귀신의 집을 연다고 한다. 끝나고 분장한 귀신을 세어 보면 한 명이 남는 해가 있다는 소문이 있다. 진짜가 섞여 나올 수도 있다는 뜻이다.",
+   "en":{"where":"Eoeun Hill trail","t":"The physics department is said to run a haunted house on Eoeun Hill. Rumor has it that in some years, when they count the costumed ghosts afterwards, there is one too many. A real one may slip in."}},
 
   {"id":"t_timetable","cat":"tale","c":[139.5,218.3],"r":55,"where":"오리연못 횡단보도",
    "t":"연못의 오리들은 셔틀 시간표를 외운다는 말이 있다. 버스가 올 때에 맞춰 길을 건너기 때문이다. 우연이라고 하기에는 너무 정확하다.",
