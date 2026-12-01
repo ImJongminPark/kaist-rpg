@@ -8,17 +8,34 @@
     const [X0, Z0, X1, Z1] = K.bounds;
 
     /* 캐릭터: 과잠(파란 점퍼) 입은 학생. 단순 도형이라 그리기 호출이 적다 */
+    const shapes = {
+      body: new T.CapsuleGeometry(.32, .7, 4, 8), head: new T.SphereGeometry(.24, 12, 10),
+      hair: new T.SphereGeometry(.255, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2),
+      leg: new T.CapsuleGeometry(.11, .5, 3, 6), bag: new T.BoxGeometry(.42, .5, .2),
+      sleeve: new T.CapsuleGeometry(.112, .32, 3, 7), hand: new T.SphereGeometry(.115, 8, 6)
+    };
+    const fabrics = new Map();
+    function part(shape, color) {
+      if (!fabrics.has(color)) fabrics.set(color, new T.MeshStandardMaterial({ color, roughness: .8 }));
+      return new T.Mesh(shapes[shape], fabrics.get(color));
+    }
     function makeStudent(jacket = "#1a5fb4") {
-      const g = new T.Group(), M = c => new T.MeshStandardMaterial({ color: c, roughness: .8 });
-      const body = new T.Mesh(new T.CapsuleGeometry(.32, .7, 4, 8), M(jacket)); body.position.y = 1.0;
-      const head = new T.Mesh(new T.SphereGeometry(.24, 12, 10), M("#f1c9a5")); head.position.y = 1.72;
-      const hair = new T.Mesh(new T.SphereGeometry(.255, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), M("#1d1d22")); hair.position.y = 1.76;
-      const legL = new T.Mesh(new T.CapsuleGeometry(.11, .5, 3, 6), M("#2b3240")); legL.position.set(-.14, .36, 0);
+      const g = new T.Group();
+      const body = part("body", jacket); body.position.y = 1.0;
+      const head = part("head", "#f1c9a5"); head.position.y = 1.72;
+      const hair = part("hair", "#1d1d22"); hair.position.y = 1.76;
+      const legL = part("leg", "#2b3240"); legL.position.set(-.14, .36, 0);
       const legR = legL.clone(); legR.position.x = .14;
-      const bag = new T.Mesh(new T.BoxGeometry(.42, .5, .2), M("#e8e3d5")); bag.position.set(0, 1.1, -.32);
+      const bag = part("bag", "#e8e3d5"); bag.position.set(0, 1.1, -.32);
+      const armL = new T.Group();
+      armL.position.set(-.34, 1.32, 0);
+      const sleeve = part("sleeve", jacket); sleeve.position.y = -.19;
+      const hand = part("hand", "#f1c9a5"); hand.position.set(0, -.47, .045);
+      armL.add(sleeve, hand);
+      const armR = armL.clone(); armR.position.x = .34;
       // 미터 단위 지도에서 발바닥이 y=0이고 머리카락 끝까지 1.75m인 기본 학생.
       g.scale.setScalar(1.75 / (hair.position.y + hair.geometry.parameters.radius));
-      g.add(body, head, hair, legL, legR, bag); g.userData = { legL, legR, body };
+      g.add(body, head, hair, legL, legR, bag, armL, armR); g.userData = { legL, legR, body, armL, armR };
       g.traverse(o => { if (o.isMesh) o.castShadow = true; });
       return g;
     }
@@ -27,7 +44,6 @@
     // 시작 위치: 본관(E14) 앞, 없으면 캠퍼스 중심
     const start = K.buildings.find(B => B.b.d === "E14") || K.buildings.find(B => B.b.in) || { c: [0, 0] };
     const P = K.player = { pos: new T.Vector3(start.c[0], 0, start.c[1] + 40), yaw: Math.PI, speed: 0, run: false, mesh: null, cam: { yaw: 0, pitch: .32, dist: 14 } };
-    try { const s = JSON.parse(localStorage.getItem("kaist.pos") || "null"); if (s && s.x > X0 && s.x < X1 && s.z > Z0 && s.z < Z1) { P.pos.set(s.x, 0, s.z); P.yaw = P.cam.yaw = s.yaw || 0; } } catch (e) {}
     P.setLook = obj => { if (P.mesh) scene.remove(P.mesh); P.mesh = obj; scene.add(obj); };
     P.setLook(makeStudent());
     function openWater(x, z) {
@@ -43,52 +59,114 @@
     };
     const blocked = (x, z) => x < X0 + 2 || x > X1 - 2 || z < Z0 + 2 || z > Z1 - 2 ||
       !!K.buildingAt(x, z, true) || openWater(x, z);
-    // 건물 안에서 시작하면 밖으로
-    for (let i = 0; i < 40 && K.buildingAt(P.pos.x, P.pos.z, true); i++) P.pos.z += 4;
-
-    // 예전 버전에서 수면이나 고립된 섬에 저장한 경우 가까운 강둑 또는 다리로 복귀한다.
-    if (openWater(P.pos.x, P.pos.z) || strandedIsland(P.pos.x, P.pos.z)) {
+    P.blocked = blocked;
+    function findLanding(x0, z0, obstruction = blocked) {
+      if (!obstruction(x0, z0) && !strandedIsland(x0, z0)) return [x0, z0];
       let landing;
       for (let radius = 2; radius <= 250 && !landing; radius += 2) {
         for (let i = 0; i < 32; i++) {
           const angle = i * Math.PI / 16;
-          const x = P.pos.x + radius * Math.cos(angle), z = P.pos.z + radius * Math.sin(angle);
-          if (!blocked(x, z) && !strandedIsland(x, z)) { landing = [x, z]; break; }
+          const x = x0 + radius * Math.cos(angle), z = z0 + radius * Math.sin(angle);
+          if (!obstruction(x, z) && !strandedIsland(x, z)) { landing = [x, z]; break; }
         }
       }
-      const [x, z] = landing || [start.c[0], start.c[1] + 40];
-      P.pos.set(x, 0, z);
+      return landing;
     }
+    const spawn = findLanding(P.pos.x, P.pos.z) || [P.pos.x, P.pos.z];
+    let checkSpawn = true;
+    P.respawn = () => {
+      P.pos.set(spawn[0], hAt(...spawn), spawn[1]);
+      P.yaw = Math.PI; P.cam.yaw = 0; P.speed = 0;
+      checkSpawn = true;
+    };
+    P.respawn();
+    try {
+      const s = JSON.parse(localStorage.getItem("kaist.pos"));
+      if (s && s.x > X0 && s.x < X1 && s.z > Z0 && s.z < Z1) {
+        const [x, z] = findLanding(s.x, s.z) || spawn;
+        P.pos.set(x, hAt(x, z), z);
+        P.yaw = P.cam.yaw = Number.isFinite(s.yaw) ? s.yaw : 0;
+      }
+    } catch (e) {}
 
     /* 입력 */
     const keys = {};
-    addEventListener("keydown", e => { if (e.target.tagName === "INPUT") return; keys[e.code] = true; if (e.code === "KeyE" || e.code === "Enter") K.emit("act"); if (e.code === "Escape") K.emit("close"); });
+    const card = document.getElementById("card");
+    function punch() { if (card.hidden) K.combat.punch(); }
+    addEventListener("keydown", e => {
+      if (e.target.matches?.("input, textarea, select, [contenteditable=true]")) return;
+      if (e.code === "Escape") return K.emit("close");
+      if (e.code === "Space" && card.hidden && K.vehicles.active) e.preventDefault();
+      else if ((e.code === "Enter" || e.code === "Space") && e.target.closest?.("button, a")) return;
+      keys[e.code] = true;
+      if (e.repeat) return;
+      if (e.code === "KeyE" || e.code === "Enter") K.emit("act");
+      if (e.code === "KeyF") punch();
+    });
     addEventListener("keyup", e => { keys[e.code] = false; });
-    const cv = K.renderer.domElement; let drag = null;
-    cv.addEventListener("pointerdown", e => { if (e.pointerType === "touch") return; drag = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); });
-    cv.addEventListener("pointermove", e => { if (!drag) return; P.cam.yaw -= (e.clientX - drag.x) * .005; P.cam.pitch = Math.max(.05, Math.min(1.35, P.cam.pitch + (e.clientY - drag.y) * .004)); drag = { x: e.clientX, y: e.clientY }; });
-    cv.addEventListener("pointerup", () => { drag = null; });
+    const cv = K.renderer.domElement; let drag = null, freeLook = 0;
+    cv.addEventListener("pointerdown", e => {
+      if (e.pointerType === "touch" || e.button !== 0) return;
+      drag = { x: e.clientX, y: e.clientY, distance: 0, id: e.pointerId };
+      cv.setPointerCapture(e.pointerId);
+    });
+    cv.addEventListener("pointermove", e => {
+      if (drag?.id !== e.pointerId) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      drag.distance += Math.hypot(dx, dy); drag.x = e.clientX; drag.y = e.clientY;
+      P.cam.yaw -= dx * .005; P.cam.pitch = Math.max(.05, Math.min(1.35, P.cam.pitch + dy * .004));
+      if (drag.distance > 5) freeLook = 2;
+    });
+    cv.addEventListener("pointerup", e => {
+      if (drag?.id !== e.pointerId) return;
+      if (drag.distance <= 5) punch();
+      drag = null;
+    });
+    cv.addEventListener("lostpointercapture", () => { drag = null; });
     cv.addEventListener("wheel", e => { P.cam.dist = Math.max(4, Math.min(120, P.cam.dist * (e.deltaY > 0 ? 1.1 : .9))); }, { passive: true });
     // 터치: 왼쪽 막대로 걷기, 화면 오른쪽 끌기로 시점, 두 손가락 벌리기로 확대
     const stick = document.getElementById("stick"), knob = stick.firstElementChild; let sv = { x: 0, y: 0 }, sid = null;
     const touchy = matchMedia("(pointer:coarse)").matches || K.mobile;
-    if (touchy) { stick.hidden = false; document.getElementById("b-act").hidden = false; }
+    const strike = document.getElementById("b-punch");
+    let touchBrake = false;
+    if (touchy) { stick.hidden = false; document.getElementById("b-act").hidden = false; strike.hidden = false; }
+    strike.addEventListener("pointerdown", e => {
+      if (K.vehicles.active) { touchBrake = true; strike.setPointerCapture(e.pointerId); }
+    });
+    strike.addEventListener("lostpointercapture", () => { touchBrake = false; });
+    strike.addEventListener("click", punch);
     document.getElementById("b-act").addEventListener("click", () => K.emit("act"));
     stick.addEventListener("pointerdown", e => { sid = e.pointerId; stick.setPointerCapture(sid); mv(e); });
     stick.addEventListener("pointermove", e => { if (e.pointerId === sid) mv(e); });
-    stick.addEventListener("pointerup", () => { sid = null; sv = { x: 0, y: 0 }; knob.style.transform = ""; });
+    function resetStick() { sid = null; sv = { x: 0, y: 0 }; knob.style.transform = ""; }
+    stick.addEventListener("lostpointercapture", resetStick);
     function mv(e) { const r = stick.getBoundingClientRect(); let x = (e.clientX - r.left - r.width / 2) / (r.width / 2), y = (e.clientY - r.top - r.height / 2) / (r.height / 2); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } sv = { x, y }; knob.style.transform = `translate(${x * 40}px,${y * 40}px)`; }
     const tp = new Map(); let pinch = 0;
     cv.addEventListener("touchstart", e => { for (const t of e.changedTouches) tp.set(t.identifier, { x: t.clientX, y: t.clientY }); if (tp.size === 2) { const [a, b] = [...tp.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); } }, { passive: true });
     cv.addEventListener("touchmove", e => {
       if (tp.size === 2) { for (const t of e.changedTouches) tp.set(t.identifier, { x: t.clientX, y: t.clientY }); const [a, b] = [...tp.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch) P.cam.dist = Math.max(4, Math.min(120, P.cam.dist * pinch / d)); pinch = d; return; }
+      freeLook = 2;
       for (const t of e.changedTouches) { const o = tp.get(t.identifier); if (!o) continue; P.cam.yaw -= (t.clientX - o.x) * .006; P.cam.pitch = Math.max(.05, Math.min(1.35, P.cam.pitch + (t.clientY - o.y) * .004)); tp.set(t.identifier, { x: t.clientX, y: t.clientY }); }
     }, { passive: true });
-    cv.addEventListener("touchend", e => { for (const t of e.changedTouches) tp.delete(t.identifier); pinch = 0; }, { passive: true });
+    function endTouch(e) { for (const t of e.changedTouches) tp.delete(t.identifier); pinch = 0; }
+    cv.addEventListener("touchend", endTouch, { passive: true });
+    cv.addEventListener("touchcancel", endTouch, { passive: true });
+    addEventListener("blur", () => {
+      for (const code of Object.keys(keys)) delete keys[code];
+      resetStick(); touchBrake = false; tp.clear(); pinch = 0; drag = null;
+    });
 
     /* 이동 + 충돌(건물 바닥 다각형 안으로 못 들어감, 축별로 미끄러지기) */
     let walkT = 0, saveT = 0;
+    const footBlocked = (x, z) => blocked(x, z) || K.vehicles.occupiedAt(x, z);
     K.onFrame(dt => {
+      if (checkSpawn) {
+        checkSpawn = false;
+        if (K.vehicles.occupiedAt(P.pos.x, P.pos.z)) {
+          const [x, z] = findLanding(P.pos.x, P.pos.z, footBlocked) || spawn;
+          P.pos.set(x, hAt(x, z), z);
+        }
+      }
       let fx = 0, fz = 0;
       if (keys.KeyW || keys.ArrowUp) fz -= 1; if (keys.KeyS || keys.ArrowDown) fz += 1;
       if (keys.KeyA || keys.ArrowLeft) fx -= 1; if (keys.KeyD || keys.ArrowRight) fx += 1;
@@ -96,27 +174,38 @@
       const l = Math.hypot(fx, fz);
       P.run = keys.ShiftLeft || keys.ShiftRight || Math.hypot(sv.x, sv.y) > .95;
       const sp = (P.run ? 11 : 5.5) * (K.speedMul || 1);
-      if (l > .05) {
+      const vehicle = K.vehicles.active, driving = !!vehicle;
+      P.mesh.visible = !driving;
+      if (driving) {
+        const clamp = v => Math.max(-1, Math.min(1, v));
+        K.vehicles.drive(dt, clamp(fx), clamp(-fz), keys.Space || touchBrake);
+        freeLook = Math.max(0, freeLook - dt);
+        if (!freeLook && !drag && Math.abs(P.speed) > 1) {
+          const delta = P.yaw + Math.PI - P.cam.yaw;
+          P.cam.yaw += Math.atan2(Math.sin(delta), Math.cos(delta)) * Math.min(1, dt * 3);
+        }
+      } else if (!K.combat.down && l > .05) {
         const cy = P.cam.yaw, s = Math.sin(cy), c = Math.cos(cy);
         // 카메라가 보는 방향 기준: 앞(-fz)은 카메라에서 캐릭터 쪽
         let dx = (fx * c + fz * s) / Math.max(1, l), dz = (-fx * s + fz * c) / Math.max(1, l);
         const nx = P.pos.x + dx * sp * dt, nz = P.pos.z + dz * sp * dt;
-        if (!blocked(nx, nz)) { P.pos.x = nx; P.pos.z = nz; }
-        else if (!blocked(nx, P.pos.z)) P.pos.x = nx;
-        else if (!blocked(P.pos.x, nz)) P.pos.z = nz;
+        if (!footBlocked(nx, nz)) { P.pos.x = nx; P.pos.z = nz; }
+        else if (!footBlocked(nx, P.pos.z)) P.pos.x = nx;
+        else if (!footBlocked(P.pos.x, nz)) P.pos.z = nz;
         const want = Math.atan2(dx, dz); let d = want - P.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); P.yaw += d * Math.min(1, dt * 12);
         P.speed = sp; walkT += dt * sp * 1.6;
       } else { P.speed = 0; walkT *= .9; }
-      P.pos.y = hAt(P.pos.x, P.pos.z);
+      if (!driving) P.pos.y = hAt(P.pos.x, P.pos.z);
       const m = P.mesh; m.position.copy(P.pos); m.rotation.y = P.yaw;
       if (m.userData.legL) { const a = Math.sin(walkT) * (P.speed ? .6 : 0); m.userData.legL.rotation.x = a; m.userData.legR.rotation.x = -a; m.userData.body.position.y = 1.0 + Math.abs(Math.sin(walkT)) * (P.speed ? .05 : 0); }
       // 카메라: 지형 밑으로 안 들어가게
-      const cp = P.cam, hd = Math.cos(cp.pitch) * cp.dist;
-      let cx = P.pos.x + Math.sin(cp.yaw) * hd, cz = P.pos.z + Math.cos(cp.yaw) * hd, cyy = P.pos.y + 1.6 + Math.sin(cp.pitch) * cp.dist;
+      const cp = P.cam, dist = driving ? Math.max(cp.dist, vehicle.spec.length + 4) : cp.dist;
+      const focusY = P.pos.y + (driving ? vehicle.spec.height * .8 : 1.5), hd = Math.cos(cp.pitch) * dist;
+      let cx = P.pos.x + Math.sin(cp.yaw) * hd, cz = P.pos.z + Math.cos(cp.yaw) * hd, cyy = focusY + .1 + Math.sin(cp.pitch) * dist;
       cyy = Math.max(cyy, hAt(cx, cz) + 1.2);
-      camera.position.set(cx, cyy, cz); camera.lookAt(P.pos.x, P.pos.y + 1.5, P.pos.z);
+      camera.position.set(cx, cyy, cz); camera.lookAt(P.pos.x, focusY, P.pos.z);
       K.followShadow(P.pos.x, P.pos.z);
-      if ((saveT += dt) > 3) { saveT = 0; try { localStorage.setItem("kaist.pos", JSON.stringify({ x: +P.pos.x.toFixed(1), z: +P.pos.z.toFixed(1), yaw: +P.yaw.toFixed(2) })); } catch (e) {} }
+      if (!K.combat.down && (saveT += dt) > 3) { saveT = 0; try { localStorage.setItem("kaist.pos", JSON.stringify({ x: +P.pos.x.toFixed(1), z: +P.pos.z.toFixed(1), yaw: +P.yaw.toFixed(2) })); } catch (e) {} }
     });
   });
 

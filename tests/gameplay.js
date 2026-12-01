@@ -1,0 +1,135 @@
+// node tests/run.js tests/gameplay.js /tmp/kaist-test
+const assert = require("node:assert/strict");
+
+module.exports = async ({ browser, base }) => {
+  for (const mobile of [false, true]) {
+    const page = await browser.newPage(mobile
+      ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }
+      : { viewport: { width: 1100, height: 720 } });
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
+    try {
+      await page.goto(base + (mobile ? "?gfx=low&lang=en" : "?gfx=mid"));
+      await page.locator("#c-close").waitFor({ timeout: 90000 });
+      // Keep the real input handlers and renderer. Advance the normal game callbacks
+      // at a fixed step so frame rate cannot change an attack or a traffic fixture.
+      await page.evaluate(() => {
+        const K = window.__g, hooks = K.frameHooks.splice(0);
+        window.stepGame = frames => {
+          for (let i = 0; i < frames; i++) for (const hook of hooks) hook(1 / 30);
+          K.renderer.render(K.scene, K.camera);
+        };
+        window.faceActor = actor => {
+          const P = K.player, pos = actor.position;
+          for (let i = 0; i < 16; i++) {
+            const yaw = i * Math.PI / 8, x = pos.x - Math.sin(yaw), z = pos.z - Math.cos(yaw);
+            if (P.blocked(x, z) || K.vehicles.occupiedAt(x, z)) continue;
+            P.pos.set(x, K.walkHeightAt(x, z), z);
+            P.yaw = yaw; P.cam.yaw = yaw + Math.PI; P.cam.dist = 5;
+            return;
+          }
+          throw Error("Cannot approach actor");
+        };
+      });
+      const step = frames => page.evaluate(n => window.stepGame(n), frames);
+      const read = fn => page.evaluate(fn);
+      const use = () => mobile ? page.locator("#b-act").tap() : page.keyboard.press("e");
+      const punch = () => mobile ? page.locator("#b-punch").tap() : page.keyboard.press("f");
+
+      if (mobile) await page.locator("#c-close").tap();
+      else {
+        await use();
+        await page.locator("#b-help").click();
+        await page.keyboard.press("Escape");
+      }
+      assert.equal(await read(() => !!__g.vehicles.active), false);
+      const initialPeople = await read(() => __g.combat.pedestrians.length);
+      const spawn = await read(() => __g.player.pos.toArray());
+      assert.deepEqual(await read(() => [...new Set(__g.vehicles.fleet.map(v => v.type))].sort()),
+        ["compact", "sedan", "shuttle", "suv"]);
+      await step(4);
+      assert.match(await page.locator("#hint").innerText(), /세단|Sedan/);
+      await use();
+      await step(4);
+      assert.equal(await read(() => __g.vehicles.active.type), "sedan");
+      assert.equal(await read(() => __g.combat.pedestrians.filter(p => p.driver && p.prone > 0).length), 1);
+      assert.equal(await read(() => __g.player.mesh.visible), false);
+
+      const start = await read(() => __g.player.pos.toArray());
+      if (mobile) {
+        const client = await page.context().newCDPSession(page);
+        const box = await page.locator("#stick").boundingBox();
+        await client.send("Input.dispatchTouchEvent", { type: "touchStart",
+          touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height * .08 }] });
+        await step(28);
+        await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+        assert.equal(await page.locator("#b-punch").innerText(), "Brake");
+        const brake = await page.locator("#b-punch").boundingBox();
+        await client.send("Input.dispatchTouchEvent", { type: "touchStart",
+          touchPoints: [{ x: brake.x + brake.width / 2, y: brake.y + brake.height / 2 }] });
+        await step(20);
+        await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+        await client.detach();
+      } else {
+        await page.keyboard.down("w"); await step(28); await page.keyboard.up("w");
+        const yaw = await read(() => __g.player.yaw);
+        await page.keyboard.down("d"); await step(5); await page.keyboard.up("d");
+        assert.ok(await read(() => __g.player.yaw) < yaw, "steer right");
+        await use();
+        assert.equal(await read(() => !!__g.vehicles.active), true, "wait for the vehicle to stop before exiting");
+        await page.keyboard.down("Space"); await step(20); await page.keyboard.up("Space");
+      }
+      const end = await read(() => __g.player.pos.toArray());
+      assert.ok(Math.hypot(end[0] - start[0], end[2] - start[2]) > 1, "accelerates");
+      assert.equal(await read(() => __g.vehicles.active.speed), 0, "brakes");
+      await use(); await step(4);
+      assert.equal(await read(() => __g.vehicles.active), null);
+      assert.ok(await read(() => !__g.vehicles.occupiedAt(__g.player.pos.x, __g.player.pos.z)));
+      await use(); await step(1);
+      assert.equal(await read(() => __g.combat.pedestrians.length), initialPeople + 1, "empty car has no second driver");
+      await use(); await step(4);
+
+      await read(() => { window.person = __g.combat.pedestrians.find(p => !p.driver); faceActor(person); });
+      if (!mobile) {
+        await page.mouse.move(540, 330); await page.mouse.down();
+        await page.mouse.move(560, 330, { steps: 4 }); await page.mouse.up();
+        await step(8);
+        assert.ok(await read(() => person.hp === person.maxHp), "dragging the camera cannot strike");
+        await read(() => faceActor(person));
+        await page.mouse.click(550, 330);
+      } else await punch();
+      await step(7);
+      assert.ok(await read(() => person.hp < person.maxHp));
+      assert.ok(await page.locator("#opponent").isVisible());
+      await step(45);
+      assert.ok(await read(() => __g.combat.hp < __g.combat.maxHp), "pedestrian retaliates");
+      assert.equal(await page.locator("#hp").evaluate(el => el.value), await read(() => __g.combat.hp));
+
+      await read(() => {
+        const birds = __g.combat.targets.filter(t => !__g.combat.pedestrians.includes(t));
+        const duck = birds.find(t => /^(오리|Duck)$/i.test(t.name()) && __g.waterAt(t.position.x, t.position.z) == null);
+        if (!duck) throw Error("No adult duck on the bank");
+        window.duck = duck; window.flock = birds; faceActor(duck);
+      });
+      await punch(); await step(7);
+      assert.ok(await read(() => duck.hp < duck.maxHp));
+      const fight = await read(() => {
+        const attackers = new Set();
+        for (let i = 0; i < 40 && !__g.combat.down; i++) {
+          stepGame(6);
+          for (const bird of flock) if (bird.peck > 0) attackers.add(bird);
+        }
+        return { down: __g.combat.down, count: attackers.size };
+      });
+      assert.ok(fight.down, "flock knocks down the player");
+      assert.ok(fight.count >= 3, "multiple birds join the attack");
+      await step(90);
+      assert.ok(await read(() => __g.combat.hp === __g.combat.maxHp && !__g.combat.down));
+      const revived = await read(() => __g.player.pos.toArray());
+      assert.ok(Math.hypot(revived[0] - spawn[0], revived[2] - spawn[2]) < 3, "respawn at main building");
+      assert.deepEqual(errors, []);
+      console.log(mobile ? "Phone" : "Desktop", "combat, flock, HP, driving, braking, exiting and respawn passed");
+    } finally { await page.close(); }
+  }
+};

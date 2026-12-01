@@ -13,8 +13,13 @@
 <canvas id="view"></canvas>
 <div id="loading"><div class="lt">KAIST RPG</div><div id="loadmsg">지도 펴는 중</div><div class="bar"><i id="loadbar"></i></div></div>
 <div id="hud" hidden>
-  <div id="stat"><div id="lvl"></div><div class="xp"><i id="xpbar"></i></div><div id="title"></div></div>
-  <div id="quest"></div>
+  <div id="overview">
+    <div id="stat"><div id="lvl"></div><div class="xp"><i id="xpbar"></i></div><div id="title"></div>
+      <div class="vitals"><label for="hp">HP</label><progress id="hp" max="100" value="100"></progress><span id="hp-value"></span></div>
+    </div>
+    <div id="quest"></div>
+    <div id="opponent" hidden><label id="enemy-name" for="enemy-hp"></label><progress id="enemy-hp"></progress></div>
+  </div>
   <canvas id="mini" width="180" height="180"></canvas>
   <div id="hint" hidden></div>
   <div id="toasts"></div>
@@ -22,6 +27,7 @@
   <div id="menu"><button id="b-help" aria-label="도움말">?</button><button id="b-lang">EN</button></div>
   <div id="stick" hidden><i></i></div>
   <button id="b-act" hidden>E</button>
+  <button id="b-punch" hidden></button>
 </div>
 <div id="attr"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://esa-worldcover.org/en/data-access" title="© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium" target="_blank" rel="noopener">© ESA WorldCover 2021</a> · <a href="https://registry.opendata.aws/dataforgood-fb-forestsv2/" target="_blank" rel="noopener">WRI / Meta</a></div>
 <script src="three.min.js"></script>
@@ -42,6 +48,8 @@
 <script src="world.js"></script>
 <script src="campus-planting.js"></script>
 <script src="player.js"></script>
+<script src="combat.js"></script>
+<script src="vehicles.js"></script>
 <script src="campus-waterbirds.js"></script>
 <script src="rpg.js"></script>
 <script src="ui.js"></script>

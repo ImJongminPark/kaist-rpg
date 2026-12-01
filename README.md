@@ -5,7 +5,10 @@ KAIST 대전 본원을 걸어 다니는 3D 캠퍼스 RPG입니다. 건물을 하
 An open-world 3D RPG on KAIST's Daejeon campus. Walk around, discover buildings, clear exploration quests and level up. (English: add `?lang=en`)
 
 - 플레이: https://yj-yu.github.io/kaist-rpg/
-- 조작: WASD 또는 화살표로 걷기, Shift 달리기, 마우스 끌기로 시점, 건물 가까이에서 E. 휴대폰은 왼쪽 막대와 화면 끌기.
+- WASD 또는 방향키로 걷고 Shift로 달립니다. 마우스를 끌어 시점을 바꾸고 건물 옆에서 E로 건물 카드를 엽니다.
+- F 또는 왼쪽 클릭으로 바라보는 방향에 주먹을 휘두릅니다. 보행자는 맞으면 반격하고 오리는 주변 무리를 부릅니다. HP가 바닥나면 본관 앞에서 회복합니다.
+- 세단, 소형차, SUV, 순환 셔틀 옆에서 E를 눌러 운전석을 차지합니다. W/S로 가속하거나 후진하고 A/D로 조향합니다. 스페이스로 제동하고 E로 내립니다. 미니맵의 파란 버스 표시는 셔틀의 현재 위치입니다.
+- 휴대폰에서는 왼쪽 막대로 걷거나 운전하고 화면을 끌어서 시점을 돌립니다. 오른쪽 주먹 버튼은 운전 중 제동 버튼으로 바뀝니다.
 - 그래픽이 무거우면 주소 끝에 `?gfx=low`.
 
 비공식 팬 프로젝트입니다. KAIST와 관련이 없습니다.

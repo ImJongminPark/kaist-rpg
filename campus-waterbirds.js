@@ -186,14 +186,31 @@
       [117.8,224.1],[116.8,220.5],[111.4,211.2],[106.4,201.6],[103.1,202.25],
       [97.3,205.4],[91.6,208.5],[88.8,209.3]]);
     const ducks=track([[133,237.1],[139.3,236.6],[143.6,239.5],[141.3,244.1],[135.7,247.0],[130.4,243.0]]);
+    const bank=track([[132,229.1],[139,230.6],[136,227.3],[123,222.1],[117,222.7],[124,226.0]]);
     const geese=track([[104.1,261.7],[104.7,256.8],[108.2,254.3],[110.8,257.6],[111.2,263.8],
       [106.7,269.6],[100.6,272.2],[99.0,269.5]]);
     const flock=[];
     function add(kind,path,scale,station,offset,speed) {
-      flock.push({kind,path,scale,station,offset,speed,length:path.getLength(),phase:flock.length*2.17});
+      const i=flock.length, maxHp=kind==="young"?48:84;
+      const bird={
+        kind,path,scale,station,offset,speed,length:path.getLength(),phase:i*2.17,
+        position:new T.Vector3(), yaw:0, swimming:path===ducks || path===geese, mode:"patrol", trail:[],
+        radius:kind==="young"?.32:.45, maxHp, hp:maxHp, flinch:0, peck:0, cooldown:0, rest:0,
+        name:()=>kind==="duck"?I18N.L("오리","Duck"):kind==="young"?I18N.L("새끼 오리","Duckling"):I18N.L("거위","Goose"),
+        onHit(amount) {
+          bird.hp=Math.max(0,bird.hp-amount);
+          bird.flinch=.28;
+          bird.peck=0;
+          alarm();
+          if(!bird.hp) { bird.mode="rest";bird.rest=9; }
+        }
+      };
+      flock.push(bird);
     }
     add("goose",walk,1.03,9.2,-.16,.63);add("grey",walk,.95,7.6,.14,.63);
     add("goose",walk,.91,6.2,.07,.63);
+    // An adult waddles on the accessible bank beside the crossing.
+    add("duck",bank,.81,0,0,.53);
     add("duck",ducks,.75,0,0,.35);add("young",ducks,.44,-1.05,-.36,.35);
     add("young",ducks,.42,-1.55,.32,.35);add("young",ducks,.40,-2.34,-.12,.35);
     add("goose",geese,.98,1.3,.08,.41);add("goose",geese,.92,-.7,-.55,.41);
@@ -203,8 +220,8 @@
     function instances(name,geometry,material,count) {
       const mesh=new T.InstancedMesh(geometry,material,count);
       mesh.name=name;mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
-      // The whole route stays inside this bound as the instance matrices advance.
-      mesh.boundingSphere=new T.Sphere(new T.Vector3(116,K.hAt(97,206),239),60);
+      // Includes the patrol routes and the area the flock will defend.
+      mesh.boundingSphere=new T.Sphere(new T.Vector3(116,K.hAt(97,206),239),100);
       rig.add(mesh);return mesh;
     }
     const bodies=new Map();
@@ -216,58 +233,159 @@
       const batch=bodies.get(bird.kind);
       bird.mesh=batch.mesh;bird.index=batch.next++;
     }
-    const walkers=flock.filter(b=>b.path===walk);
     const feet=instances("pond-webbed-feet",footGeometry(),
-      new T.MeshStandardMaterial({color:"#cc8038",roughness:.86,side:T.DoubleSide}),walkers.length*2);
+      new T.MeshStandardMaterial({color:"#cc8038",roughness:.86,side:T.DoubleSide}),flock.length*2);
     const wake=instances("pond-duck-wakes",wakeGeometry(),
-      new T.MeshBasicMaterial({color:"#d7e1d7",transparent:true,opacity:.34,depthWrite:false,side:T.DoubleSide}),flock.length-walkers.length);
-    const pos=new T.Vector3(),direction=new T.Vector3(),pose=new T.Object3D();
-    let time=0,elapsed=0;
-    function animate() {
+      new T.MeshBasicMaterial({color:"#d7e1d7",transparent:true,opacity:.34,depthWrite:false,side:T.DoubleSide}),flock.length);
+    const sample=new T.Vector3(),direction=new T.Vector3(),pose=new T.Object3D();
+    let time=0,elapsed=0,anger=0;
+
+    function alarm() {
+      if(!anger)K.toast?.(I18N.L("꽥! 연못의 오리 떼가 몰려옵니다!","Quack! The pond flock is coming!"));
+      anger=18;
+      for(const bird of flock) {
+        if(bird.mode==="rest" || bird.mode==="chase")continue;
+        if(!bird.trail.length)bird.trail.push(bird.position.clone());
+        bird.mode="chase";
+        bird.cooldown=.5+(bird.phase%1)*.6;
+      }
+    }
+
+    function disperse() {
+      anger=0;
+      for(const bird of flock) {
+        if(bird.mode==="chase") { bird.mode="return";bird.peck=0; }
+      }
+    }
+    K.on("health",({down})=>{ if(down)disperse(); });
+
+    function patrol(bird,dt) {
+      // Freeze this station during a fight. On the way home, retrace the chase
+      // and rejoin the exact water/foot route where this bird left it.
+      bird.station=(bird.station+dt*bird.speed)%bird.length;
+      const u=T.MathUtils.euclideanModulo(bird.station/bird.length,1);
+      bird.path.getPointAt(u,sample);bird.path.getTangentAt(u,direction);
+      const x=sample.x+direction.z*bird.offset,z=sample.z-direction.x*bird.offset;
+      bird.swimming=bird.path===ducks || bird.path===geese;
+      bird.position.set(x,bird.swimming?K.waterAt(x,z):K.walkHeightAt(x,z),z);
+      bird.yaw=Math.atan2(direction.x,direction.z);
+    }
+
+    // Water is open to the flock, while a bridge or stepping stones carry
+    // walking birds at deck height just like the player.
+    function move(bird,x,z,speed,dt) {
+      const p=bird.position,dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz);
+      if(d<.02)return;
+      const yaw=Math.atan2(dx,dz),step=Math.min(d,speed*dt);
+      for(const turn of [0,.65,-.65,1.3,-1.3]) {
+        const a=yaw+turn,nx=p.x+Math.sin(a)*step,nz=p.z+Math.cos(a)*step;
+        if(K.buildingAt(nx,nz,true))continue;
+        const water=K.waterAt(nx,nz),road=water===null?null:K.roadAt(nx,nz);
+        // A swimmer keeps following the water under a high bridge. A bird
+        // approaching at road height can waddle onto the deck.
+        const onDeck=(road?.bridge || road?.waterCrossing) && Math.abs(road.surfaceY-p.y)<=1.25;
+        const wet=water!==null && !onDeck;
+        const y=wet?water:K.walkHeightAt(nx,nz);
+        if(Math.abs(y-p.y)>1.25)continue;
+        bird.swimming=wet;bird.yaw=a;p.set(nx,y,nz);
+        return;
+      }
+    }
+    function advance(bird,dt) {
+      const p=bird.position,player=K.player.pos;
+      bird.flinch=Math.max(0,bird.flinch-dt);
+      if(bird.mode==="patrol") { patrol(bird,dt);return; }
+      if(bird.mode==="rest") {
+        bird.rest-=dt;
+        if(bird.rest<=0) { bird.hp=bird.maxHp;bird.mode="return"; }
+        return;
+      }
+      if(bird.mode==="return") {
+        const previous=bird.trail[bird.trail.length-1];
+        if(previous && Math.hypot(p.x-previous.x,p.z-previous.z)>.12) {
+          move(bird,previous.x,previous.z,4.2,dt);
+        } else if(previous) {
+          bird.trail.pop();
+        } else {
+          bird.mode="patrol";bird.hp=bird.maxHp;patrol(bird,0);
+        }
+        return;
+      }
+      if(bird.flinch>0)return;
+      const dx=player.x-p.x,dz=player.z-p.z;
+      const canPeck=Math.hypot(dx,dz)<1.35 && Math.abs(p.y-player.y)<1.25 &&
+        !K.buildingAt(p.x+dx*.5,p.z+dz*.5,true);
+      bird.cooldown=Math.max(0,bird.cooldown-dt);
+      if(bird.peck>0) {
+        const before=bird.peck;
+        bird.peck=Math.max(0,before-dt);
+        if(before>.19 && bird.peck<=.19 && canPeck)K.combat.takeDamage(bird.kind==="young"?8:15);
+        return;
+      }
+      if(canPeck && !bird.cooldown) {
+        bird.yaw=Math.atan2(dx,dz);bird.peck=.43;bird.cooldown=1.35+(bird.phase%1)*.5;
+        return;
+      }
+      // Separate approach angles leave a ring around the player instead of
+      // drawing every bird in the same spot.
+      const x=player.x+.78*Math.sin(bird.phase),z=player.z+.78*Math.cos(bird.phase);
+      if(Math.hypot(x-p.x,z-p.z)>.14) {
+        move(bird,x,z,bird.swimming?5.1:5.9,dt);
+        const previous=bird.trail[bird.trail.length-1];
+        if(previous.distanceToSquared(p)>1.0)bird.trail.push(p.clone());
+      } else bird.yaw=Math.atan2(dx,dz);
+    }
+
+    function animate(dt) {
+      if(anger>0) {
+        const p=K.player.pos;
+        anger-=dt;
+        if(anger<=0 || K.combat.down || K.vehicles?.active || Math.hypot(p.x-116,p.z-239)>83)disperse();
+      }
       let footIndex=0,wakeIndex=0;
       for(const bird of flock) {
-        const stroll=bird.path===walk;
-        const arc=time*bird.speed + .44*Math.sin(time*.12);
-        const u=T.MathUtils.euclideanModulo((bird.station+arc)/bird.length,1);
-        bird.path.getPointAt(u,pos);bird.path.getTangentAt(u,direction);
-        const x=pos.x+direction.z*bird.offset,z=pos.z-direction.x*bird.offset;
-        const yaw=Math.atan2(direction.x,direction.z);
-        const level=stroll?K.walkHeightAt(x,z):K.waterAt(x,z);
-        const scale=level===null?0:bird.scale;
-        const step=time*7.6+bird.phase;
+        advance(bird,dt);
+        const {x,y:level,z}=bird.position,scale=bird.scale,yaw=bird.yaw;
+        const dx=Math.sin(yaw),dz=Math.cos(yaw),stroll=!bird.swimming;
+        const step=time*(bird.mode==="patrol"?7.6:17)+bird.phase;
         const waterline=bird.kind==="young"?.258:.269;
         const bob=stroll?.008*Math.cos(2*step):-.004+.006*Math.sin(time*1.7+bird.phase);
-        pose.position.set(x,(level??0)+(bob-(stroll?0:waterline))*scale,z);
-        pose.rotation.set(stroll?.016*Math.cos(step):0,yaw,stroll?.036*Math.sin(step):0,"YXZ");
+        const lunge=bird.peck>0?Math.sin(Math.PI*(.43-bird.peck)/.43):0;
+        const pitch=bird.peck>.24?-.28:.60*lunge;
+        pose.position.set(x+dx*lunge*.23,level+(bob-(stroll?0:waterline))*scale+bird.flinch*.36,z+dz*lunge*.23);
+        pose.rotation.set(pitch-bird.flinch*1.7+(stroll?.016*Math.cos(step):0),yaw,
+          bird.mode==="rest"?1.25:stroll?.036*Math.sin(step):0,"YXZ");
         pose.scale.setScalar(scale);pose.updateMatrix();bird.mesh.setMatrixAt(bird.index,pose.matrix);
-        if(stroll) {
+        if(stroll && bird.mode!=="rest") {
           for(const side of [-1,1]) {
             const stride=side*Math.sin(step),forward=.04*stride-.035;
-            const footX=x+(.066*side*direction.z+forward*direction.x)*scale;
-            const footZ=z+(-.066*side*direction.x+forward*direction.z)*scale;
+            const footX=x+(.066*side*dz+forward*dx)*scale;
+            const footZ=z+(-.066*side*dx+forward*dz)*scale;
             const pitch=stride*.35, heel=K.walkHeightAt(footX,footZ);
-            const toe=K.walkHeightAt(footX+.10*scale*direction.x,footZ+.10*scale*direction.z);
+            const toe=K.walkHeightAt(footX+.10*scale*dx,footZ+.10*scale*dz);
             const surface=Math.max(heel,toe+Math.sin(pitch)*.10*scale);
             const lift=Math.max(0,side*Math.cos(step))*.036;
             pose.position.set(footX,surface+(.19*Math.cos(pitch)+lift+.015)*scale,footZ);
             pose.rotation.set(pitch,yaw,0,"YXZ");pose.updateMatrix();feet.setMatrixAt(footIndex++,pose.matrix);
           }
-        } else {
-          pose.position.set(x,(level??0)+.018,z);pose.rotation.set(0,yaw,0);pose.updateMatrix();
+        } else if(!stroll) {
+          pose.position.set(x,level+.018,z);pose.rotation.set(0,yaw,0);pose.updateMatrix();
           wake.setMatrixAt(wakeIndex++,pose.matrix);
         }
       }
       for(const {mesh} of bodies.values())mesh.instanceMatrix.needsUpdate=true;
+      feet.count=footIndex;wake.count=wakeIndex;
       feet.instanceMatrix.needsUpdate=true;wake.instanceMatrix.needsUpdate=true;
     }
-    animate();
+    animate(0);
+    for(const bird of flock)K.combat.registerTarget(bird);
     K.onFrame(dt=>{
-      const camera=K.camera.position;
-      const d=Math.hypot(camera.x-116,camera.z-239);
-      if(d>205)return;
+      const camera=K.camera.position,d=Math.hypot(camera.x-116,camera.z-239);
+      const active=flock.some(b=>b.mode!=="patrol");
+      if(!active && d>205)return;
       time+=dt;elapsed+=dt;
-      if(d>85 && elapsed<.15)return;
-      elapsed=0;animate();
+      if(!active && d>85 && elapsed<.15)return;
+      animate(elapsed);elapsed=0;
     });
   });
 })();
