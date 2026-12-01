@@ -5,7 +5,7 @@
   K.onBuilt(function () {
     const T = K.T, P = K.player, maxHp = 100;
     const targets = new Set(), pedestrians = [];
-    const unavailable = () => hp <= 0 || !!K.vehicles?.active;
+    const unavailable = () => hp <= 0 || !!K.vehicles?.active || !!K.vehicles?.transition;
     let hp = maxHp, downTime = 0, swing = 0, swingHit = false, leftHand = false;
     let cooldown = 0, targetTime = 0, hurtTime = 0;
     const SWING_TIME = .36, IMPACT = .14;
@@ -140,11 +140,16 @@
     }
 
     // 운전자는 운전했던 차량에서 한 번만 내린다. 승하차 반복으로 새 보행자를 만들지 않는다.
-    function ejectDriver(x, z, yaw, fallSide = 1) {
+    function ejectDriver(x, z, yaw, fallSide = 1, seat) {
       const route = patrolNear(x, z) || [[x, z], [x, z]];
       const person = createPerson(route, true);
       person.position.set(x, K.walkHeightAt(x, z), z);
       person.yaw = yaw;
+      person.color.set("#354d6a");
+      if (seat) {
+        person.pull = { from: new T.Vector3(seat.x, seat.y, seat.z), to: person.position.clone(), elapsed: 0 };
+        person.position.copy(person.pull.from);
+      }
       knockDown(person, 6, fallSide);
       return person;
     }
@@ -174,14 +179,16 @@
       if (mesh.userData.armR) mesh.userData.armR.rotation.x = right;
     }
     function renderPerson(person, slot, step, jab) {
+      const sitting = person.pull ? 1 - person.pull.elapsed / .6 : 0;
       const tilt = person.prone ? Math.min(person.fall * person.fall, person.prone / .35) : 0;
       rig.position.copy(person.position);
       rig.position.y += .23 * tilt;
-      rig.rotation.set(0, person.yaw, person.prone ? 1.48 * tilt * person.fallSide : -.16 * person.flinch / .23, "YXZ");
+      rig.rotation.set(0, person.yaw, person.prone ? (1.48 * tilt + .22 * Math.sin(sitting * Math.PI)) * person.fallSide : -.16 * person.flinch / .23, "YXZ");
       const stride = Math.sin(person.phase) * step;
-      rig.userData.legL.rotation.x = stride;
-      rig.userData.legR.rotation.x = -stride;
-      armPose(rig, -stride - (person.anger ? .42 : 0), stride - jab);
+      rig.userData.legL.rotation.x = stride - sitting;
+      rig.userData.legR.rotation.x = -stride - sitting;
+      armPose(rig, -stride - (person.anger ? .42 : 0) - sitting, stride - jab - sitting);
+      rig.userData.bag.scale.setScalar(person.driver ? 0 : 1);
       rig.updateMatrixWorld(true);
       parts.forEach((part, i) => {
         const batch = batches[i];
@@ -210,7 +217,14 @@
       const p = person.position, dist = Math.hypot(P.pos.x - p.x, P.pos.z - p.z);
       person.flinch = Math.max(0, person.flinch - dt);
       person.rest = Math.max(0, person.rest - dt);
-      if (person.prone > 0) {
+      if (person.pull) {
+        const pull = person.pull;
+        pull.elapsed = Math.min(.6, pull.elapsed + dt);
+        const t = pull.elapsed / .6;
+        p.lerpVectors(pull.from, pull.to, t * t * (3 - 2 * t));
+        p.y += .12 * Math.sin(Math.PI * t);
+        if (t === 1) person.pull = null;
+      } else if (person.prone > 0) {
         person.fall = Math.min(1, person.fall + dt / .26);
         person.prone = Math.max(0, person.prone - dt);
         if (!person.prone) person.hp = person.maxHp;
@@ -262,20 +276,22 @@
           sendHealth();
         }
       }
-      const mesh = P.mesh;
       if (unavailable()) swing = 0;
-      if (swing) {
-        swing = Math.max(0, swing - dt);
-        const elapsed = SWING_TIME - swing;
-        const extension = Math.max(0, elapsed <= IMPACT ? elapsed / IMPACT : swing / (SWING_TIME - IMPACT));
-        armPose(mesh, leftHand ? -1.8 * extension : -.36 * extension, leftHand ? -.36 * extension : -1.8 * extension);
-        if (!swingHit && elapsed >= IMPACT) { swingHit = true; strike(); }
-      } else {
-        const stride = mesh.userData.legL?.rotation.x || 0;
-        armPose(mesh, -stride * .65, stride * .65);
+      if (!K.vehicles?.transition) {
+        const mesh = P.mesh;
+        if (swing) {
+          swing = Math.max(0, swing - dt);
+          const elapsed = SWING_TIME - swing;
+          const extension = Math.max(0, elapsed <= IMPACT ? elapsed / IMPACT : swing / (SWING_TIME - IMPACT));
+          armPose(mesh, leftHand ? -1.8 * extension : -.36 * extension, leftHand ? -.36 * extension : -1.8 * extension);
+          if (!swingHit && elapsed >= IMPACT) { swingHit = true; strike(); }
+        } else {
+          const stride = mesh.userData.legL?.rotation.x || 0;
+          armPose(mesh, -stride * .65, stride * .65);
+        }
+        mesh.rotation.z = hp <= 0 ? 1.45 : -.12 * hurtTime / .24;
+        if (hp <= 0) mesh.position.y = P.pos.y + .22;
       }
-      mesh.rotation.z = hp <= 0 ? 1.45 : -.12 * hurtTime / .24;
-      if (hp <= 0) mesh.position.y = P.pos.y + .22;
       if (pedestrians.length > capacity) sizeBatches();
       let visible = 0;
       for (const person of pedestrians) if (updatePerson(person, visible, dt)) visible++;

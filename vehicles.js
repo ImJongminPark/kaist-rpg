@@ -79,12 +79,30 @@
   // Batch the bodywork, wheels, seats, trim and pillars into one static mesh per
   // vehicle. Glazing is separate so the seated driver remains visible through it.
   function makeModel(T, type, spec) {
-    const group = new T.Group(), parts = [], normals = [], colors = [], panes = [];
+    const group = new T.Group();
+    const buffers = () => ({ parts:[], normals:[], colors:[], panes:[] });
+    const body = buffers();
+    let batch = body;
     const paint = spec.paint, w = spec.width, l = spec.length, h = spec.height;
     const bus = type === "shuttle", suv = type === "suv";
     const tire = "#25282b", trim = "#363e46", ivory = "#e6e8df";
     const mat = new T.MeshStandardMaterial({ vertexColors:true, roughness:.72 });
+    const glassMaterial = new T.MeshBasicMaterial({color:"#507887",transparent:true,opacity:.32,depthWrite:false,side:T.DoubleSide});
+    function finish(batch,parent,originX=0,originZ=0) {
+      const geo = new T.BufferGeometry();
+      geo.setAttribute("position",new T.Float32BufferAttribute(batch.parts,3));
+      geo.setAttribute("normal",new T.Float32BufferAttribute(batch.normals,3));
+      geo.setAttribute("color",new T.Float32BufferAttribute(batch.colors,3));
+      geo.translate(-originX,0,-originZ);
+      const shell = new T.Mesh(geo,mat);
+      shell.castShadow = true; shell.receiveShadow = true; parent.add(shell);
+      const glass = new T.BufferGeometry();
+      glass.setAttribute("position",new T.Float32BufferAttribute(batch.panes,3));
+      glass.translate(-originX,0,-originZ);
+      parent.add(new T.Mesh(glass,glassMaterial));
+    }
     function append(geo,color) {
+      const {parts,normals,colors} = batch;
       const pos = geo.getAttribute("position"), norm = geo.getAttribute("normal"), index = geo.index;
       const c = new T.Color(color);
       for (let i = 0; i < (index ? index.count : pos.count); i++) {
@@ -105,7 +123,7 @@
       geo.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),direction.normalize()));
       append(geo.translate(mid.x,mid.y,mid.z),color);
     }
-    function pane(a,b,c,d) { panes.push(...a,...b,...c,...a,...c,...d); }
+    function pane(a,b,c,d) { batch.panes.push(...a,...b,...c,...a,...c,...d); }
     const wheel = bus ? .47 : suv ? .39 : .32;
     const belt = bus ? 1.30 : suv ? 1.04 : .87;
     const bottom = wheel*.78, half = w*.47, roofW = bus ? half : half*.84;
@@ -115,39 +133,82 @@
     const frontTop = front - (bus ? .14 : .52);
     const roofHeight = bus ? .34 : .10;
     const roofY = h-roofHeight;
-    box(0,(bottom+belt)/2,0,w,belt-bottom,l, bus ? ivory : paint);
-    box(0,bottom+.075,0,w+.02,.15,l*.96, bus ? paint : trim);
+    const doorSide = bus ? -1 : 1;
+    const doorRear = bus ? 3.14 : (rear+front)/2;
+    const doorFront = bus ? 4.30 : front;
+    const doorLength = doorFront-doorRear;
+    const lowerColor = bus ? ivory : paint;
+    const floorY = bottom+.16;
+    function lowerPanel(x,width,z1,z2,color) {
+      box(x,(floorY+belt)/2,(z1+z2)/2,width,belt-floorY,z2-z1,color);
+    }
+    box(0,bottom+.08,0,w,.16,l,bus ? paint : trim);
+    if (bus) {
+      lowerPanel(0,w,-l/2,-l/2+.16,ivory);
+      lowerPanel(0,w,l/2-.16,l/2,ivory);
+    } else {
+      lowerPanel(0,w,-l/2,rear,paint);
+      lowerPanel(0,w,front,l/2,paint);
+    }
+    box(0,belt-.12,front-.08,w*.87,.20,.24,trim);
     box(0,roofY+roofHeight/2,(frontTop+rearTop)/2,2*roofW+.08,roofHeight,frontTop-rearTop+.10,bus ? ivory : paint);
-    box(0,belt+.035,(front+rear)/2,w*.89,.07,front-rear,trim);
     for (const side of [-1,1]) {
       const a = [side*half,belt,rear], b = [side*half,belt,front];
       const c = [side*roofW,roofY,frontTop], d = [side*roofW,roofY,rearTop];
-      pane(a,b,c,d);
+      const hasDoor = side === doorSide;
+      const panelStart = bus ? -l/2 : rear, panelEnd = bus ? l/2 : front;
+      const panelX = side*(w/2-.045);
+      if (hasDoor) {
+        lowerPanel(panelX,.09,panelStart,doorRear,lowerColor);
+        if (panelEnd>doorFront) lowerPanel(panelX,.09,doorFront,panelEnd,lowerColor);
+        const topAt = z => rearTop+(frontTop-rearTop)*(z-rear)/(front-rear);
+        pane(a,[side*half,belt,doorRear],[side*roofW,roofY,topAt(doorRear)],d);
+        if (doorFront < front) pane([side*half,belt,doorFront],b,c,[side*roofW,roofY,topAt(doorFront)]);
+        const hinge = new T.Group();
+        hinge.name = "boarding-door"; hinge.position.set(side*w/2,0,doorFront);
+        group.add(hinge);
+        batch = buffers();
+        lowerPanel(panelX,.09,doorRear,doorFront,bus ? "#253947" : paint);
+        box(panelX,belt-.08,(doorRear+doorFront)/2,.115,bus ? .11 : .035,doorLength,bus ? trim : "#bbc1c1");
+        pane([side*half,belt,doorRear],[side*half,belt,doorFront],
+          [side*roofW,roofY,topAt(doorFront)],[side*roofW,roofY,topAt(doorRear)]);
+        pillar([side*half,belt,doorRear],[side*roofW,roofY,topAt(doorRear)],.05,trim);
+        pillar([side*half,belt,doorFront],[side*roofW,roofY,topAt(doorFront)],.06,trim);
+        box(side*w*.508,belt-.13,doorRear+.20,.055,.07,.21,trim);
+        if (bus) {
+          box(panelX,1.57,(doorRear+doorFront)/2,.07,2.2,.055,trim);
+          box(side*w*.43,1.86,doorFront-.15,.045,1.48,.045,"#dfb24b");
+        } else box(side*(half+.13),belt+.12,front-.14,.22,.13,.19,trim);
+        finish(batch,hinge,hinge.position.x,doorFront);
+        batch=body;
+        group.userData.doorSide=side;
+        group.userData.handleZ=doorRear+.25;
+        group.userData.doorLength=doorLength;
+      } else {
+        lowerPanel(panelX,.09,panelStart,panelEnd,lowerColor);
+        pane(a,b,c,d);
+      }
       pillar(a,d,bus ? .11 : .085,paint);
       pillar(b,c,bus ? .12 : .09,paint);
       const n = bus ? 8 : 2;
       for (let j=1; j<n; j++) {
         const t=j/n;
-        pillar([side*half,belt,rear+(front-rear)*t],[side*roofW,roofY,rearTop+(frontTop-rearTop)*t],bus ? .08 : .105,trim);
+        const z=rear+(front-rear)*t;
+        if (!hasDoor || z <= doorRear || z >= doorFront)
+          pillar([side*half,belt,z],[side*roofW,roofY,rearTop+(frontTop-rearTop)*t],bus ? .08 : .105,trim);
       }
-      box(side*w*.50,belt-.08,0,.035,bus ? .13 : .035,l*.96,bus ? paint : "#bbc1c1");
+      for (const [start,end] of hasDoor ? [[-l*.48,doorRear],[doorFront,l*.48]] : [[-l*.48,l*.48]]) {
+        if (end>start) box(side*w*.50,belt-.08,(start+end)/2,.035,bus ? .13 : .035,end-start,bus ? paint : "#bbc1c1");
+      }
       if (bus) {
         for (const z of [-3.7,-2.7,-1.7,-.7,.3,1.3,2.3]) {
           box(side*w*.29,belt+.19,z,.60,.62,.16,"#52687d");
           box(side*w*.29,belt-.09,z+.16,.60,.13,.45,"#657c90");
         }
         box(side*w*.25,roofY-.16,0,.045,.045,7.3,"#deaf43");
-        if (side === -1) {
-          // The passenger door is between the front axle and the nose.
-          box(-w*.508,.82,3.72,.045,1.12,1.16,"#253947");
-          for (const z of [3.14,3.72,4.30]) box(-w*.514,1.47,z,.045,2.30,.055,trim);
-          for (const z of [3.23,4.21]) box(-w*.395,1.91,z,.045,1.48,.045,"#dfb24b");
-        }
         for (let i=0; i<4; i++) box(side*w*.503,.63+i*.09,-3.86,.03,.033,.94,trim);
-      } else {
-        box(side*w*.508,belt-.12,-.12,.04,.045,.21,trim);
-      }
-      box(side*(half+.13),belt+(bus ? .71 : .12),front-.14,.22,bus ? .32 : .13,.19,trim);
+      } else if (!hasDoor) box(side*w*.508,belt-.12,-.12,.04,.045,.21,trim);
+      if (bus || !hasDoor) box(side*(half+.13),belt+(bus ? .71 : .12),front-.14,.22,bus ? .32 : .13,.19,trim);
       for (const z of [-l*.32,l*(bus ? .24 : .32)]) {
         const x = side*(w/2-.10);
         append(new T.CylinderGeometry(wheel,wheel,.25,14).rotateZ(Math.PI/2).translate(x,wheel,z),tire);
@@ -162,7 +223,12 @@
     box(0,belt-.27,l/2+.02,w*.35,.105,.04,trim);
     for (const end of [-1,1]) box(0,bottom+.11,end*(l/2+.027),.43,.105,.035,"#e7e9e8");
     const driverX = w*(bus ? .27 : .23), driverZ = front-(bus ? .64 : .52);
-    for (const side of [-1,1]) box(side*driverX,belt+.07,driverZ-.18,w*.32,.45,.18,"#485059");
+    const headY = bus ? 2.22 : roofY-.20;
+    for (const side of [-1,1]) {
+      box(side*driverX,headY-.40,driverZ-.21,.47,.45,.13,"#485059");
+      box(side*driverX,headY-.70,driverZ+.02,.47,.12,.40,"#485059");
+      box(side*driverX,headY-.11,driverZ-.23,.22,.16,.11,"#515b63");
+    }
     if (suv) for (const side of [-1,1]) box(side*w*.32,h+.045,-.32,.075,.10,1.48,trim);
     if (bus) {
       box(0,h+.12,-.8,1.5,.25,2.5,"#b2b7bd");
@@ -185,23 +251,16 @@
         group.add(decal);
       }
     }
-    const geo = new T.BufferGeometry();
-    geo.setAttribute("position",new T.Float32BufferAttribute(parts,3));
-    geo.setAttribute("normal",new T.Float32BufferAttribute(normals,3));
-    geo.setAttribute("color",new T.Float32BufferAttribute(colors,3));
-    const shell = new T.Mesh(geo,mat); shell.castShadow = true; shell.receiveShadow = true; group.add(shell);
-    const glass = new T.BufferGeometry(); glass.setAttribute("position",new T.Float32BufferAttribute(panes,3));
-    const glazing = new T.Mesh(glass,new T.MeshBasicMaterial({color:"#507887",transparent:true,opacity:.32,depthWrite:false,side:T.DoubleSide}));
-    group.add(glazing);
+    finish(body,group);
     const driver = new T.Group();
     function driverPart(geo,color,x,y,z) {
       const mesh = new T.Mesh(geo,new T.MeshLambertMaterial({color}));
       mesh.position.set(x,y,z); driver.add(mesh);
     }
-    const headY = bus ? 2.22 : roofY-.20;
-    driverPart(new T.BoxGeometry(.36,.37,.24),"#354d6a",driverX,headY-.30,driverZ);
-    driverPart(new T.SphereGeometry(.15,8,6),"#d8ae88",driverX,headY,driverZ);
-    driverPart(new T.SphereGeometry(.155,8,5,0,Math.PI*2,0,Math.PI/2),"#342d2c",driverX,headY+.018,driverZ);
+    group.userData.seat = { x:driverX, y:headY, z:driverZ };
+    driverPart(new T.CapsuleGeometry(.225,.28,4,8),"#354d6a",driverX,headY-.39,driverZ);
+    driverPart(new T.SphereGeometry(.197,10,7),"#f1c9a5",driverX,headY,driverZ);
+    driverPart(new T.SphereGeometry(.208,10,6,0,Math.PI*2,0,Math.PI/2),"#1d1d22",driverX,headY+.025,driverZ);
     driver.name = "driver"; group.add(driver);
     return group;
   }
@@ -235,7 +294,7 @@
       const spec = specs[type];
       if (!models.has(type)) models.set(type,makeModel(T,type,spec));
       const mesh = models.get(type).clone();
-      const v = { type, name:L(...spec.name), spec, mesh, occupant:mesh.getObjectByName("driver"), driver:true, speed:0, s,
+      const v = { type, name:L(...spec.name), spec, mesh, hinge:mesh.getObjectByName("boarding-door"), occupant:mesh.getObjectByName("driver"), driver:true, speed:0, s,
         mode:parked ? "parked" : "traffic", wait:0, nextStop:0, ...routePose(s,spec.length) };
       if (parked) Object.assign(v,parked);
       K.scene.add(mesh); place(v); fleet.push(v); return v;
@@ -277,7 +336,10 @@
       }
       return Math.abs(K.walkHeightAt(x,z)-v.mesh.position.y) < .67;
     }
-    let active = null;
+    let active = null, transition = null;
+    const ease = t => t*t*(3-2*t);
+    const mix = (a,b,t) => a+(b-a)*t;
+    const face = (a,b,t) => a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*t;
     function door(v,side,gap,shift=0) {
       const along = v.type === "shuttle" ? v.spec.length*.39 : v.spec.length*.09;
       return local(v.x,v.z,v.yaw,side*(v.spec.width/2+gap),along+shift);
@@ -285,7 +347,7 @@
     function landing(v) {
       // Try both doors, then the rear of either side if parked against a wall.
       for (const shift of [0,-1.2,-v.spec.length*.65]) {
-        for (const side of [1,-1]) {
+        for (const side of [v.mesh.userData.doorSide,-v.mesh.userData.doorSide]) {
           const p = door(v,side,.86,shift);
           if (P.blocked(p.x,p.z) || fleet.some(o => o!==v && contains(o,p.x,p.z,.36))) continue;
           if (Math.abs(K.walkHeightAt(p.x,p.z)-v.mesh.position.y) > .8) continue;
@@ -311,12 +373,182 @@
       P.pos.set(v.x,v.mesh.position.y-.035,v.z); P.yaw=v.yaw; P.speed=Math.abs(v.speed);
     }
     function prompt() {
+      if (transition) return null;
       if (active) return Math.abs(active.speed)>1.1 ? L("감속 후 하차","Slow down to exit") : L("하차","Exit vehicle");
       const v=nearest();
       if (!v) return null;
       return v.driver ? L(v.name+" 빼앗기","Take "+v.name) : L(v.name+" 운전","Drive "+v.name);
     }
+    function clearFoot(v,x,z) {
+      return !P.blocked(x,z) && !fleet.some(o => o !== v && contains(o,x,z,.32)) &&
+        Math.abs(K.walkHeightAt(x,z)-v.mesh.position.y)<.86;
+    }
+    function entryPath(v,side,stance) {
+      const start = {x:P.pos.x,z:P.pos.z};
+      const clearSegment = (a,b) => {
+        const count = Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.32));
+        for (let j=1; j<=count; j++) {
+          const x=mix(a.x,b.x,j/count), z=mix(a.z,b.z,j/count);
+          if (!clearFoot(v,x,z) || contains(v,x,z,.18)) return false;
+        }
+        return true;
+      };
+      const plans = [[start,stance]];
+      // From the opposite side, walk around either bumper to the actual door.
+      for (const end of [-1,1]) {
+        const z=end*(v.spec.length/2+.57), x=side*(v.spec.width/2+.55);
+        const near=local(v.x,v.z,v.yaw,-x,z), far=local(v.x,v.z,v.yaw,x,z);
+        plans.push([start,near,far,stance],[start,far,stance]);
+      }
+      let best=null, minimum=Infinity;
+      for (const plan of plans) {
+        let length=0;
+        for (let i=1; i<plan.length; i++) {
+          if (!clearSegment(plan[i-1],plan[i])) { length=Infinity; break; }
+          length+=Math.hypot(plan[i].x-plan[i-1].x,plan[i].z-plan[i-1].z);
+        }
+        if (length<minimum) { best=plan; minimum=length; }
+      }
+      return best && {points:best,length:minimum};
+    }
+    function doorLeaf(v,angle) {
+      const hinge=v.hinge.position, length=v.mesh.userData.doorLength;
+      const pivot=local(v.x,v.z,v.yaw,hinge.x,hinge.z), yaw=v.yaw+angle;
+      return {...local(pivot.x,pivot.z,yaw,0,-length/2),yaw,spec:{width:.14,length}};
+    }
+    function canOpen(v,side) {
+      for (const angle of [.23,.52,.80,1.02,1.19]) {
+        const leaf=doorLeaf(v,-side*angle);
+        if (fleet.some(o => o!==v && intersects(leaf,leaf.x,leaf.z,leaf.yaw,o))) return false;
+        for (const along of [-.49,0,.49]) {
+          const p=local(leaf.x,leaf.z,leaf.yaw,0,leaf.spec.length*along);
+          if (P.blocked(p.x,p.z)) return false;
+        }
+      }
+      return true;
+    }
+    function beginEntry(v) {
+      const side=v.mesh.userData.doorSide, handle=v.mesh.userData.handleZ;
+      const outside=(gap,along) => local(v.x,v.z,v.yaw,side*(v.spec.width/2+gap),along);
+      const stance=outside(.65,handle-.12);
+      const retreat=outside(.92,handle+.10);
+      const drop=outside(1.13,handle-1.35);
+      const path=entryPath(v,side,stance);
+      if (!path || !canOpen(v,side) || ![retreat,drop].every(p => clearFoot(v,p.x,p.z))) {
+        K.toast?.(L("차문을 열 공간이 필요합니다.","Leave room beside the door."));
+        return;
+      }
+      const seat=v.mesh.userData.seat, seatPos=local(v.x,v.z,v.yaw,seat.x,seat.z);
+      const bus=v.type==="shuttle";
+      const contact=local(v.x,v.z,v.yaw,bus ? -.04 : side*(v.spec.width/2+.10),bus ? seat.z : handle+.29);
+      transition={vehicle:v,side,path,stance,retreat,drop,contact,seatPos,seatHead:v.mesh.position.y+seat.y,
+        bus,occupied:v.driver,phase:"approach",elapsed:0,duration:Math.max(.12,path.length/3.5),initialYaw:P.yaw};
+      v.mode="boarding"; v.speed=0; P.speed=0;
+    }
+    function showPose(p,y,yaw,lean,arms,knee,stride=0) {
+      const mesh=P.mesh, rig=mesh.userData;
+      P.pos.set(p.x,y,p.z); P.yaw=yaw;
+      mesh.visible=true; mesh.position.copy(P.pos); mesh.rotation.set(lean,yaw,0,"YXZ");
+      if (rig.armL) rig.armL.rotation.x=-arms+stride*.5;
+      if (rig.armR) rig.armR.rotation.x=-arms-stride*.5;
+      const seated=clamp(knee/1.20,0,1);
+      if (rig.legL && rig.legR) {
+        rig.legL.rotation.x=-knee+stride; rig.legR.rotation.x=-knee-stride;
+        rig.legL.position.y=rig.legR.position.y=.36+.70*seated;
+      }
+      if (rig.body) {
+        rig.body.position.y=1+.15*seated;
+        rig.body.scale.y=1-.38*seated;
+      }
+    }
+    function animateEntry(dt) {
+      if (!transition) return;
+      const t=transition, v=t.vehicle, inside=v.yaw-t.side*Math.PI/2;
+      const between=(a,b,f) => ({x:mix(a.x,b.x,f),z:mix(a.z,b.z,f)});
+      const ground=p => K.walkHeightAt(p.x,p.z);
+      const cabin=v.mesh.position.y-.035;
+      const doorAngle=-t.side*1.19;
+      const setPhase=(phase,duration) => { t.phase=phase; t.elapsed=0; t.duration=duration; };
+      while (transition && dt>0) {
+        const slice=Math.min(dt,t.duration-t.elapsed);
+        t.elapsed+=slice; dt-=slice;
+        const progress=clamp(t.elapsed/t.duration,0,1), f=ease(progress);
+        let p;
+        switch (t.phase) {
+          case "approach": {
+            let distance=t.path.length*progress;
+            const points=t.path.points;
+            for (let i=1; i<points.length; i++) {
+              const a=points[i-1], b=points[i], length=Math.hypot(b.x-a.x,b.z-a.z);
+              if (distance<=length || i===points.length-1) {
+                p=between(a,b,length ? clamp(distance/length,0,1) : 1);
+                const heading=length>.08 ? Math.atan2(b.x-a.x,b.z-a.z) : t.initialYaw;
+                const yaw=face(heading,inside,ease(clamp((progress-.63)/.37,0,1)));
+                showPose(p,ground(p),yaw,0,0,0,Math.sin(t.path.length*progress*5)*.48*(1-progress));
+                break;
+              }
+              distance-=length;
+            }
+            if (progress===1) setPhase("open",.42);
+            break;
+          }
+          case "open":
+            v.hinge.rotation.y=doorAngle*ease(clamp((progress-.18)/.82,0,1));
+            showPose(t.stance,ground(t.stance),inside,.14*f,1.20*f,0);
+            if (progress===1) setPhase(t.occupied ? "reach" : "enter",t.occupied ? .35 : .75);
+            break;
+          case "reach":
+            p=between(t.stance,t.contact,f);
+            showPose(p,mix(ground(t.stance),cabin+(t.bus ? .48 : -.14),f),inside,.14+.46*f,1.2+.45*f,.25*f);
+            if (progress===1) {
+              v.occupant.visible=false; v.driver=false;
+              K.combat.ejectDriver(t.drop.x,t.drop.z,v.yaw,-t.side,
+                {x:t.seatPos.x,y:t.seatHead-1.47,z:t.seatPos.z});
+              setPhase("pull",.60);
+            }
+            break;
+          case "pull":
+            p=between(t.contact,t.retreat,f);
+            {
+              const driver=between(t.seatPos,t.drop,f);
+              t.pullYaw=face(inside,Math.atan2(driver.x-p.x,driver.z-p.z),ease(clamp(progress/.24,0,1)));
+              showPose(p,mix(cabin+(t.bus ? .48 : -.14),ground(t.retreat),f),t.pullYaw,.60-.80*f,1.65-.85*f,.25*f);
+            }
+            if (progress===1) setPhase("enter",t.bus ? 1.03 : .78);
+            break;
+          case "enter": {
+            const from=t.occupied ? t.retreat : t.stance;
+            const doorZ=v.mesh.userData.handleZ+.23;
+            const sill=local(v.x,v.z,v.yaw,t.side*(v.spec.width/2+.02),doorZ);
+            p=progress<.45 ? between(from,sill,ease(progress/.45)) : between(sill,t.seatPos,ease((progress-.45)/.55));
+            const seatedY=t.seatHead-1.47, crouch=ease(clamp(progress/.48,0,1));
+            const yaw=progress<.34 ? face(t.pullYaw ?? inside,inside,ease(progress/.34)) :
+              face(inside,v.yaw,ease((progress-.34)/.66));
+            showPose(p,mix(ground(from),seatedY,crouch),yaw,.15+.32*Math.sin(progress*Math.PI),
+              .8-.36*f,1.20*crouch,.30*Math.sin(progress*Math.PI*2));
+            if (progress===1) {
+              P.mesh.visible=false; P.mesh.rotation.set(0,v.yaw,0,"YXZ");
+              const rig=P.mesh.userData;
+              for (const joint of [rig.armL,rig.armR,rig.legL,rig.legR]) if (joint) joint.rotation.x=0;
+              if (rig.legL && rig.legR) rig.legL.position.y=rig.legR.position.y=.36;
+              if (rig.body) { rig.body.position.y=1; rig.body.scale.y=1; }
+              v.occupant.children[0].material=driverJacket; v.occupant.visible=true;
+              setPhase("close",.38);
+            }
+            break;
+          }
+          case "close":
+            v.hinge.rotation.y=doorAngle*(1-f); P.mesh.visible=false;
+            P.pos.set(mix(t.seatPos.x,v.x,f),mix(t.seatHead-1.47,cabin,f),mix(t.seatPos.z,v.z,f));
+            if (progress===1) {
+              v.mode="player"; active=v; transition=null; syncPlayer(v);
+            }
+            break;
+        }
+      }
+    }
     function interact() {
+      if (transition) return true;
       if (active) {
         if (Math.abs(active.speed)>1.1) { K.toast?.(L("멈춘 뒤 하차하세요.","Stop to get out.")); return true; }
         const p=landing(active);
@@ -326,16 +558,7 @@
       }
       const v=nearest();
       if (!v) return false;
-      if (v.driver) {
-        const p=landing(v);
-        if (!p) { K.toast?.(L("차문이 막혀 있습니다.","The doors are blocked.")); return true; }
-        const side = Math.sign((p.x-v.x)*Math.cos(v.yaw)-(p.z-v.z)*Math.sin(v.yaw));
-        K.combat?.ejectDriver(p.x,p.z,v.yaw,-side);
-        v.driver=false;
-      }
-      // Keep a seated figure visible after control passes to the player.
-      v.occupant.children[0].material=driverJacket;
-      v.occupant.visible=true; v.mode="player"; v.speed=0; active=v; syncPlayer(v); return true;
+      beginEntry(v); return true;
     }
     function drive(dt,steer,throttle,brake) {
       const v=active;
@@ -360,9 +583,19 @@
       }
       syncPlayer(v);
     }
-    const occupiedAt = (x,z,padding=.25) => fleet.some(v => contains(v,x,z,padding));
-    K.vehicles={ fleet, shuttle, stops, get active() { return active; }, prompt, interact, drive, occupiedAt };
+    function openDoor() {
+      const v=transition?.vehicle;
+      return v && Math.abs(v.hinge.rotation.y)>.08 ? doorLeaf(v,v.hinge.rotation.y) : null;
+    }
+    function occupiedAt(x,z,padding=.25) {
+      if (fleet.some(v => contains(v,x,z,padding))) return true;
+      const leaf=openDoor();
+      return !!leaf && contains(leaf,x,z,padding);
+    }
+    K.vehicles={ fleet, shuttle, stops, get active() { return active; }, get transition() { return transition; },
+      prompt, interact, animateEntry, drive, occupiedAt };
     K.onFrame(dt => {
+      const leaf=openDoor();
       for (const v of fleet) {
         if (v.mode !== "traffic") continue;
         if (v.wait > 0) { v.wait -= dt; continue; }
@@ -379,7 +612,8 @@
         const advance=Math.min(speed*dt,remaining);
         const s=(v.s+advance)%route.length, next=routePose(s,v.spec.length);
         const playerInPath=!active && contains({...v,...next},P.pos.x,P.pos.z,.4);
-        if (occupied || onFoot || playerInPath || fleet.some(o => o!==v && intersects(v,next.x,next.z,next.yaw,o))) {
+        const doorInPath=leaf && intersects(v,next.x,next.z,next.yaw,leaf);
+        if (occupied || onFoot || playerInPath || doorInPath || fleet.some(o => o!==v && intersects(v,next.x,next.z,next.yaw,o))) {
           v.speed=0; continue;
         }
         v.speed=speed; v.s=s; Object.assign(v,next); place(v);

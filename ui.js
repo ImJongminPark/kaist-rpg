@@ -169,7 +169,7 @@
           if (driving) msg += "  |  " + Math.round(Math.abs(P.speed) * 3.6) + " km/h";
           if (h.textContent !== msg) h.textContent = msg;
         }
-        h.hidden = !msg || K.combat.down || !$("card").hidden;
+        h.hidden = !msg || !!K.vehicles.transition || K.combat.down || !$("card").hidden;
       }
       drawMini();
     });

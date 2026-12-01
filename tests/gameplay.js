@@ -16,9 +16,17 @@ module.exports = async ({ browser, base }) => {
       // at a fixed step so frame rate cannot change an attack or a traffic fixture.
       await page.evaluate(() => {
         const K = window.__g, hooks = K.frameHooks.splice(0);
-        window.stepGame = frames => {
-          for (let i = 0; i < frames; i++) for (const hook of hooks) hook(1 / 30);
+        window.stepGame = (frames, afterFrame) => {
+          for (let i = 0; i < frames; i++) {
+            for (const hook of hooks) hook(1 / 30);
+            if (afterFrame) afterFrame();
+          }
           K.renderer.render(K.scene, K.camera);
+        };
+        window.finishEntry = () => {
+          const V = K.vehicles, phases = new Set();
+          stepGame(210, () => { if (V.transition) phases.add(V.transition.phase); });
+          return [...phases];
         };
         window.faceActor = actor => {
           const P = K.player, pos = actor.position;
@@ -52,8 +60,14 @@ module.exports = async ({ browser, base }) => {
       assert.match(await page.locator("#hint").innerText(), /세단|Sedan/);
       await use();
       await step(4);
+      assert.equal(await read(() => __g.vehicles.transition.vehicle.type), "sedan");
+      assert.equal(await read(() => __g.vehicles.active), null, "on foot until seated");
+      assert.equal(await read(() => __g.player.mesh.visible), true);
+      await use();
+      const occupiedEntry = await read(() => finishEntry());
+      for (const phase of ["open", "reach", "pull", "enter", "close"]) assert.ok(occupiedEntry.includes(phase), phase);
       assert.equal(await read(() => __g.vehicles.active.type), "sedan");
-      assert.equal(await read(() => __g.combat.pedestrians.filter(p => p.driver && p.prone > 0).length), 1);
+      assert.equal(await read(() => __g.combat.pedestrians.filter(p => p.driver).length), 1);
       assert.equal(await read(() => __g.player.mesh.visible), false);
 
       const start = await read(() => __g.player.pos.toArray());
@@ -87,6 +101,9 @@ module.exports = async ({ browser, base }) => {
       assert.equal(await read(() => __g.vehicles.active), null);
       assert.ok(await read(() => !__g.vehicles.occupiedAt(__g.player.pos.x, __g.player.pos.z)));
       await use(); await step(1);
+      const emptyEntry = await read(() => finishEntry());
+      assert.ok(emptyEntry.includes("enter") && !emptyEntry.includes("pull"), "climb into the empty car");
+      assert.equal(await read(() => __g.vehicles.active.type), "sedan");
       assert.equal(await read(() => __g.combat.pedestrians.length), initialPeople + 1, "empty car has no second driver");
       await use(); await step(4);
 

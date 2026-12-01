@@ -35,7 +35,7 @@
       const armR = armL.clone(); armR.position.x = .34;
       // 미터 단위 지도에서 발바닥이 y=0이고 머리카락 끝까지 1.75m인 기본 학생.
       g.scale.setScalar(1.75 / (hair.position.y + hair.geometry.parameters.radius));
-      g.add(body, head, hair, legL, legR, bag, armL, armR); g.userData = { legL, legR, body, armL, armR };
+      g.add(body, head, hair, legL, legR, bag, armL, armR); g.userData = { legL, legR, body, bag, armL, armR };
       g.traverse(o => { if (o.isMesh) o.castShadow = true; });
       return g;
     }
@@ -157,7 +157,7 @@
     });
 
     /* 이동 + 충돌(건물 바닥 다각형 안으로 못 들어감, 축별로 미끄러지기) */
-    let walkT = 0, saveT = 0;
+    let walkT = 0, saveT = 0, doorView = 0;
     const footBlocked = (x, z) => blocked(x, z) || K.vehicles.occupiedAt(x, z);
     K.onFrame(dt => {
       if (checkSpawn) {
@@ -174,12 +174,15 @@
       const l = Math.hypot(fx, fz);
       P.run = keys.ShiftLeft || keys.ShiftRight || Math.hypot(sv.x, sv.y) > .95;
       const sp = (P.run ? 11 : 5.5) * (K.speedMul || 1);
+      const entry = K.vehicles.transition;
       const vehicle = K.vehicles.active, driving = !!vehicle;
-      P.mesh.visible = !driving;
-      if (driving) {
+      freeLook = Math.max(0, freeLook - dt);
+      if (entry) {
+        K.vehicles.animateEntry(dt);
+        walkT = 0;
+      } else if (driving) {
         const clamp = v => Math.max(-1, Math.min(1, v));
         K.vehicles.drive(dt, clamp(fx), clamp(-fz), keys.Space || touchBrake);
-        freeLook = Math.max(0, freeLook - dt);
         if (!freeLook && !drag && Math.abs(P.speed) > 1) {
           const delta = P.yaw + Math.PI - P.cam.yaw;
           P.cam.yaw += Math.atan2(Math.sin(delta), Math.cos(delta)) * Math.min(1, dt * 3);
@@ -195,17 +198,33 @@
         const want = Math.atan2(dx, dz); let d = want - P.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); P.yaw += d * Math.min(1, dt * 12);
         P.speed = sp; walkT += dt * sp * 1.6;
       } else { P.speed = 0; walkT *= .9; }
-      if (!driving) P.pos.y = hAt(P.pos.x, P.pos.z);
-      const m = P.mesh; m.position.copy(P.pos); m.rotation.y = P.yaw;
-      if (m.userData.legL) { const a = Math.sin(walkT) * (P.speed ? .6 : 0); m.userData.legL.rotation.x = a; m.userData.legR.rotation.x = -a; m.userData.body.position.y = 1.0 + Math.abs(Math.sin(walkT)) * (P.speed ? .05 : 0); }
-      // 카메라: 지형 밑으로 안 들어가게
-      const cp = P.cam, dist = driving ? Math.max(cp.dist, vehicle.spec.length + 4) : cp.dist;
-      const focusY = P.pos.y + (driving ? vehicle.spec.height * .8 : 1.5), hd = Math.cos(cp.pitch) * dist;
-      let cx = P.pos.x + Math.sin(cp.yaw) * hd, cz = P.pos.z + Math.cos(cp.yaw) * hd, cyy = focusY + .1 + Math.sin(cp.pitch) * dist;
+      if (!entry) {
+        if (!driving) P.pos.y = hAt(P.pos.x, P.pos.z);
+        const m = P.mesh;
+        m.visible = !driving; m.position.copy(P.pos); m.rotation.y = P.yaw;
+        if (m.userData.legL) { const a = Math.sin(walkT) * (P.speed ? .6 : 0); m.userData.legL.rotation.x = a; m.userData.legR.rotation.x = -a; m.userData.body.position.y = 1.0 + Math.abs(Math.sin(walkT)) * (P.speed ? .05 : 0); }
+      }
+      // Frame the open doorway and both characters, then ease back to the chase camera.
+      const cp = P.cam, subject = entry?.vehicle || vehicle;
+      doorView += ((entry ? 1 : 0) - doorView) * Math.min(1, dt * 4);
+      if (entry && !drag && !tp.size && !freeLook) {
+        const delta = subject.yaw + entry.side * 1.0 - cp.yaw;
+        cp.yaw += Math.atan2(Math.sin(delta), Math.cos(delta)) * Math.min(1, dt * 5);
+      }
+      const blend = subject ? doorView : 0;
+      const wide = driving ? Math.max(cp.dist, vehicle.spec.length + 4) : cp.dist;
+      const dist = wide + ((subject?.spec.width || 0) + 3.2 - wide) * blend;
+      const pitch = cp.pitch + (.24 - cp.pitch) * blend;
+      const focusX = P.pos.x + ((subject?.x ?? P.pos.x) - P.pos.x) * .35 * blend;
+      const focusZ = P.pos.z + ((subject?.z ?? P.pos.z) - P.pos.z) * .35 * blend;
+      const focusY = P.pos.y + (driving ? vehicle.spec.height * .8 : 1.5) - .48 * blend;
+      const hd = Math.cos(pitch) * dist;
+      const cx = focusX + Math.sin(cp.yaw) * hd, cz = focusZ + Math.cos(cp.yaw) * hd;
+      let cyy = focusY + .1 + Math.sin(pitch) * dist;
       cyy = Math.max(cyy, hAt(cx, cz) + 1.2);
-      camera.position.set(cx, cyy, cz); camera.lookAt(P.pos.x, focusY, P.pos.z);
+      camera.position.set(cx, cyy, cz); camera.lookAt(focusX, focusY, focusZ);
       K.followShadow(P.pos.x, P.pos.z);
-      if (!K.combat.down && (saveT += dt) > 3) { saveT = 0; try { localStorage.setItem("kaist.pos", JSON.stringify({ x: +P.pos.x.toFixed(1), z: +P.pos.z.toFixed(1), yaw: +P.yaw.toFixed(2) })); } catch (e) {} }
+      if (!entry && !K.combat.down && (saveT += dt) > 3) { saveT = 0; try { localStorage.setItem("kaist.pos", JSON.stringify({ x: +P.pos.x.toFixed(1), z: +P.pos.z.toFixed(1), yaw: +P.yaw.toFixed(2) })); } catch (e) {} }
     });
   });
 
