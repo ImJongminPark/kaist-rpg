@@ -201,7 +201,7 @@
       if (!entry) {
         if (!driving) P.pos.y = hAt(P.pos.x, P.pos.z);
         const m = P.mesh;
-        m.visible = !driving; m.position.copy(P.pos); m.rotation.y = P.yaw;
+        m.visible = !K.vehicles.active; m.position.copy(P.pos); m.rotation.y = P.yaw;
         if (m.userData.legL) { const a = Math.sin(walkT) * (P.speed ? .6 : 0); m.userData.legL.rotation.x = a; m.userData.legR.rotation.x = -a; m.userData.body.position.y = 1.0 + Math.abs(Math.sin(walkT)) * (P.speed ? .05 : 0); }
       }
       // Frame the open doorway and both characters, then ease back to the chase camera.

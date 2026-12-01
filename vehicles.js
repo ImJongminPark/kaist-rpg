@@ -373,6 +373,116 @@
     const smokeShape=new T.IcosahedronGeometry(1,1);
     const smokeMat=new T.MeshBasicMaterial({color:"#555b60",transparent:true,opacity:.36,depthWrite:false});
     const puff=new T.Object3D();
+    const blasts=new Set(), retiredPatrols=new Map();
+    // Use the three-dimensional surface for the turbulent fire edge. The dark
+    // folds and hot core retain their contrast during the exhaustion fade.
+    const flameMat=new T.ShaderMaterial({
+      vertexShader:`
+        varying vec3 field;
+        varying vec3 viewNormal;
+        varying vec3 toEye;
+        varying float heat;
+        void main() {
+          vec3 offset = instanceMatrix[3].xyz;
+          field = position * 2.3 + offset * 1.7;
+          heat = instanceColor.r;
+          float curl = sin(field.x * 4.1 + cos(field.y * 3.2)) * sin(field.z * 3.7);
+          vec4 eye = modelViewMatrix * instanceMatrix * vec4(position * (1.0 + .14 * curl), 1.0);
+          viewNormal = normalMatrix * mat3(instanceMatrix) * normal;
+          toEye = -eye.xyz;
+          gl_Position = projectionMatrix * eye;
+        }`,
+      fragmentShader:`
+        varying vec3 field;
+        varying vec3 viewNormal;
+        varying vec3 toEye;
+        varying float heat;
+        float hash(vec3 p) {
+          p = fract(p * .31831 + vec3(.17,.41,.73));
+          p += dot(p, p.yzx + 15.7);
+          return fract((p.x + p.y) * p.z);
+        }
+        float noise(vec3 p) {
+          vec3 i = floor(p), f = fract(p);
+          f = f * f * (3.0-2.0*f);
+          return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),
+                         mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),
+                     mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),
+                         mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);
+        }
+        void main() {
+          float face = max(0.0,dot(normalize(viewNormal),normalize(toEye)));
+          float cloud = noise(field)*.65 + noise(field*2.3)*.25 + noise(field*4.9)*.1;
+          if (face < .33 && cloud < .43-face*.45) discard;
+          float fire = (cloud-.5)*1.8 + face*.32 + heat*.52;
+          vec3 glow = mix(vec3(.026,.013,.009),vec3(.28,.026,.002),smoothstep(-.05,.27,fire));
+          glow = mix(glow,vec3(1.0,.13,.002),smoothstep(.22,.50,fire));
+          glow = mix(glow,vec3(1.0,.67,.06),smoothstep(.48,.75,fire));
+          glow = mix(glow,vec3(1.0,.98,.67),smoothstep(.73,.96,fire));
+          gl_FragColor = vec4(glow,1.0);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`
+    });
+    const cinderMat=new T.MeshBasicMaterial();
+    const burnedPaint=new T.MeshStandardMaterial({color:"#47443e",roughness:.96,vertexColors:true});
+    const burnedTrim=new T.MeshStandardMaterial({color:"#343536",roughness:.94});
+    const ember=new T.Color(), hot=new T.Color("#ffda58"), ash=new T.Color("#403833");
+
+    // The burst stays at the impact site even when the wreck slides away.
+    // Each layer is one instanced draw and only lives for the duration of the effect.
+    function drawBlast(b) {
+      const t=b.time, rise=Math.min(1,t/.19), size=b.size;
+      const growth=1-(1-rise)**2, spread=.15+1.2*growth+.8*t;
+      for (let i=0;i<b.fire.count;i++) {
+        const angle=i*2.4, ring=i%3, fade=clamp((.55+ring*.11-t)/.30,0,1);
+        const scale=size*(i===0 ? 1.1 : .42+ring*.16)*(.23+.95*growth)*fade;
+        const radius=i===0 ? 0 : (.33+.26*ring)*spread*size;
+        puff.rotation.set(0,angle+t,angle*.3);
+        puff.position.set(Math.cos(angle)*radius,size*(.15+(i%4)*.12+1.8*t),Math.sin(angle)*radius);
+        puff.scale.set(scale,scale*(1.1+t),scale);
+        puff.updateMatrix(); b.fire.setMatrixAt(i,puff.matrix);
+        b.fire.setColorAt(i,ember.setScalar(Math.max(.06,1.15-t*1.3-ring*.15)));
+      }
+      for (let i=0;i<b.bits.count;i++) {
+        const angle=i*2.4, spark=i%3!==0, speed=(spark ? 4+i%4 : 2+i%3)*size;
+        const height=.2+(3+i%4)*t-5.4*t*t;
+        const tail=clamp((1.18-t)*4,0,1);
+        puff.position.set(Math.cos(angle)*speed*t,Math.max(.02,height),Math.sin(angle)*speed*t);
+        if (spark) puff.rotation.set(0,Math.PI/2-angle,0);
+        else puff.rotation.set(i+t*4,angle-t*3,t*5);
+        puff.scale.set((spark ? .04 : .14)*tail,(spark ? .04 : .10)*tail,(spark ? .36 : .19)*tail);
+        puff.updateMatrix(); b.bits.setMatrixAt(i,puff.matrix);
+        b.bits.setColorAt(i,spark ? ember.copy(hot).lerp(ash,Math.min(1,t*1.1)) : ash);
+      }
+      b.fire.instanceMatrix.needsUpdate=b.bits.instanceMatrix.needsUpdate=true;
+      b.fire.instanceColor.needsUpdate=b.bits.instanceColor.needsUpdate=true; b.fire.visible=t<.78;
+    }
+    function ignite(v) {
+      const fire=new T.InstancedMesh(smokeShape,flameMat,12);
+      const bits=new T.InstancedMesh(smokeShape,cinderMat,18);
+      fire.name="vehicle-fireball"; bits.name="vehicle-debris";
+      for (const layer of [fire,bits]) {
+        layer.frustumCulled=false;
+        layer.position.copy(v.mesh.position); layer.position.y+=v.spec.height*.43;
+        K.scene.add(layer);
+      }
+      const b={fire,bits,size:v.spec.width*.76,time:0};
+      drawBlast(b); blasts.add(b);
+    }
+    function ageBlasts(dt) {
+      for (const b of blasts) {
+        b.time+=dt;
+        if (b.time<1.18) drawBlast(b);
+        else {
+          K.scene.remove(b.fire,b.bits); b.fire.dispose(); b.bits.dispose(); blasts.delete(b);
+        }
+      }
+      for (const [v,time] of retiredPatrols) {
+        if (time>dt) retiredPatrols.set(v,time-dt);
+        else { retiredPatrols.delete(v); disposePatrol(v); }
+      }
+    }
 
     // Only clone the geometry of the individual car that was actually struck.
     function dent(v, nx, nz, loss) {
@@ -401,25 +511,79 @@
       }
     }
     function damage(v,delta,nx,nz) {
-      const loss=Math.min(v.hp,Math.round(Math.max(0,delta-1.2)**1.28*1.45));
+      loseCondition(v,Math.round(Math.max(0,delta-1.2)**1.28*1.45),nx,nz);
+    }
+    function loseCondition(v,amount,nx,nz) {
+      const loss=Math.min(v.hp,amount);
       if (!loss) return;
       v.hp-=loss; dent(v,nx,nz,loss);
       if (v.hp<=35 && !v.smoke) {
         v.smoke=new T.InstancedMesh(smokeShape,smokeMat,5);
         v.smoke.frustumCulled=false; v.mesh.add(v.smoke); v.smokeTime=0;
       }
-      if (!v.hp) {
-        v.speed=0; v.mode="wreck";
-        if (v===active) K.toast?.(L("엔진이 고장 났습니다. E를 눌러 내리세요.","Engine disabled. Press E to exit."));
+      if (!v.hp) explode(v);
+    }
+    function blastExposure(v,x,y,z) {
+      const distance=Math.hypot(x-v.x,y-v.mesh.position.y,z-v.z);
+      const reach=6+v.spec.width;
+      if (distance>=reach) return 0;
+      const n=Math.max(2,Math.ceil(distance/.7));
+      for (let i=1;i<n;i++) {
+        if (K.buildingAt(mix(v.x,x,i/n),mix(v.z,z,i/n),true)) return 0;
+      }
+      return 1-distance/reach;
+    }
+    function wreckExit(v) {
+      const exit=landing(v);
+      if (exit) return exit;
+      // An airborne or wedged wreck may not have either of its normal exits.
+      for (let radius=v.spec.width/2+.85; radius<=10; radius+=1) {
+        for (let i=0;i<12;i++) {
+          const p=local(v.x,v.z,v.yaw+i*Math.PI/6,radius,0);
+          if (!P.blocked(p.x,p.z) && !occupiedAt(p.x,p.z,.33)) return p;
+        }
+      }
+      return null;
+    }
+    function explode(v) {
+      v.exploded=true; v.driver=false; v.speed=0; v.mode="wreck"; coasting.delete(v);
+      v.mesh.traverse(part=>{
+        if (!part.isMesh || part===v.smoke) return;
+        if (part.geometry.attributes.color) part.material=burnedPaint;
+        else if (part.name==="windows" || part.material.transparent || part.material.map) part.visible=false;
+        else part.material=burnedTrim;
+      });
+      v.occupant.visible=false;
+      ignite(v);
+      const seated=v===active || (transition?.vehicle===v &&
+        (transition.phase==="exit-open" || transition.phase==="close" || contains(v,P.pos.x,P.pos.z)));
+      const exposure=blastExposure(v,P.pos.x,P.pos.y,P.pos.z);
+      if (seated || transition?.vehicle===v) {
+        releasePlayer();
+        if (seated) {
+          const exit=wreckExit(v);
+          if (exit) P.pos.set(exit.x,K.walkHeightAt(exit.x,exit.z),exit.z);
+        }
+        P.mesh.position.copy(P.pos);
+      }
+      if (seated || exposure>0) K.combat.takeDamage(seated ? K.combat.maxHp : Math.round(80*exposure));
+      K.emit("vehicleExplosion",{vehicle:v,x:v.x,y:v.mesh.position.y,z:v.z});
+      for (const other of fleet) {
+        if (!other.hp) continue;
+        const factor=blastExposure(v,other.x,other.mesh.position.y,other.z);
+        if (!factor) continue;
+        const length=Math.hypot(v.x-other.x,v.z-other.z) || 1;
+        loseCondition(other,Math.round(58*factor),(v.x-other.x)/length,(v.z-other.z)/length);
       }
     }
     function updateSmoke(v,dt) {
+      puff.rotation.set(0,0,0);
       v.smokeTime+=dt*(v.hp ? .66 : .94);
       for (let i=0;i<v.smoke.count;i++) {
         const t=(v.smokeTime+i/v.smoke.count)%1;
         puff.position.set(Math.sin(i*1.7+t*4)*(.08+.16*t),v.spec.height*.68+t*1.65,
           v.spec.length*(v.type==="shuttle" ? -.43 : .38)+t*.32);
-        puff.scale.setScalar((.09+.40*t)*Math.min(1,(1-t)*5)*(v.hp ? .65 : 1));
+        puff.scale.setScalar((.09+.40*t)*Math.min(1,(1-t)*5)*(v.hp ? .65 : 1.5));
         puff.updateMatrix(); v.smoke.setMatrixAt(i,puff.matrix);
       }
       v.smoke.instanceMatrix.needsUpdate=true;
@@ -464,11 +628,15 @@
       o.speed=Math.hypot(vx,vz);
       if (v.impact) { a.vx-=nx*dv; a.vz-=nz*dv; }
       else v.speed-=dv*(nx*Math.sin(v.yaw)+nz*Math.cos(v.yaw));
-      damage(v,dv,nx,nz); damage(o,otherDv,-nx,-nz);
+      // A patrol's push bumper absorbs its own impact and concentrates the
+      // damage on the target. The motion still follows the two vehicle masses.
+      const ram=v.police && v.ramming && o===active;
+      damage(v,ram ? dv*.48 : dv,nx,nz);
+      damage(o,ram ? Math.max(otherDv,closing*.9) : otherDv,-nx,-nz);
       if ((v===active || o===active) && closing>1.2) {
         // Passive police contact against a stopped player is not a new offense.
         const other=v===active ? o : v;
-        if ((other.driver || other.police) && (v===active || b.vx*nx+b.vz*nz<-.7))
+        if ((other.driver || other.police) && !(other.police && other.ramming) && (v===active || b.vx*nx+b.vz*nz<-.7))
           K.wanted?.report("collision",closing*3.6);
       }
       if (!v.impact && v.hp && Math.abs(v.speed)<.42 && Math.abs(incoming)<1) v.speed=0;
@@ -837,6 +1005,7 @@
       }
     }
     function update(dt) {
+      ageBlasts(dt);
       for (const v of fleet) {
         for (const other of v.contacts) if (!intersects(v,v.x,v.z,v.yaw,other,.45)) v.contacts.delete(other);
         if (v.impact) slide(v,dt);
@@ -867,7 +1036,7 @@
         v.speed = clamp(v.speed,-5.5,v.spec.max*power);
       } else v.speed = towards(v.speed,0,(1.4+.035*Math.abs(v.speed))*dt);
       moveVehicle(v,dt,steer);
-      syncPlayer(v);
+      if (active===v) syncPlayer(v);
     }
     function moveVehicle(v,dt,steer) {
       // Bicycle steering with a bounded turn rate and small swept steps. At
@@ -906,6 +1075,11 @@
       if (v.hp && !v.impact) moveVehicle(v,dt,steer);
     }
     function removePatrol(v) {
+      if (v.exploded && fleet.includes(v)) {
+        if (!retiredPatrols.has(v)) retiredPatrols.set(v,12);
+      } else disposePatrol(v);
+    }
+    function disposePatrol(v) {
       const idx=fleet.indexOf(v);
       if (!v.police || idx<0) return;
       fleet.splice(idx,1); coasting.delete(v);
@@ -923,7 +1097,7 @@
       active=null; transition=null; coasting.delete(v);
       v.hinge.rotation.y=0; v.occupant.visible=v.driver;
       if (!v.impact) { v.speed=0; v.mode=v.hp ? "parked" : "wreck"; }
-      P.mesh.visible=true; P.mesh.rotation.set(0,P.yaw,0,"YXZ"); P.speed=0;
+      showPose(P.pos,P.pos.y,P.yaw,0,0,0); P.speed=0;
     }
     K.vehicles={ fleet, shuttle, shuttles, stops, get active() { return active; }, get transition() { return transition; },
       prompt, interact, animateEntry, drive, occupiedAt, update, createPatrol, movePatrol, removePatrol, releasePlayer };

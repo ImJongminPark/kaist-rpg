@@ -78,10 +78,10 @@
 
   K.onBuilt(() => {
     const T = K.T, P = K.player, V = K.vehicles;
-    let network, models, level = 0, unseen = 0, searching = false, reason = "", arrests = 0;
-    let arrestTime = 0, clock = 0, sightClock = 0, dispatchClock = 0;
+    let network, models, level = 0, unseen = 0, searching = false, reason = "";
+    let pausedForKO = false, clock = 0, sightClock = 0, dispatchClock = 0;
     const lastSeen = { x: 0, z: 0 }, units = [];
-    const arrestDelay = 1.5;
+    const punchImpact = .28, punchDuration = .64;
     const publish = () => K.emit("wanted", { level, searching, reason });
 
     // The meshes share materials and geometry across dispatches, including the two light phases.
@@ -142,7 +142,7 @@
     }
     function clear() {
       for (const u of units) { removeOfficer(u); V.removePatrol(u.car); }
-      units.length = 0; level = arrestTime = unseen = 0; reason = ""; searching = false; publish();
+      units.length = 0; level = unseen = 0; reason = ""; searching = false; publish();
     }
     function dispatch() {
       network ||= roadNetwork(); models ||= equipment();
@@ -162,12 +162,25 @@
         const car = V.createPatrol(start.x, start.z, Math.atan2(next.x - start.x, next.z - start.z));
         car.mesh.add(models.livery.clone()); car.mesh.name = "경찰 순찰차";
         units.push({ car, mesh: car.mesh, get x() { return car.x; }, get z() { return car.z; }, get speed() { return car.speed; },
-          path: path.slice(1), goal, officer: null, replan: 1, blocked: 0, gait: 0, stunned: 0, footPath: [], footClock: 0 });
+          path: path.slice(1), goal, officer: null, replan: 1, blocked: 0, gait: 0, stunned: 0, footPath: [], footClock: 0, punchTime: 0, rest: 0, backUp: 0, scan: 0 });
         return;
       }
     }
     function walkable(a, b) {
       const len = distance(a, b), n = Math.max(1, Math.ceil(len / .85));
+      // The first stride can brush a bumper even if both sampled endpoints
+      // are clear. Sweep the whole segment through the parked vehicles.
+      const dx = b.x - a.x, dz = b.z - a.z;
+      for (const car of V.fleet) {
+        const x = (a.x + b.x) / 2 - car.x, z = (a.z + b.z) / 2 - car.z;
+        if (Math.abs(x) > car.spec.length + Math.abs(dx) / 2 || Math.abs(z) > car.spec.length + Math.abs(dz) / 2) continue;
+        const sin = Math.sin(car.yaw), cos = Math.cos(car.yaw);
+        const cx = x * cos - z * sin, cz = x * sin + z * cos;
+        const sx = dx * cos - dz * sin, sz = dx * sin + dz * cos;
+        const w = car.spec.width / 2 + .26, l = car.spec.length / 2 + .26;
+        if (Math.abs(cx) <= w + Math.abs(sx) / 2 && Math.abs(cz) <= l + Math.abs(sz) / 2 &&
+            Math.abs(cx * sz - cz * sx) <= w * Math.abs(sz) + l * Math.abs(sx)) return false;
+      }
       let y = K.walkHeightAt(a.x, a.z);
       for (let i = 1; i <= n; i++) {
         const x = a.x + (b.x - a.x) * i / n, z = a.z + (b.z - a.z) * i / n;
@@ -179,7 +192,7 @@
       return true;
     }
     function dismount(u) {
-      if (u.officer || u.car.impact) return;
+      if (u.officer || u.car.impact || !u.car.hp) return;
       const car = u.car, sideX = Math.cos(car.yaw), sideZ = -Math.sin(car.yaw);
       for (const side of [1, -1]) for (const shift of [0, -1.7, 1.8]) {
         const x = car.x + sideX * side * 1.66 + Math.sin(car.yaw) * shift;
@@ -187,15 +200,16 @@
         if (P.blocked(x, z) || V.occupiedAt(x, z, .3)) continue;
         const m = u.officer = models.uniform();
         m.name = "순경"; m.position.set(x, K.walkHeightAt(x, z), z); K.scene.add(m);
-        car.speed = 0; car.occupant.visible = false; u.footClock = 0; u.footPath = [];
+        car.speed = 0; car.ramming = false; car.occupant.visible = false; u.rest = .3; u.punchTime = 0; u.footClock = 0; u.footPath = [];
         const target = { position: m.position, radius: .35, hp: 60, maxHp: 60, name: () => L("순경", "Officer"),
           onHit(amount) {
             target.hp = Math.max(0, target.hp - amount);
-            u.stunned = target.hp ? .38 : 4;
-            report("assault");
+            u.stunned = target.hp ? .38 : 7; u.punchTime = 0; u.rest = .42;
+            if (!u.assaultTime) report("assault");
+            u.assaultTime = 9;
           },
           onVehicleHit(hit) {
-            u.stunned = clamp(.6 + hit.kmh * .07, .7, 6); target.hp = 0;
+            u.stunned = clamp(.6 + hit.kmh * .07, .7, 6); target.hp = 0; u.punchTime = 0;
             const to = { x: m.position.x + hit.dx * 1.55, z: m.position.z + hit.dz * 1.55 };
             if (walkable(m.position, to)) m.position.set(to.x, K.walkHeightAt(to.x, to.z), to.z);
             if (hit.byPlayer) report("pedestrian", hit.kmh);
@@ -246,6 +260,7 @@
     }
     function advanceOfficer(u, dt) {
       const m = u.officer, pos = m.position;
+      u.assaultTime = Math.max(0, (u.assaultTime || 0) - dt);
       if (u.stunned > 0) {
         u.stunned = Math.max(0, u.stunned - dt);
         m.rotation.z = u.target.hp ? -.16 : -1.38 * Math.min(1, u.stunned / .45);
@@ -253,24 +268,22 @@
         if (!u.stunned) { m.rotation.z = 0; if (!u.target.hp) u.target.hp = u.target.maxHp; }
         return false;
       }
-      const driven = V.active, speed = Math.abs(driven?.speed || 0);
+      const returning = !!V.active && u.car.hp > 0 && !searching;
       let goal = lastSeen;
-      if (driven && !searching) {
-        const side = (pos.x - driven.x) * Math.cos(driven.yaw) - (pos.z - driven.z) * Math.sin(driven.yaw) >= 0 ? 1 : -1;
-        goal = { x: driven.x + side * Math.cos(driven.yaw) * (driven.spec.width / 2 + .65),
-          z: driven.z - side * Math.sin(driven.yaw) * (driven.spec.width / 2 + .65) };
-      }
-      const returning = speed > 3 && distance(pos, P.pos) > 17 && u.car.hp > 0;
       if (returning) {
         const side = (pos.x - u.car.x) * Math.cos(u.car.yaw) - (pos.z - u.car.z) * Math.sin(u.car.yaw) >= 0 ? 1 : -1;
         goal = { x: u.car.x + Math.cos(u.car.yaw) * side * 1.65, z: u.car.z - Math.sin(u.car.yaw) * side * 1.65 };
-        if (distance(pos, goal) < .75) { removeOfficer(u); u.car.occupant.visible = true; u.replan = 0; return false; }
+        if (distance(pos, goal) < .77) {
+          removeOfficer(u); u.car.occupant.visible = true; u.replan = u.backUp = u.scan = 0; return;
+        }
       }
       const gap = distance(pos, goal);
-      const catches = !returning && !searching && !V.transition && speed <= 1 &&
-        distance(pos, P.pos) < (driven ? driven.spec.width / 2 + 1.18 : 1.58) && Math.abs(pos.y - P.pos.y) < 1.55 && lineOfSight(pos);
+      const canHit = !V.active && !V.transition && !K.combat.down && !K.combat.recovering &&
+        !searching && distance(pos, P.pos) < 1.48 && Math.abs(pos.y - P.pos.y) < 1.35 &&
+        lineOfSight(pos) && walkable(pos, P.pos);
+      u.rest = Math.max(0, u.rest - dt);
       let step = 0;
-      if (gap > .32 && !catches) {
+      if (gap > .32 && !canHit && !u.punchTime) {
         u.footClock -= dt;
         if (u.footClock <= 0) {
           u.footClock = u.footPath.length ? .9 : .55;
@@ -282,7 +295,7 @@
         if (u.footPath.length && distance(pos, u.footPath[0]) < .28) u.footPath.shift();
         const point = u.footPath[0] || goal;
         const dx = point.x - pos.x, dz = point.z - pos.z, angle = Math.atan2(dx, dz);
-        step = Math.min(Math.hypot(dx, dz), (4.0 + level * .3) * dt);
+        step = Math.min(Math.hypot(dx, dz), (6.5 + level * .45) * dt);
         const next = { x: pos.x + Math.sin(angle) * step, z: pos.z + Math.cos(angle) * step };
         if (walkable(pos, next)) { pos.set(next.x, K.walkHeightAt(next.x, next.z), next.z); m.rotation.y = angle; }
         else step = 0;
@@ -291,17 +304,76 @@
       const stride = step ? Math.sin(u.gait) * .68 : 0, rig = m.userData;
       rig.legL.rotation.x = rig.armR.rotation.x = stride;
       rig.legR.rotation.x = rig.armL.rotation.x = -stride;
-      if (catches) { m.rotation.y = Math.atan2(P.pos.x - pos.x, P.pos.z - pos.z); rig.armL.rotation.x = -.9; }
-      return catches;
+      if (canHit) {
+        if (!u.punchTime) m.rotation.y = Math.atan2(P.pos.x - pos.x, P.pos.z - pos.z);
+        if (!u.punchTime && !u.rest) { u.punchTime = .001; u.left = !u.left; }
+      }
+      if (u.punchTime) {
+        const previous = u.punchTime;
+        u.punchTime += dt;
+        const arm = u.left ? rig.armL : rig.armR;
+        const phase = u.punchTime;
+        arm.rotation.x = phase < .17 ? -.55 + phase * 5.5 :
+          phase < punchImpact ? .38 - (phase - .17) * 19 : -1.70 * Math.max(0, (punchDuration - phase) / (punchDuration - punchImpact));
+        (u.left ? rig.armR : rig.armL).rotation.x = -.58;
+        if (previous < punchImpact && phase >= punchImpact && canHit) {
+          const angle = Math.atan2(P.pos.x - pos.x, P.pos.z - pos.z);
+          if (Math.cos(angle - m.rotation.y) > .45) K.combat.takeDamage(11 + 2 * level);
+        }
+        if (phase >= punchDuration) { u.punchTime = 0; u.rest = .57; }
+      }
+    }
+
+    // Only leave the road lane for the final approach to a visible vehicle.
+    // A road crossing, verge or parked car need not coincide with a route node.
+    function clearApproach(car, target) {
+      const d = distance(car, target), n = Math.ceil(d / 1.8);
+      for (let i = 1; i <= n; i++) {
+        const x = car.x + (target.x - car.x) * i / n, z = car.z + (target.z - car.z) * i / n;
+        if (P.blocked(x, z) || (d * (1 - i / n) > 18 && !streets.has(K.roadAt(x, z)?.type))) return false;
+      }
+      return true;
+    }
+    function ram(u, target, dt) {
+      const car = u.car;
+      if (u.backUp > 0) {
+        car.ramming = false;
+        car.speed = Math.max(-6.8, Math.min(0, car.speed) - 9 * dt);
+        V.movePatrol(car, dt);
+        u.backUp -= dt;
+        if (u.backUp <= 0) car.speed = 0;
+        return;
+      }
+      const gap = distance(car, target);
+      const lead = clamp(gap / 30, 0, .48) * (target.impact ? 0 : target.speed);
+      const x = target.x + Math.sin(target.yaw) * lead, z = target.z + Math.cos(target.yaw) * lead;
+      const angle = Math.atan2(x - car.x, z - car.z) - car.yaw;
+      const delta = Math.atan2(Math.sin(angle), Math.cos(angle));
+      car.yaw += clamp(delta, -2.2 * dt, 2.2 * dt);
+      const speed = (20 + level * .9) * Math.max(0, Math.cos(delta));
+      car.speed += clamp(speed - car.speed, -14 * dt, 8.5 * dt);
+      car.ramming = true;
+      const before = { x: car.x, z: car.z };
+      V.movePatrol(car, dt);
+      u.blocked = distance(before, car) < .1 * dt ? u.blocked + dt : 0;
+      if (car.contacts.has(target) || u.blocked > .8) {
+        u.backUp = 2.1; u.blocked = 0; car.speed = 0;
+      }
     }
     function advanceCar(u, dt) {
       const car = u.car;
-      if (car.impact) return;
-      const slowTarget = !V.active || Math.abs(V.active.speed) < 3;
-      const gap = distance(car, lastSeen);
-      if (!car.hp || (slowTarget && (gap < 17 || u.blocked > 1.5 || (!u.path.length && gap < 65)))) {
+      if (car.impact || !car.hp) return;
+      const target = V.active, gap = distance(car, lastSeen);
+      if (!target && (gap < 17 || u.blocked > 1.5 || (!u.path.length && gap < 65))) {
         dismount(u); return;
       }
+      u.scan -= dt;
+      if (u.scan <= 0) {
+        u.scan = .18;
+        u.direct = target && !searching && gap < 45 && lineOfSight(car.mesh.position) && clearApproach(car, target);
+      }
+      if (target && (u.direct || u.backUp > 0)) { ram(u, target, dt); return; }
+      car.ramming = false; u.backUp = 0;
       u.replan -= dt;
       if (u.replan <= 0) {
         u.replan = 1.2;
@@ -314,8 +386,8 @@
         }
       }
       while (u.path.length && distance(car, u.path[0]) < 2) u.path.shift();
-      if (!u.path.length) { car.speed = 0; if (slowTarget) dismount(u); return; }
-      const target = u.path[0], yaw = Math.atan2(target.x - car.x, target.z - car.z);
+      if (!u.path.length) { car.speed = 0; if (!target) dismount(u); return; }
+      const point = u.path[0], yaw = Math.atan2(point.x - car.x, point.z - car.z);
       const delta = Math.atan2(Math.sin(yaw - car.yaw), Math.cos(yaw - car.yaw));
       car.yaw += clamp(delta, -2.15 * dt, 2.15 * dt);
       const speed = Math.min(14 + level * 1.4, 4.5 + gap * .45) * Math.max(.23, Math.cos(delta));
@@ -327,10 +399,15 @@
     }
 
     K.wanted = { report, units, get level() { return level; }, get reason() { return reason; },
-      get searching() { return searching; }, get arrestProgress() { return arrestTime / arrestDelay; }, get arrests() { return arrests; } };
+      get searching() { return searching; } };
     K.onFrame(dt => {
       if (!level) return;
-      if (K.combat.down) { clear(); return; }
+      if (K.combat.down) {
+        pausedForKO = true;
+        for (const u of units) { u.car.ramming = false; if (!u.car.impact) u.car.speed = 0; }
+        return;
+      }
+      if (pausedForKO) { pausedForKO = false; clear(); return; }
       clock += dt; dispatchClock -= dt; sightClock -= dt; unseen += dt;
       if (dispatchClock <= 0 && units.length < Math.ceil(level / 2)) { dispatchClock = 1.8; dispatch(); }
       if (sightClock <= 0) {
@@ -347,15 +424,18 @@
         models.red.color.setHex(flash ? 0xff242c : 0x47131a);
         models.blue.color.setHex(flash ? 0x142749 : 0x248eff);
       }
-      let catching = false;
+      // The driver of a destroyed cruiser is out of the pursuit. An officer
+      // already on foot can keep fighting after losing their car.
+      for (let i = units.length - 1; i >= 0; i--) {
+        const u = units[i];
+        if (u.car.hp || u.officer) continue;
+        V.removePatrol(u.car); units.splice(i, 1);
+        dispatchClock = Math.max(dispatchClock, 5);
+      }
       for (const u of units) {
         if (!u.officer) advanceCar(u, dt);
-        if (u.officer && advanceOfficer(u, dt)) catching = true;
-      }
-      arrestTime = catching && !K.combat.recovering ? arrestTime + dt : 0;
-      if (arrestTime >= arrestDelay) {
-        arrests++; V.releasePlayer(); clear(); P.respawn();
-        K.toast?.(L("체포되었습니다. 본관에서 다시 시작합니다.", "Busted. Back at the main building."));
+        if (u.officer) advanceOfficer(u, dt);
+        if (K.combat.down) { pausedForKO = true; break; }
       }
     });
   });

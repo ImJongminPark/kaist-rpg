@@ -1,7 +1,8 @@
 const assert = require("node:assert/strict");
 
 module.exports = async ({ browser, base }) => {
-  for (const mobile of [false, true]) {
+  for (const scene of ["traffic", "ram", "fight"]) {
+    const mobile = scene === "ram";
     const page = await browser.newPage(mobile
       ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }
       : { viewport: { width: 960, height: 600 } });
@@ -34,34 +35,71 @@ module.exports = async ({ browser, base }) => {
         };
       });
       const use = () => mobile ? page.locator("#b-act").tap() : page.keyboard.press("e");
-      if (mobile) await page.evaluate(() => { window.roll = 0; });
+      if (scene !== "traffic") await page.evaluate(() => { window.roll = 0; });
       await use();
-      await page.evaluate(() => tick(160));
+      await page.evaluate(frames => tick(frames), scene === "fight" ? 130 : 160);
       assert.ok(await page.evaluate(() => !!__g.vehicles.active));
       assert.ok(await page.locator("#condition").isVisible());
-      assert.deepEqual(await page.evaluate(() => reports.map(r => [r.reason, r.reported])), [["theft", mobile]]);
-      if (mobile) {
+      assert.deepEqual(await page.evaluate(() => reports.map(r => [r.reason, r.reported])), [["theft", scene !== "traffic"]]);
+      if (scene === "ram") {
         assert.ok(await page.locator("#wanted").isVisible());
         assert.ok(await page.locator("#wanted-stars .lit").count() > 0);
         const wanted = await page.locator("#wanted").boundingBox(), brake = await page.locator("#b-punch").boundingBox();
         assert.ok(wanted.y + wanted.height < brake.y, "stars leave touch controls clear");
-        const capture = await page.evaluate(() => {
-          const W = __g.wanted;
-          const spawn = __g.player.pos.clone();
-          let patrol = false, officer = false, arresting = false;
-          for (let i = 0; i < 30 * 90 && !W.arrests; i++) {
+        const result = await page.evaluate(() => {
+          const K = __g, car = K.vehicles.active;
+          let patrol = false, hits = 0, previousHP = car.hp, blasts = 0;
+          K.on("vehicleExplosion", ({vehicle}) => { if (vehicle === car) blasts++; });
+          for (let i = 0; i < 30 * 120 && !K.combat.down; i++) {
             tick(1);
-            patrol ||= W.units.some(u => __g.vehicles.fleet.includes(u.car));
-            officer ||= W.units.some(u => u.officer?.visible);
-            arresting ||= W.arrestProgress > 0;
+            patrol ||= K.wanted.units.some(u => K.vehicles.fleet.includes(u.car));
+            if (car.hp < previousHP) hits++;
+            previousHP = car.hp;
           }
-          tick(5);
-          return { patrol, officer, arresting, arrests: W.arrests, level: W.level,
-            onFoot: !__g.vehicles.active, fromCar: spawn.distanceTo(__g.player.pos) };
+          return { patrol, hits, blasts, wreck: car.exploded, hp: K.combat.hp, driving: !!K.vehicles.active };
         });
-        assert.ok(capture.patrol && capture.officer && capture.arresting, JSON.stringify(capture));
-        assert.ok(capture.arrests === 1 && capture.level === 0 && capture.onFoot && capture.fromCar > 1);
+        assert.ok(result.patrol && result.hits > 1 && result.blasts === 1 && result.wreck, JSON.stringify(result));
+        assert.ok(result.hp === 0 && !result.driving);
+        assert.equal(await page.locator("#overwork").innerText(), "Overworked");
+        await page.evaluate(() => tick(90));
+        assert.ok(await page.locator("#overwork").isHidden());
         assert.ok(await page.locator("#wanted").isHidden());
+        assert.equal(await page.evaluate(() => __g.combat.hp), 100);
+      } else if (scene === "fight") {
+        await use();
+        assert.ok(await page.evaluate(() => !__g.vehicles.active));
+        const start = await page.evaluate(() => {
+          __g.player.cam.yaw = -.75; // Look down the footpath away from the forecourt.
+          return __g.player.pos.toArray();
+        });
+        await page.keyboard.down("w");
+        await page.evaluate(() => tick(210));
+        await page.keyboard.up("w");
+        assert.ok(await page.evaluate(([x, , z]) => Math.hypot(__g.player.pos.x - x, __g.player.pos.z - z) > 30, start));
+        const before = await page.evaluate(() => {
+          const K = __g;
+          for (let i = 0; i < 30 * 60 && K.combat.hp === 100; i++) tick(1);
+          window.officer = K.wanted.units.find(u => u.officer && u.target.hp);
+          return { hp: K.combat.hp, hasOfficer: !!window.officer };
+        });
+        assert.ok(before.hasOfficer && before.hp > 0 && before.hp < 100, JSON.stringify(before));
+        for (let i = 0; i < 3; i++) {
+          await page.evaluate(() => {
+            const p = __g.player, target = window.officer.officer.position;
+            p.yaw = Math.atan2(target.x - p.pos.x, target.z - p.pos.z);
+          });
+          await page.keyboard.press("f");
+          await page.evaluate(() => tick(16));
+        }
+        assert.equal(await page.evaluate(() => window.officer.target.hp), 0, "the player's punches knock the officer down");
+        assert.ok(await page.evaluate(() => !__g.combat.down), "player remains standing");
+        const exhausted = await page.evaluate(() => {
+          // Stop counterattacking and let the officer recover and finish the fight.
+          for (let i = 0; i < 30 * 60 && !__g.combat.down; i++) tick(1);
+          return __g.combat.down;
+        });
+        assert.ok(exhausted, "officers can knock the player down on foot");
+        assert.equal(await page.locator("#overwork").innerText(), "과로");
       } else {
         assert.ok(await page.locator("#wanted").isHidden());
         // Stage a pedestrian and an occupied compact along the straight stretch

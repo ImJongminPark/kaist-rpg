@@ -133,6 +133,7 @@ module.exports = async ({ browser, base }) => {
       await step(18);
       assert.equal(await read(() => __g.vehicles.active), null);
       assert.equal(await read(() => __g.combat.hp), mobile ? 81 : 0);
+      assert.equal(await page.locator("#overwork").isVisible(), !mobile);
       assert.ok(await read(() => jumpCar.speed > 0 && !jumpCar.occupant.visible), "empty car coasts");
       const afterJump = await read(() => [jumpCar.x, jumpCar.z]);
       assert.ok(Math.hypot(afterJump[0] - beforeJump[0], afterJump[1] - beforeJump[1]) > 4);
@@ -174,7 +175,11 @@ module.exports = async ({ browser, base }) => {
       });
       assert.ok(fight.down, "flock knocks down the player");
       assert.ok(fight.count >= 3, "multiple birds join the attack");
+      assert.equal(await page.locator("#overwork").innerText(), mobile ? "Overworked" : "과로");
+      assert.ok(await page.locator("#hud").evaluate(el => el.inert));
       await step(90);
+      assert.ok(await page.locator("#overwork").isHidden());
+      assert.ok(await page.locator("#hud").evaluate(el => !el.inert));
       assert.ok(await read(() => __g.combat.hp === __g.combat.maxHp && !__g.combat.down));
       const revived = await read(() => __g.player.pos.toArray());
       assert.ok(Math.hypot(revived[0] - spawn[0], revived[2] - spawn[2]) < 3, "respawn at main building");

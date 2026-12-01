@@ -53,7 +53,7 @@
       ["E", L("차 옆에서 탈취, 탑승 중 하차. 달리는 차에서 뛰면 속도에 따라 HP가 줄어듭니다. 건물 옆에서는 건물 카드 열기", "Take a vehicle or get out. Jumping at speed costs HP. Open a building card when on foot near a building")],
       [L("운전", "Drive"), L("W/S로 가속과 후진, A/D로 조향. 스페이스로 제동", "W/S to accelerate or reverse, A/D to steer. Space to brake")]
     ];
-    controls.push([L("수배", "Wanted"), L("차를 빼앗거나 사람 또는 다른 차를 치면 신고가 들어올 수 있습니다. 오른쪽 아래 별을 확인하세요.", "Stealing a vehicle or hitting a person or another car can get you reported. Look for stars in the lower right.")]);
+    controls.push([L("수배", "Wanted"), L("차를 빼앗거나 사람이나 남의 차를 치면 신고가 들어올 수 있습니다. 오른쪽 아래 별이 뜨면 순찰차가 들이받고, 차에서 내리면 순경이 쫓아와 주먹을 휘두릅니다.", "Stealing a vehicle or hitting someone or their car can get you reported. When stars appear in the lower right, patrol cars ram your vehicle. On foot, officers chase you and throw punches.")]);
     $("card").innerHTML = `<h2>${esc(L("조작법", "Controls"))}</h2><div class="sub">KAIST RPG</div>` +
       `<dl class="controls">${controls.map(([key, action]) => `<dt>${esc(key)}</dt><dd>${esc(action)}</dd>`).join("")}</dl>` +
       `<div class="fact">${esc(L("건물을 처음 찾을 때마다 XP를 받고, 퀘스트를 깨면 칭호가 오른다.", "Each new building gives XP. Clear quests to raise your title."))}</div>` +
@@ -126,10 +126,15 @@
     $("b-lang").textContent = I18N.lang === "en" ? "한" : "EN";
     $("b-lang").onclick = () => I18N.set(I18N.lang === "en" ? "ko" : "en");
     drawMiniBase(); stat();
+    const overwork = $("overwork");
+    $("overwork-title").textContent = L("과로", "Overworked");
     function health({ hp, maxHp, down }) {
       $("hp").max = maxHp; $("hp").value = hp;
       $("hp-value").textContent = hp + "/" + maxHp;
-      if (down) { closeCard(); toast(L("쓰러졌습니다. 잠시 후 본관에서 일어납니다.", "Knocked down. You'll recover at the main building.")); }
+      overwork.hidden = !down;
+      document.body.classList.toggle("overworked", down);
+      $("hud").inert = down;
+      if (down) closeCard();
     }
     health(K.combat);
     K.on("health", health);
@@ -144,8 +149,7 @@
     const touch = !$("stick").hidden;
     let driving;
     const condition = $("condition"), carHP = $("car-hp"), hpText = $("car-hp-value");
-    const wanted = $("wanted"), stars = [...$("wanted-stars").children], arrest = $("arrest-progress");
-    arrest.setAttribute("aria-label", L("체포 진행도", "Arrest progress"));
+    const wanted = $("wanted"), stars = [...$("wanted-stars").children];
     let lastCarHP, lastLevel = 0, lastState = "";
     function updateStatus() {
       const car = K.vehicles.active;
@@ -158,7 +162,7 @@
         carHP.dataset.wear = percent <= 25 ? "critical" : percent <= 60 ? "worn" : "";
         $("condition-label").textContent = car.hp > 0 ? L("차량 내구도", "Condition") : L("차량 고장", "Disabled");
       }
-      const { level, searching, arrestProgress } = K.wanted;
+      const { level, searching } = K.wanted;
       wanted.hidden = !level;
       if (level !== lastLevel) {
         lastLevel = level;
@@ -166,15 +170,12 @@
         lastState = "";
       }
       if (!level) return;
-      const state = arrestProgress > 0 ? "arrest" : searching ? "searching" : "pursuit";
+      const state = searching ? "searching" : "pursuit";
       if (lastState !== state) {
         lastState = wanted.dataset.state = state;
-        const label = state === "arrest" ? L("체포 중", "Being arrested") :
-          state === "searching" ? L("수색 중", "Searching") : L("추격 중", "In pursuit");
+        const label = searching ? L("수색 중", "Searching") : L("추격 중", "In pursuit");
         $("wanted-state").textContent = L("수배 " + level + "단계", "Wanted " + level + "/5") + "  |  " + label;
       }
-      arrest.hidden = state !== "arrest";
-      if (!arrest.hidden) arrest.value = arrestProgress;
     }
     K.on("wanted", updateStatus);
     function updateDriveControl() {
