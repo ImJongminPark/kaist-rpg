@@ -157,7 +157,7 @@
     });
 
     /* 이동 + 충돌(건물 바닥 다각형 안으로 못 들어감, 축별로 미끄러지기) */
-    let walkT = 0, saveT = 0, doorView = 0;
+    let walkT = 0, saveT = 0, doorView = 0, doorDistance = 5;
     const footBlocked = (x, z) => blocked(x, z) || K.vehicles.occupiedAt(x, z);
     K.onFrame(dt => {
       if (checkSpawn) {
@@ -177,8 +177,8 @@
       const entry = K.vehicles.transition;
       const vehicle = K.vehicles.active, driving = !!vehicle;
       freeLook = Math.max(0, freeLook - dt);
+      K.vehicles.update(dt);
       if (entry) {
-        K.vehicles.animateEntry(dt);
         walkT = 0;
       } else if (driving) {
         const clamp = v => Math.max(-1, Math.min(1, v));
@@ -187,7 +187,7 @@
           const delta = P.yaw + Math.PI - P.cam.yaw;
           P.cam.yaw += Math.atan2(Math.sin(delta), Math.cos(delta)) * Math.min(1, dt * 3);
         }
-      } else if (!K.combat.down && l > .05) {
+      } else if (!K.combat.down && !K.combat.recovering && l > .05) {
         const cy = P.cam.yaw, s = Math.sin(cy), c = Math.cos(cy);
         // 카메라가 보는 방향 기준: 앞(-fz)은 카메라에서 캐릭터 쪽
         let dx = (fx * c + fz * s) / Math.max(1, l), dz = (-fx * s + fz * c) / Math.max(1, l);
@@ -211,9 +211,10 @@
         const delta = subject.yaw + entry.side * 1.0 - cp.yaw;
         cp.yaw += Math.atan2(Math.sin(delta), Math.cos(delta)) * Math.min(1, dt * 5);
       }
-      const blend = subject ? doorView : 0;
+      const blend = doorView;
       const wide = driving ? Math.max(cp.dist, vehicle.spec.length + 4) : cp.dist;
-      const dist = wide + ((subject?.spec.width || 0) + 3.2 - wide) * blend;
+      if (entry) doorDistance = subject.spec.width + (entry.exiting ? 6.8 : 3.2);
+      const dist = wide + (doorDistance - wide) * blend;
       const pitch = cp.pitch + (.24 - cp.pitch) * blend;
       const focusX = P.pos.x + ((subject?.x ?? P.pos.x) - P.pos.x) * .35 * blend;
       const focusZ = P.pos.z + ((subject?.z ?? P.pos.z) - P.pos.z) * .35 * blend;

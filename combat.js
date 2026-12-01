@@ -8,6 +8,7 @@
     const unavailable = () => hp <= 0 || !!K.vehicles?.active || !!K.vehicles?.transition;
     let hp = maxHp, downTime = 0, swing = 0, swingHit = false, leftHand = false;
     let cooldown = 0, targetTime = 0, hurtTime = 0;
+    let landing = null;
     const SWING_TIME = .36, IMPACT = .14;
 
     function registerTarget(target) {
@@ -21,6 +22,7 @@
       hp = Math.max(0, hp - amount);
       hurtTime = .24;
       if (hp === 0) {
+        if (landing) finishLanding();
         downTime = 2.6;
         swing = 0;
         pedestrians.forEach(person => { person.anger = 0; person.windup = 0; });
@@ -28,8 +30,76 @@
       sendHealth();
       return true;
     }
+    function finishLanding() {
+      const mesh = P.mesh, rig = mesh.userData;
+      mesh.rotation.x = 0;
+      if (rig.legL && rig.legR) {
+        rig.legL.position.y = landing.legY;
+        rig.legR.position.y = landing.legY;
+        rig.legL.position.z = rig.legR.position.z = landing.legZ;
+        rig.legL.rotation.x = rig.legR.rotation.x = 0;
+      }
+      landing = null;
+    }
+
+    function exitDamage(kmh) {
+      const speed = Math.abs(kmh);
+      if (!Number.isFinite(speed) || speed <= 12) return 0;
+      if (speed >= 100) return maxHp;
+      return Math.max(1, Math.min(maxHp - 1, Math.round(maxHp * ((speed - 12) / 88) ** 2)));
+    }
+    function landFromVehicle(kmh, yaw = P.yaw) {
+      const damage = exitDamage(kmh);
+      if (!damage || unavailable() || landing) return 0;
+      const speed = Math.abs(kmh), impact = Math.min(1, (speed - 12) / 88);
+      takeDamage(damage);
+      if (!hp || speed >= 27) {
+        P.yaw = Number.isFinite(yaw) ? yaw : P.yaw;
+        swing = 0;
+        const leg = P.mesh.userData.legL;
+        landing = { time: 0, duration: hp ? .8 + impact * .72 : .32,
+          distance: hp ? .8 + impact * 1.75 : .55, legY: leg?.position.y ?? .36, legZ: leg?.position.z ?? 0 };
+      }
+      return damage;
+    }
+
+    function animateLanding(mesh, dt) {
+      const move = landing, old = move.time / move.duration;
+      move.time = Math.min(move.duration, move.time + dt);
+      const t = move.time / move.duration, smooth = t * t * (3 - 2 * t);
+      const step = move.distance * (t - old) * (2 - t - old);
+      const sx = Math.sin(P.yaw), sz = Math.cos(P.yaw);
+      const x = P.pos.x + sx * step, z = P.pos.z + sz * step;
+      if (!obstructed(x, z) && Math.abs(K.walkHeightAt(x, z) - P.pos.y) < .55) {
+        P.pos.set(x, K.walkHeightAt(x, z), z);
+      }
+      mesh.position.copy(P.pos);
+      if (!hp) {
+        mesh.rotation.set(0, P.yaw, 1.45 * smooth, "YXZ");
+        mesh.position.y += .22 * smooth;
+      } else {
+        // 발을 접고 어깨를 축으로 한 바퀴 구른다. 회전 중에도 가장 낮은 부위가 지면에 닿는다.
+        const angle = Math.PI * 2 * smooth, tuck = Math.sin(Math.PI * t);
+        const low = .45 * tuck, pivot = (1.75 + low) / 2, half = (1.75 - low) / 2;
+        const sin = Math.sin(angle), cos = Math.cos(angle);
+        mesh.rotation.set(angle, P.yaw, 0, "YXZ");
+        mesh.position.x -= sx * pivot * sin;
+        mesh.position.z -= sz * pivot * sin;
+        mesh.position.y += half * Math.abs(cos) + .30 * Math.abs(sin) - pivot * cos;
+        armPose(mesh, -1.72 * tuck, -1.95 * tuck);
+        const rig = mesh.userData;
+        if (rig.legL && rig.legR) {
+          rig.legL.position.y = rig.legR.position.y = move.legY + .55 * tuck;
+          rig.legL.position.z = rig.legR.position.z = move.legZ + .31 * tuck;
+          rig.legL.rotation.x = -1.38 * tuck;
+          rig.legR.rotation.x = -1.16 * tuck;
+        }
+      }
+      if (t === 1) finishLanding();
+    }
+
     function punch() {
-      if (unavailable() || cooldown > 0) return false;
+      if (unavailable() || landing || cooldown > 0) return false;
       leftHand = !leftHand;
       swing = SWING_TIME;
       swingHit = false;
@@ -259,8 +329,8 @@
       return true;
     }
 
-    K.combat = { punch, takeDamage, registerTarget, ejectDriver, pedestrians, maxHp,
-      get hp() { return hp; }, get down() { return hp === 0; }, get targets() { return Array.from(targets); } };
+    K.combat = { punch, takeDamage, exitDamage, landFromVehicle, registerTarget, ejectDriver, pedestrians, maxHp,
+      get hp() { return hp; }, get down() { return hp === 0; }, get recovering() { return hp > 0 && !!landing; }, get targets() { return Array.from(targets); } };
     K.onFrame(dt => {
       cooldown = Math.max(0, cooldown - dt);
       hurtTime = Math.max(0, hurtTime - dt);
@@ -277,7 +347,8 @@
         }
       }
       if (unavailable()) swing = 0;
-      if (!K.vehicles?.transition) {
+      if (landing) animateLanding(P.mesh, dt);
+      else if (!K.vehicles?.transition) {
         const mesh = P.mesh;
         if (swing) {
           swing = Math.max(0, swing - dt);

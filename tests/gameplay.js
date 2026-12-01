@@ -56,6 +56,10 @@ module.exports = async ({ browser, base }) => {
       const spawn = await read(() => __g.player.pos.toArray());
       assert.deepEqual(await read(() => [...new Set(__g.vehicles.fleet.map(v => v.type))].sort()),
         ["compact", "sedan", "shuttle", "suv"]);
+      const buses = await read(() => __g.vehicles.shuttles.map(bus => [bus.x, bus.z]));
+      assert.ok(buses.length >= 2, "multiple campus shuttles");
+      assert.deepEqual(await read(() => [...new Set(__g.vehicles.fleet.filter(v => v.mode === "traffic").map(v => v.type))].sort()),
+        ["compact", "sedan", "shuttle", "suv"], "all four vehicle types circulate");
       await step(4);
       assert.match(await page.locator("#hint").innerText(), /세단|Sedan/);
       await use();
@@ -90,8 +94,6 @@ module.exports = async ({ browser, base }) => {
         const yaw = await read(() => __g.player.yaw);
         await page.keyboard.down("d"); await step(5); await page.keyboard.up("d");
         assert.ok(await read(() => __g.player.yaw) < yaw, "steer right");
-        await use();
-        assert.equal(await read(() => !!__g.vehicles.active), true, "wait for the vehicle to stop before exiting");
         await page.keyboard.down("Space"); await step(20); await page.keyboard.up("Space");
       }
       const end = await read(() => __g.player.pos.toArray());
@@ -105,7 +107,35 @@ module.exports = async ({ browser, base }) => {
       assert.ok(emptyEntry.includes("enter") && !emptyEntry.includes("pull"), "climb into the empty car");
       assert.equal(await read(() => __g.vehicles.active.type), "sedan");
       assert.equal(await read(() => __g.combat.pedestrians.length), initialPeople + 1, "empty car has no second driver");
+      // Drive the same sedan along the straight part of Gwahak-ro. Only the
+      // starting pose is staged. Acceleration, jumping and damage use game input.
+      await read(() => {
+        const v = window.jumpCar = __g.vehicles.active;
+        v.x = 183; v.z = -665; v.yaw = Math.atan2(123.7, 31.9);
+        v.mesh.position.set(v.x, __g.walkHeightAt(v.x, v.z) + .035, v.z);
+        v.mesh.rotation.y = v.yaw;
+      });
+      await page.keyboard.down("w");
+      await step(mobile ? 79 : 158);
+      await page.keyboard.up("w");
+      const speed = await read(() => Math.round(jumpCar.speed * 3.6));
+      assert.equal(speed, mobile ? 50 : 100);
+      const beforeJump = await read(() => [jumpCar.x, jumpCar.z]);
       await use(); await step(4);
+      assert.equal(await read(() => __g.vehicles.transition?.phase), "exit-open");
+      assert.ok(await read(() => Math.abs(jumpCar.hinge.rotation.y) > .1));
+      await use(); // Repeated input during the jump must not restart it.
+      await step(10);
+      assert.ok(await read(() => __g.vehicles.transition?.phase === "leap" && __g.player.mesh.visible));
+      await step(18);
+      assert.equal(await read(() => __g.vehicles.active), null);
+      assert.equal(await read(() => __g.combat.hp), mobile ? 81 : 0);
+      assert.ok(await read(() => jumpCar.speed > 0 && !jumpCar.occupant.visible), "empty car coasts");
+      const afterJump = await read(() => [jumpCar.x, jumpCar.z]);
+      assert.ok(Math.hypot(afterJump[0] - beforeJump[0], afterJump[1] - beforeJump[1]) > 4);
+      await step(360);
+      assert.equal(await read(() => jumpCar.mode), "parked", "abandoned car comes to rest");
+      assert.ok(await read(() => !__g.combat.down && !__g.combat.recovering));
 
       await read(() => { window.person = __g.combat.pedestrians.find(p => !p.driver); faceActor(person); });
       if (!mobile) {
@@ -145,6 +175,8 @@ module.exports = async ({ browser, base }) => {
       assert.ok(await read(() => __g.combat.hp === __g.combat.maxHp && !__g.combat.down));
       const revived = await read(() => __g.player.pos.toArray());
       assert.ok(Math.hypot(revived[0] - spawn[0], revived[2] - spawn[2]) < 3, "respawn at main building");
+      const later = await read(() => __g.vehicles.shuttles.map(bus => [bus.x, bus.z]));
+      assert.ok(later.every(([x, z], i) => Math.hypot(x - buses[i][0], z - buses[i][1]) > 5), "each shuttle leaves its starting point");
       assert.deepEqual(errors, []);
       console.log(mobile ? "Phone" : "Desktop", "combat, flock, HP, driving, braking, exiting and respawn passed");
     } finally { await page.close(); }

@@ -7,26 +7,33 @@
   const towards = (a, b, step) => a + clamp(b - a, -step, step);
   const specs = {
     compact: { name: ["경차", "Hatchback"], width: 1.60, length: 3.60, height: 1.55, paint: "#df7440", max: 19, accel: 4.8 },
-    sedan:   { name: ["세단", "Sedan"], width: 1.78, length: 4.63, height: 1.46, paint: "#4486ab", max: 24, accel: 5.3 },
+    sedan:   { name: ["세단", "Sedan"], width: 1.78, length: 4.63, height: 1.46, paint: "#4486ab", max: 32, accel: 5.3 },
     suv:     { name: ["SUV", "SUV"], width: 1.92, length: 4.72, height: 1.83, paint: "#84996f", max: 21, accel: 4.4 },
     shuttle: { name: ["순환 셔틀", "Campus shuttle"], width: 2.45, length: 9.50, height: 3.15, paint: "#17629e", max: 15, accel: 2.8 }
   };
 
   // Route junctions include interior nodes of longer OSM ways. Join full road
   // polylines between them so vehicles follow the same curves as the asphalt.
-  function makeRoute(roads) {
-    const junctions = [[-117.7,-81],[110.4,230.8],[136.9,284.3],[150.3,310.9],
+  const eastLoop = [[-117.7,-81],[110.4,230.8],[136.9,284.3],[150.3,310.9],
       [218.8,425.1],[227.7,419.3],[408.4,343.8],[336.6,101],[197.3,-35.9],
       [194.4,-78.4],[25.9,-179.6],[-108.5,-92.5],[-117.7,-81]];
-    const streets = roads.filter(r => r.t === "unclassified");
-    const center = [];
+  const westLoop = [[-20.3,14.1],[-117.7,-81],[-156.4,-110.7],[-345.5,-196.6],[-507.2,-162.3],
+    [-230,571.7],[-203.5,621.3],[-149,700.1],[-140.5,713.3],[-25.5,618.8],[218.8,425.1],
+    [227.7,419.3],[150.3,310.9],[136.9,284.3],[110.4,230.8],[-20.3,14.1]];
+  const forecourtLoop = [[-20.3,14.1],[-7.6,6.4],[65.1,-41.8],[46.6,-48.6],[26.5,-16.2],
+    [-7.6,6.4],[-20.3,14.1],[-61.8,-31.8],[-82.4,-8.6],[-53.7,34],[-27.4,17.5],[-20.3,14.1]];
+  function makeRoute(id,roads,junctions) {
+    const streets = roads.filter(r => r.t === "unclassified" || r.t === "service");
+    const center = [], insets = [];
     for (let i = 1; i < junctions.length; i++) {
       const [a,b] = junctions.slice(i - 1,i + 1);
       const matches = (point, node) => point[0] === node[0] && point[1] === node[1];
       const street = streets.find(r => r.p.some(p => matches(p,a)) && r.p.some(p => matches(p,b)));
       if (!street) throw new Error("Campus vehicle route is disconnected at " + a);
       const from = street.p.findIndex(p => matches(p,a)), to = street.p.findIndex(p => matches(p,b));
-      for (let j = from; j !== to; j += Math.sign(to - from)) center.push(street.p[j]);
+      for (let j = from; j !== to; j += Math.sign(to - from)) {
+        center.push(street.p[j]); insets.push(street.t === "service" ? 1.12 : 1.55);
+      }
     }
     const count = center.length;
     const unit = (a,b) => {
@@ -36,7 +43,10 @@
     const lane = center.map((p,i) => {
       const incoming = unit(center[(i+count-1)%count],p), outgoing = unit(p,center[(i+1)%count]);
       const nx = -incoming[1]-outgoing[1], nz = incoming[0]+outgoing[0];
-      const scale = 1.55 / Math.max(1.2,Math.hypot(nx,nz));
+      // The two carriageways fan apart at the pond junction. Long buses need
+      // to track their marked outer lanes through this bend.
+      const pondLane = .9*clamp(1-Math.hypot(p[0]-150.3,p[1]-310.9)/50,0,1);
+      const scale = (insets[i]+pondLane) / Math.max(1.2,Math.hypot(nx,nz));
       return [p[0]+nx*scale,p[1]+nz*scale];
     });
     const points = [];
@@ -73,7 +83,7 @@
       }
       return bestS;
     }
-    return { length, at, nearest };
+    return { id, length, at, nearest };
   }
 
   // Batch the bodywork, wheels, seats, trim and pillars into one static mesh per
@@ -267,20 +277,24 @@
 
   K.onBuilt(() => {
     const P = K.player, T = K.T;
-    const route = makeRoute(K.D.r);
-    const stops = ["한국과학기술원 본관","한국과학기술원 오리연못"].map(name => {
-      // The map has separate POIs for each side of the street. Pick the one
-      // nearest our southbound lane, including along the curved pond approach.
-      const candidates = K.D.poi.filter(p => p.t === "bus_stop" && p.n === name).map(p => {
-        const s = route.nearest(...p.c), point = route.at(s);
-        return { name:p.n, x:p.c[0], z:p.c[1], s, gap:Math.hypot(point.x-p.c[0],point.z-p.c[1]) };
-      });
-      return candidates.sort((a,b) => a.gap-b.gap)[0];
-    }).filter(Boolean);
+    const east = makeRoute("east",K.D.r,eastLoop);
+    const west = makeRoute("west",K.D.r,westLoop);
+    const forecourt = makeRoute("forecourt",K.D.r,forecourtLoop);
+    // Each direction of travel uses the mapped stop on its own side of the road.
+    function busStops(route) {
+      return ["한국과학기술원 본관","한국과학기술원 오리연못"].map(name => {
+        const candidates = K.D.poi.filter(p => p.t === "bus_stop" && p.n === name).map(p => {
+          const s=route.nearest(...p.c), point=route.at(s);
+          return {name:p.n,x:p.c[0],z:p.c[1],s,gap:Math.hypot(point.x-p.c[0],point.z-p.c[1])};
+        });
+        return candidates.sort((a,b) => a.gap-b.gap)[0];
+      }).filter(Boolean);
+    }
+    east.stops=busStops(east); west.stops=busStops(west);
+    const stops=east.stops;
     const fleet = [], models = new Map();
     const driverJacket = new T.MeshLambertMaterial({color:"#1a5fb4"});
-    const startingStop = stops[0]?.s ?? 0;
-    function routePose(s, length) {
+    function routePose(route,s,length) {
       const center = route.at(s);
       const front = route.at(s + length*.36), back = route.at(s - length*.36);
       return { ...center, yaw:Math.atan2(front.x-back.x,front.z-back.z) };
@@ -290,22 +304,32 @@
       v.mesh.position.set(v.x,y+.035,v.z);
       v.mesh.rotation.y = v.yaw;
     }
-    function spawn(type,s,parked) {
+    function spawn(type,route,s,parked) {
       const spec = specs[type];
       if (!models.has(type)) models.set(type,makeModel(T,type,spec));
       const mesh = models.get(type).clone();
       const v = { type, name:L(...spec.name), spec, mesh, hinge:mesh.getObjectByName("boarding-door"), occupant:mesh.getObjectByName("driver"), driver:true, speed:0, s,
-        mode:parked ? "parked" : "traffic", wait:0, nextStop:0, ...routePose(s,spec.length) };
+        mode:parked ? "parked" : "traffic", route, wait:0, nextStop:0,
+        ...routePose(route,s,spec.length) };
       if (parked) Object.assign(v,parked);
       K.scene.add(mesh); place(v); fleet.push(v); return v;
     }
-    // The forecourt access road has a waiting sedan beside the initial spawn.
-    spawn("sedan",0,{x:27.2,z:-19.9,yaw:2.96});
-    const shuttle = spawn("shuttle",startingStop);
-    shuttle.wait = 7; shuttle.nextStop = stops.length > 1 ? 1 : 0;
-    spawn("compact",startingStop + 70);
-    spawn("suv",startingStop + route.length*.44);
-    spawn("sedan",startingStop + route.length*.74);
+    // A waiting car occupies the shoulder of the forecourt, leaving its lane clear.
+    spawn("sedan",forecourt,0,{x:28.75,z:-20.75,yaw:Math.PI});
+    const shuttle=spawn("shuttle",east,stops[0].s);
+    shuttle.wait=5; shuttle.nextStop=1;
+    const westBus=spawn("shuttle",west,(west.stops[0].s-53+west.length)%west.length);
+    const shuttles=[shuttle,westBus];
+    for (const [type,offset] of [["compact",105],["suv",-40],["sedan",east.length*.54]]) {
+      spawn(type,east,(stops[0].s+offset+east.length)%east.length);
+    }
+    for (const [type,offset] of [["sedan",75],["suv",-150],["compact",west.length*.52]]) {
+      spawn(type,west,(west.stops[0].s+offset+west.length)%west.length);
+    }
+    const driveway=forecourt.nearest(19,-11);
+    for (const [type,offset] of [["compact",-7],["sedan",forecourt.length*.39],["compact",forecourt.length*.72]]) {
+      spawn(type,forecourt,(driveway+offset+forecourt.length)%forecourt.length);
+    }
 
     function local(x,z,yaw,side,along) {
       return {x:x+Math.cos(yaw)*side+Math.sin(yaw)*along,z:z-Math.sin(yaw)*side+Math.cos(yaw)*along};
@@ -337,6 +361,7 @@
       return Math.abs(K.walkHeightAt(x,z)-v.mesh.position.y) < .67;
     }
     let active = null, transition = null;
+    const coasting = new Set();
     const ease = t => t*t*(3-2*t);
     const mix = (a,b,t) => a+(b-a)*t;
     const face = (a,b,t) => a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*t;
@@ -374,7 +399,11 @@
     }
     function prompt() {
       if (transition) return null;
-      if (active) return Math.abs(active.speed)>1.1 ? L("감속 후 하차","Slow down to exit") : L("하차","Exit vehicle");
+      if (active) {
+        if (!active.speed) return L("하차","Exit vehicle");
+        const damage=K.combat.exitDamage(Math.round(Math.abs(active.speed)*3.6));
+        return L("뛰어내리기","Jump out") + (damage ? " (−"+damage+" HP)" : "");
+      }
       const v=nearest();
       if (!v) return null;
       return v.driver ? L(v.name+" 빼앗기","Take "+v.name) : L(v.name+" 운전","Drive "+v.name);
@@ -443,6 +472,7 @@
       const contact=local(v.x,v.z,v.yaw,bus ? -.04 : side*(v.spec.width/2+.10),bus ? seat.z : handle+.29);
       transition={vehicle:v,side,path,stance,retreat,drop,contact,seatPos,seatHead:v.mesh.position.y+seat.y,
         bus,occupied:v.driver,phase:"approach",elapsed:0,duration:Math.max(.12,path.length/3.5),initialYaw:P.yaw};
+      coasting.delete(v);
       v.mode="boarding"; v.speed=0; P.speed=0;
     }
     function showPose(p,y,yaw,lean,arms,knee,stride=0) {
@@ -462,7 +492,7 @@
       }
     }
     function animateEntry(dt) {
-      if (!transition) return;
+      if (!transition || transition.exiting) return;
       const t=transition, v=t.vehicle, inside=v.yaw-t.side*Math.PI/2;
       const between=(a,b,f) => ({x:mix(a.x,b.x,f),z:mix(a.z,b.z,f)});
       const ground=p => K.walkHeightAt(p.x,p.z);
@@ -548,9 +578,9 @@
       }
     }
     function interact() {
-      if (transition) return true;
+      if (transition || K.combat.recovering) return true;
       if (active) {
-        if (Math.abs(active.speed)>1.1) { K.toast?.(L("멈춘 뒤 하차하세요.","Stop to get out.")); return true; }
+        if (active.speed) { beginJump(active); return true; }
         const p=landing(active);
         if (!p) { K.toast?.(L("문을 열 공간이 필요합니다.","Leave room to open a door.")); return true; }
         active.occupant.visible=false; active.mode="parked"; active.speed=0; active=null;
@@ -559,6 +589,89 @@
       const v=nearest();
       if (!v) return false;
       beginEntry(v); return true;
+    }
+    // The passenger keeps some forward momentum after letting go of the door.
+    // Store the takeoff frame so the character is independent of the rolling car.
+    function jumpPoint(t, u) {
+      const v=t.vehicle, seat=v.mesh.userData.seat;
+      const across=ease(Math.min(1,u/.84));
+      const side=mix(seat.x,t.side*(v.spec.width/2+1.55),across);
+      const along=mix(seat.z,v.mesh.userData.handleZ+.1,across) + t.travel*(u-.34*u*u);
+      return local(t.x,t.z,t.yaw,side,along);
+    }
+    function planJump(t) {
+      const v=t.vehicle;
+      t.x=v.x; t.z=v.z; t.yaw=v.yaw; t.floorY=v.mesh.position.y-.035;
+      t.flight=.50+Math.min(.16,Math.abs(v.speed)*.006);
+      const travel=v.speed*t.flight;
+      // Sweep the arc at sub-metre intervals. Shorten the forward drift if a
+      // wall, parked vehicle, bridge edge or water lies beside the roadway.
+      for (const fraction of [1,.5,0]) {
+        t.travel=travel*fraction;
+        const steps=Math.ceil((Math.abs(t.travel)+v.spec.width+2)/.35);
+        let previousY=t.floorY, valid=true;
+        for (let i=1;i<=steps;i++) {
+          const p=jumpPoint(t,i/steps), y=K.walkHeightAt(p.x,p.z);
+          if (P.blocked(p.x,p.z) || Math.abs(y-previousY)>.7 ||
+              fleet.some(other=>other!==v && contains(other,p.x,p.z,.32))) { valid=false; break; }
+          previousY=y;
+        }
+        if (valid) return true;
+      }
+      return false;
+    }
+    function beginJump(v) {
+      const t={exiting:true,phase:"exit-open",vehicle:v,side:v.mesh.userData.doorSide,
+        kmh:Math.round(Math.abs(v.speed)*3.6),heading:v.yaw+(v.speed<0 ? Math.PI : 0),elapsed:0};
+      if (!canOpen(v,t.side) || !planJump(t)) {
+        K.toast?.(L("차문 옆에 공간이 필요합니다.","Leave room beside the door."));
+        return;
+      }
+      transition=t; active=null; v.mode="coasting"; coasting.add(v);
+    }
+    function animateJump(t,dt) {
+      const v=t.vehicle;
+      t.elapsed+=dt;
+      if (t.phase==="exit-open") {
+        const u=Math.min(1,t.elapsed/.22);
+        v.hinge.rotation.y=-t.side*1.19*ease(u);
+        syncPlayer(v);
+        if (u<1) return;
+        if (!planJump(t)) {
+          // Traffic can close the gap while the door is opening.
+          coasting.delete(v); v.hinge.rotation.y=0; v.mode="player";
+          active=v; transition=null;
+          K.toast?.(L("차문 옆이 막혔습니다.","The exit is blocked."));
+          return;
+        }
+        v.occupant.visible=false; t.phase="leap"; t.elapsed=0;
+      }
+      const u=Math.min(1,t.elapsed/t.flight), p=jumpPoint(t,u), ground=K.walkHeightAt(p.x,p.z);
+      const seatY=t.floorY+.035+v.mesh.userData.seat.y-1.47;
+      const jumpHeight=.43*Math.min(1,t.kmh/12)+.003*Math.min(t.kmh,100);
+      const lift=4*u*(1-u)*jumpHeight;
+      const crouch=1-ease(u);
+      showPose(p,mix(seatY,ground,u)+lift,face(t.yaw,t.heading,u),.35*Math.sin(Math.PI*u),
+        .40+.9*Math.sin(Math.PI*u),1.2*crouch);
+      P.mesh.rotation.z=-t.side*.46*Math.sin(Math.PI*u);
+      v.hinge.rotation.y=-t.side*1.19*(1-ease(clamp((u-.55)/.45,0,1)));
+      if (u===1) {
+        P.speed=0; transition=null;
+        if (!v.speed) v.mode="parked";
+        K.combat.landFromVehicle(t.kmh,t.heading);
+      }
+    }
+    function update(dt) {
+      for (const v of coasting) {
+        v.speed=towards(v.speed,0,dt*(2.9+.055*Math.abs(v.speed)));
+        moveVehicle(v,dt,0);
+        if (!v.speed) {
+          coasting.delete(v);
+          if (transition?.vehicle!==v) v.mode="parked";
+        }
+      }
+      if (transition?.exiting) animateJump(transition,dt);
+      else if (transition) animateEntry(dt);
     }
     function drive(dt,steer,throttle,brake) {
       const v=active;
@@ -570,6 +683,10 @@
         v.speed += throttle*(opposing ? 10 : v.spec.accel)*dt;
         v.speed = clamp(v.speed,-5.5,v.spec.max);
       } else v.speed = towards(v.speed,0,(1.4+.035*Math.abs(v.speed))*dt);
+      moveVehicle(v,dt,steer);
+      syncPlayer(v);
+    }
+    function moveVehicle(v,dt,steer) {
       // Bicycle steering with a bounded turn rate and small swept steps. At
       // walking speed it pivots gradually, and reversing inverts the turn.
       const distance=v.speed*dt, steps=Math.max(1,Math.ceil(Math.abs(distance)/.44));
@@ -581,7 +698,6 @@
         if (!clear(v,x,z,yaw)) { v.speed=0; break; }
         v.x=x; v.z=z; v.yaw=yaw; place(v);
       }
-      syncPlayer(v);
     }
     function openDoor() {
       const v=transition?.vehicle;
@@ -592,33 +708,156 @@
       const leaf=openDoor();
       return !!leaf && contains(leaf,x,z,padding);
     }
-    K.vehicles={ fleet, shuttle, stops, get active() { return active; }, get transition() { return transition; },
-      prompt, interact, animateEntry, drive, occupiedAt };
+    K.vehicles={ fleet, shuttle, shuttles, stops, get active() { return active; }, get transition() { return transition; },
+      prompt, interact, animateEntry, drive, occupiedAt, update };
+    // If an abandoned car occupies a lane, move out and rejoin gradually.
+    // A manoeuvre is checked against the mapped carriageway before it starts.
+    function passPoint(route,s,pass) {
+      const p=route.at(s);
+      if (!pass) return p;
+      const d=(s-pass.start+route.length)%route.length;
+      if (d>pass.end) return p;
+      const f=ease(clamp(Math.min(d/pass.ramp,(pass.end-d)/pass.ramp),0,1));
+      const before=route.at(s-.5), after=route.at(s+.5);
+      const yaw=Math.atan2(after.x-before.x,after.z-before.z);
+      return local(p.x,p.z,yaw,pass.offset*f,0);
+    }
+    function trafficPose(v,s,pass=v.pass) {
+      if (!pass) return routePose(v.route,s,v.spec.length);
+      const c=passPoint(v.route,s,pass);
+      const a=passPoint(v.route,s+v.spec.length*.36,pass);
+      const b=passPoint(v.route,s-v.spec.length*.36,pass);
+      return {...c,yaw:Math.atan2(a.x-b.x,a.z-b.z)};
+    }
+    const carriageways=new Set(["unclassified","tertiary","residential","service"]);
+    function planPass(v,other) {
+      let first=Infinity,last=0;
+      for (let d=1; d<=39; d++) {
+        const p=routePose(v.route,v.s+d,v.spec.length);
+        if (!intersects(v,p.x,p.z,p.yaw,other)) continue;
+        first=Math.min(first,d); last=d;
+      }
+      if (first>20) return null;
+      // A car can be abandoned immediately in front of an approaching driver.
+      // Leave space to steer around it, backing up only into a clear lane.
+      if (first<6) {
+        v.backFor=7-first;
+        return null;
+      }
+      const p=routePose(v.route,v.s+(first+last)/2,v.spec.length);
+      const angle=p.yaw-other.yaw;
+      const margin=(v.spec.width+other.spec.width*Math.abs(Math.cos(angle))+other.spec.length*Math.abs(Math.sin(angle)))/2+.52;
+      const side=(other.x-p.x)*Math.cos(p.yaw)-(other.z-p.z)*Math.sin(p.yaw);
+      const ramp=Math.min(first-1,8);
+      const pass={start:v.s,ramp,end:last+2+ramp,offset:side+margin,pending:true};
+      for (let d=0; d<=pass.end; d+=1.3) {
+        const next=trafficPose(v,v.s+d,pass);
+        if (intersects(v,next.x,next.z,next.yaw,other)) return null;
+        for (const edge of [-.44,.44]) {
+          const q=local(next.x,next.z,next.yaw,v.spec.width*edge,0);
+          if (P.blocked(q.x,q.z) || !carriageways.has(K.roadAt(q.x,q.z)?.type)) return null;
+        }
+      }
+      return pass;
+    }
+    function oncoming(v) {
+      const sin=Math.sin(v.yaw),cos=Math.cos(v.yaw);
+      return fleet.some(o => {
+        if (o===v || o.mode!=="traffic" || Math.cos(o.yaw-v.yaw)>-.45) return false;
+        const dx=o.x-v.x,dz=o.z-v.z, ahead=dx*sin+dz*cos;
+        return ahead>-4 && ahead<v.pass.end+Math.max(18,o.speed*4) && Math.abs(dx*cos-dz*sin)<6;
+      });
+    }
+    function displayTraffic(v) {
+      const pos=v.mesh.position, dx=P.pos.x-v.x, dz=P.pos.z-v.z;
+      const range=K.mobile || K.tier==="low" ? 340 : 530;
+      v.mesh.visible=dx*dx+dz*dz<range*range;
+      // Terrain/road lookup dominates the pose update. Keep horizontal motion
+      // smooth every frame and resample height when crossing a metre of road.
+      if (!v.elevationAt || Math.hypot(v.x-v.elevationAt.x,v.z-v.elevationAt.z)>.85) {
+        pos.y=K.walkHeightAt(v.x,v.z)+.035; v.elevationAt={x:v.x,z:v.z};
+      }
+      pos.x=v.x; pos.z=v.z; v.mesh.rotation.y=v.yaw;
+    }
+    function makeRoom(v,dt) {
+      const d=Math.min(v.backFor,dt*1.5), s=(v.s-d+v.route.length)%v.route.length;
+      const p=trafficPose(v,s);
+      const noRoom=fleet.some(o => o!==v && intersects(v,p.x,p.z,p.yaw,o)) ||
+        (!active && contains({...v,...p},P.pos.x,P.pos.z,.45));
+      if (noRoom) { v.backFor=0; v.checkIn=1; return; }
+      v.s=s; Object.assign(v,p); v.backFor-=d;
+      displayTraffic(v);
+    }
+    function checkParked(v,dt) {
+      if (v.backFor>0) { makeRoom(v,dt); return true; }
+      if (v.pass) {
+        if ((v.s-v.pass.start+v.route.length)%v.route.length>v.pass.end) v.pass=null;
+      } else {
+        v.checkIn=Math.max(0,(v.checkIn||0)-dt);
+        if (v.checkIn>0) return false;
+        v.checkIn=.48;
+        for (const other of fleet) {
+          if (other.mode!=="parked" && !(other.mode==="player" && Math.abs(other.speed)<.3)) continue;
+          if (Math.hypot(other.x-v.x,other.z-v.z)>34) continue;
+          v.pass=planPass(v,other);
+          if (v.pass) break;
+        }
+      }
+      if (!v.pass?.pending) return false;
+      if (oncoming(v)) return true;
+      v.pass.pending=false;
+      return false;
+    }
+
+    // Reserve the crossing before entering. Turning across the opposing lane
+    // must not strand a bus and a turning car nose to nose in the intersection.
+    const crossings=[[-117.7,-81],[-61.8,-31.8],[-20.3,14.1],[26.5,-16.2],[222,422],[150.3,310.9]].map(([x,z])=>({x,z,owner:null}));
+    function yieldAtCrossing(v,next) {
+      for (const cross of crossings) {
+        const range=8+v.spec.length/2, current=Math.hypot(v.x-cross.x,v.z-cross.z);
+        const after=Math.hypot(next.x-cross.x,next.z-cross.z);
+        if (after>=range || after>=current) continue;
+        if (cross.owner && cross.owner!==v) return true;
+        cross.owner=v;
+      }
+      return false;
+    }
     K.onFrame(dt => {
       const leaf=openDoor();
+      for (const cross of crossings) {
+        const o=cross.owner;
+        if (!o) continue;
+        cross.idle=o.speed<.1 ? (cross.idle||0)+dt : 0;
+        if (o.mode!=="traffic" || cross.idle>1.8 || Math.hypot(o.x-cross.x,o.z-cross.z)>9+o.spec.length/2) {
+          cross.owner=null; cross.idle=0;
+        }
+      }
       for (const v of fleet) {
-        if (v.mode !== "traffic") continue;
-        if (v.wait > 0) { v.wait -= dt; continue; }
-        const isBus=v===shuttle;
-        const stop = isBus && stops[v.nextStop];
+        if (v.mode !== "traffic") { v.mesh.visible=true; continue; }
+        // A stationary bus still needs to reappear when the player approaches.
+        if (!v.speed) displayTraffic(v);
+        if (v.wait > 0) { v.wait = Math.max(0,v.wait-dt); continue; }
+        if (checkParked(v,dt)) { v.speed=0; continue; }
+        const route=v.route, isBus=v.type==="shuttle";
+        const stop = isBus && route.stops[v.nextStop];
         const remaining=stop ? (stop.s-v.s+route.length)%route.length : Infinity;
-        const cruise=isBus ? 8 : 9;
+        const cruise=isBus ? 8 : route===forecourt ? 5 : 9;
         const target=Math.min(cruise,Math.sqrt(2*2.8*remaining));
         const speed=towards(v.speed,target,dt*(target<v.speed ? 3.2 : v.spec.accel));
         const gap=v.spec.length*.5+1.8+speed*.8;
-        const ahead=route.at(v.s+gap);
-        const occupied=fleet.some(o => o!==v && contains(o,ahead.x,ahead.z,.65));
+        const ahead=passPoint(route,v.s+gap,v.pass);
+        const occupied=fleet.some(o => o!==v && contains(o,ahead.x,ahead.z,o.mode==="traffic" ? .36 : .12));
         const onFoot=!active && Math.hypot(P.pos.x-ahead.x,P.pos.z-ahead.z)<1.55;
         const advance=Math.min(speed*dt,remaining);
-        const s=(v.s+advance)%route.length, next=routePose(s,v.spec.length);
+        const s=(v.s+advance)%route.length, next=trafficPose(v,s);
         const playerInPath=!active && contains({...v,...next},P.pos.x,P.pos.z,.4);
         const doorInPath=leaf && intersects(v,next.x,next.z,next.yaw,leaf);
-        if (occupied || onFoot || playerInPath || doorInPath || fleet.some(o => o!==v && intersects(v,next.x,next.z,next.yaw,o))) {
+        if (occupied || onFoot || playerInPath || doorInPath || fleet.some(o => o!==v && intersects(v,next.x,next.z,next.yaw,o)) || yieldAtCrossing(v,next)) {
           v.speed=0; continue;
         }
-        v.speed=speed; v.s=s; Object.assign(v,next); place(v);
+        v.speed=speed; v.s=s; Object.assign(v,next); displayTraffic(v);
         if (stop && remaining-advance < .08) {
-          v.speed=0; v.s=stop.s; v.wait=5.5; v.nextStop=(v.nextStop+1)%stops.length;
+          v.speed=0; v.s=stop.s; v.wait=5.5; v.nextStop=(v.nextStop+1)%route.stops.length;
         }
       }
     });

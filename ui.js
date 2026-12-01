@@ -44,13 +44,13 @@
     const controls = touch ? [
       [L("이동", "Move"), L("왼쪽 막대. 시점은 화면을 끌어 조절", "Use the left stick. Drag the view to look around")],
       [L("공격", "Punch"), L("상대를 바라보고 주먹 버튼", "Face a target and tap Punch")],
-      [L("상호작용", "Interact"), L("차 옆에서 E로 탈취, 정차 후 E로 하차. 건물 옆에서 E로 건물 카드 열기", "Tap E by a vehicle to take it, or when stopped to exit. Tap E by a building to open its card")],
+      [L("상호작용", "Interact"), L("차 옆에서 E로 탈취, 타고 있을 때 E로 하차. 주행 중에는 뛰어내리며 속도에 따라 HP가 줄어듭니다. 건물 옆에서는 건물 카드 열기", "Tap E to take a vehicle or get out. Jumping from a moving vehicle costs HP based on speed. Tap E by a building to open its card")],
       [L("운전", "Drive"), L("막대를 앞뒤로 밀어 가속하거나 후진하고 좌우로 조향. 제동 버튼을 길게 눌러 정지", "Use the stick to accelerate, reverse and steer. Hold Brake to stop")]
     ] : [
       [L("이동", "Move"), L("WASD 또는 방향키. Shift를 누르면 달리기", "WASD or arrows. Hold Shift to run")],
       [L("시점", "Camera"), L("마우스 끌기로 회전, 휠로 확대", "Drag to look around, scroll to zoom")],
       [L("공격", "Punch"), L("상대를 바라보고 F 또는 왼쪽 클릭", "Face a target and press F or left-click")],
-      ["E", L("차 옆에서 탈취, 정차 후 하차. 건물 옆에서 건물 카드 열기", "Take a nearby vehicle, exit when stopped, or open a nearby building card")],
+      ["E", L("차 옆에서 탈취, 탑승 중 하차. 달리는 차에서 뛰면 속도에 따라 HP가 줄어듭니다. 건물 옆에서는 건물 카드 열기", "Take a vehicle or get out. Jumping at speed costs HP. Open a building card when on foot near a building")],
       [L("운전", "Drive"), L("W/S로 가속과 후진, A/D로 조향. 스페이스로 제동", "W/S to accelerate or reverse, A/D to steer. Space to brake")]
     ];
     $("card").innerHTML = `<h2>${esc(L("조작법", "Controls"))}</h2><div class="sub">KAIST RPG</div>` +
@@ -95,8 +95,13 @@
     const k = W / 2 / R, ms = mini.s;
     g.drawImage(mini.c, (mini.X0 - P.pos.x) * k, (mini.Z0 - P.pos.z) * k, 1024 / ms * k, 1024 / ms * k);
     for (const B of K.buildingsNear(P.pos.x, P.pos.z, R)) if (S.seen[K.rpg.key(B)]) { g.fillStyle = "#1a73e8"; g.fillRect((B.c[0] - P.pos.x) * k - 2, (B.c[1] - P.pos.z) * k - 2, 4, 4); }
-    const bus = K.vehicles.shuttle;
-    if (bus) {
+    g.fillStyle = "#485669";
+    for (const car of K.vehicles.fleet) {
+      if (car.mode !== "traffic" || car.type === "shuttle" || Math.hypot(car.x - P.pos.x, car.z - P.pos.z) > R) continue;
+      g.save(); g.translate((car.x - P.pos.x) * k, (car.z - P.pos.z) * k);
+      g.rotate(-car.yaw); g.fillRect(-1.5, -2.5, 3, 5); g.restore();
+    }
+    for (const bus of K.vehicles.shuttles) {
       g.save(); g.translate((bus.x - P.pos.x) * k, (bus.z - P.pos.z) * k);
       g.rotate(-P.cam.yaw); g.fillStyle = "#004191"; g.fillRect(-5, -6, 10, 12);
       g.fillStyle = "#fff"; g.fillRect(-3, -4, 6, 4); g.fillRect(-3, 3, 2, 1); g.fillRect(1, 3, 2, 1);
@@ -143,7 +148,7 @@
     K.on("quest", q => toast(L(`퀘스트 완료: ${q.t}  +${q.xp} XP`, `Quest complete: ${q.t}  +${q.xp} XP`), true));
     K.on("act", () => {
       if (!$("card").hidden) return closeCard();
-      if (K.combat.down || K.vehicles.interact()) return;
+      if (K.combat.down || K.combat.recovering || K.vehicles.interact()) return;
       if (near) openCard(near, K.rpg.visit(near));
     });
     K.on("close", closeCard);
@@ -169,7 +174,7 @@
           if (driving) msg += "  |  " + Math.round(Math.abs(P.speed) * 3.6) + " km/h";
           if (h.textContent !== msg) h.textContent = msg;
         }
-        h.hidden = !msg || !!K.vehicles.transition || K.combat.down || !$("card").hidden;
+        h.hidden = !msg || !!K.vehicles.transition || K.combat.down || K.combat.recovering || !$("card").hidden;
       }
       drawMini();
     });
