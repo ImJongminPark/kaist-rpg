@@ -163,11 +163,62 @@
     function lowerPanel(x,width,z1,z2,color) {
       box(x,(floorY+belt)/2,(z1+z2)/2,width,belt-floorY,z2-z1,color);
     }
-    box(0,bottom+.08,0,w,.16,l,bus ? paint : trim);
+    // Two pairs of linked panels fold from their centre seam into the front stepwell.
+    // Both outer pivots are fixed to the jambs; the centre tips track the side of the bus.
+    function foldingEntrance(parent,panelX) {
+      const span=doorLength/4, top=roofY-.045, low=.32, bottomRail=.63;
+      for (const direction of [1,-1]) {
+        const rearLeaf=direction===1, end=rearLeaf ? "rear" : "front";
+        const jambZ=rearLeaf ? doorRear : doorFront;
+        const jamb=new T.Group(), fold=new T.Group();
+        jamb.name="door-"+end+"-jamb"; fold.name="door-"+end+"-fold";
+        jamb.position.set(panelX-parent.position.x,0,jambZ-parent.position.z);
+        jamb.userData.openYaw=direction*81*Math.PI/180;
+        fold.position.z=direction*span;
+        parent.add(jamb); jamb.add(fold);
+        for (const [i,leaf] of [jamb,fold].entries()) {
+          const z=jambZ+direction*i*span, next=z+direction*span, mid=(z+next)/2;
+          batch=buffers();
+          // Inset rails keep adjacent frames and the folded glass from intersecting.
+          const edge=.0125, frame=.025, depth=.044, crossbar=1.33;
+          box(panelX,(low+bottomRail)/2,mid,depth,bottomRail-low,span-.006,"#293943");
+          box(panelX,top-.027,mid,depth,.054,span-.006,trim);
+          for (const stile of [z+direction*edge,next-direction*edge])
+            box(panelX,(low+top)/2,stile,depth,top-low,frame,trim);
+          box(panelX,crossbar,mid,depth,.044,span-.012,trim);
+          for (const [y0,y1] of [[bottomRail,crossbar-.022],[crossbar+.022,top-.054]]) {
+            const z0=z+direction*frame, z1=next-direction*frame;
+            pane([panelX,y0,z0],[panelX,y0,z1],[panelX,y1,z1],[panelX,y1,z0]);
+          }
+          if (i===1) box(panelX,(low+top)/2,next-direction*.008,.050,top-low,.012,"#141b21");
+          finish(batch,leaf,panelX,z);
+        }
+        batch=body;
+      }
+      // Fixed jambs and the header are distinct from the linked glass panels.
+      for (const z of [doorRear-.022,doorFront+.022]) {
+        box(panelX,(low+roofY)/2,z,.075,roofY-low,.044,trim);
+      }
+      box(panelX,roofY-.018,(doorRear+doorFront)/2,.09,.05,doorLength+.085,trim);
+      box(panelX+.30,1.47,doorRear-.055,.039,1.54,.039,"#dfb24b");
+    }
     if (bus) {
+      // Lowered entrance treads meet the aisle. Leave the adjacent front seat bay clear.
+      for (const [a,b] of [[-l/2,doorRear],[doorFront,l/2]])
+        box(0,bottom+.08,(a+b)/2,w,.16,b-a,paint);
+      const inset=.75, inner=-w/2+inset, mid=(doorRear+doorFront)/2;
+      box(inset/2,bottom+.08,mid,w-inset,.16,doorLength,paint);
+      const tread=inset/2;
+      for (const [i,y] of [.30,.42].entries()) {
+        const edge=-w/2+i*tread;
+        box(edge+tread/2,y-.035,mid,tread,.07,doorLength,"#525c61");
+        box(edge+.022,y+.002,mid,.045,.008,doorLength-.044,"#e3bb54");
+      }
+      box(inner+.022,floorY+.002,mid,.045,.008,doorLength-.044,"#e3bb54");
       lowerPanel(0,w,-l/2,-l/2+.16,ivory);
       lowerPanel(0,w,l/2-.16,l/2,ivory);
     } else {
+      box(0,bottom+.08,0,w,.16,l,trim);
       lowerPanel(0,w,-l/2,rear,paint);
       lowerPanel(0,w,front,l/2,paint);
     }
@@ -182,26 +233,28 @@
       if (hasDoor) {
         lowerPanel(panelX,.09,panelStart,doorRear,lowerColor);
         if (panelEnd>doorFront) lowerPanel(panelX,.09,doorFront,panelEnd,lowerColor);
-        const topAt = z => rearTop+(frontTop-rearTop)*(z-rear)/(front-rear);
+        const topAt = z => bus ? z : rearTop+(frontTop-rearTop)*(z-rear)/(front-rear);
         pane(a,[side*half,belt,doorRear],[side*roofW,roofY,topAt(doorRear)],d);
         if (doorFront < front) pane([side*half,belt,doorFront],b,c,[side*roofW,roofY,topAt(doorFront)]);
         const hinge = new T.Group();
         hinge.name = "boarding-door"; hinge.position.set(side*w/2,0,doorFront);
         group.add(hinge);
-        batch = buffers();
-        lowerPanel(panelX,.09,doorRear,doorFront,bus ? "#253947" : paint);
-        box(panelX,belt-.08,(doorRear+doorFront)/2,.115,bus ? .11 : .035,doorLength,bus ? trim : "#bbc1c1");
-        pane([side*half,belt,doorRear],[side*half,belt,doorFront],
-          [side*roofW,roofY,topAt(doorFront)],[side*roofW,roofY,topAt(doorRear)]);
-        pillar([side*half,belt,doorRear],[side*roofW,roofY,topAt(doorRear)],.05,trim);
-        pillar([side*half,belt,doorFront],[side*roofW,roofY,topAt(doorFront)],.06,trim);
-        box(side*w*.508,belt-.13,doorRear+.20,.055,.07,.21,trim);
         if (bus) {
-          box(panelX,1.57,(doorRear+doorFront)/2,.07,2.2,.055,trim);
-          box(side*w*.43,1.86,doorFront-.15,.045,1.48,.045,"#dfb24b");
-        } else box(side*(half+.13),belt+.12,front-.14,.22,.13,.19,trim);
-        finish(batch,hinge,hinge.position.x,doorFront);
-        batch=body;
+          foldingEntrance(hinge,panelX);
+          group.userData.doorCenterZ=(doorRear+doorFront)/2;
+        } else {
+          batch=buffers();
+          lowerPanel(panelX,.09,doorRear,doorFront,paint);
+          box(panelX,belt-.08,(doorRear+doorFront)/2,.115,.035,doorLength,"#bbc1c1");
+          pane([side*half,belt,doorRear],[side*half,belt,doorFront],
+            [side*roofW,roofY,topAt(doorFront)],[side*roofW,roofY,topAt(doorRear)]);
+          pillar([side*half,belt,doorRear],[side*roofW,roofY,topAt(doorRear)],.05,trim);
+          pillar([side*half,belt,doorFront],[side*roofW,roofY,topAt(doorFront)],.06,trim);
+          box(side*w*.508,belt-.13,doorRear+.20,.055,.07,.21,trim);
+          box(side*(half+.13),belt+.12,front-.14,.22,.13,.19,trim);
+          finish(batch,hinge,hinge.position.x,doorFront);
+          batch=body;
+        }
         group.userData.doorSide=side;
         group.userData.handleZ=doorRear+.25;
         group.userData.doorLength=doorLength;
@@ -240,7 +293,7 @@
     for (const end of [-1,1]) box(0,bottom+.11,end*(l/2+.027),.43,.105,.035,"#e7e9e8");
     const driverX = w*(bus ? .27 : .23), driverZ = front-(bus ? .64 : .52);
     const headY = bus ? 2.22 : roofY-.20;
-    for (const side of [-1,1]) {
+    for (const side of bus ? [1] : [-1,1]) {
       box(side*driverX,headY-.40,driverZ-.21,.47,.45,.13,"#485059");
       box(side*driverX,headY-.70,driverZ+.02,.47,.12,.40,"#485059");
       box(side*driverX,headY-.11,driverZ-.23,.22,.16,.11,"#515b63");
@@ -293,6 +346,21 @@
     return group;
   }
 
+  function setDoorOpen(v,fraction) {
+    fraction=clamp(fraction,0,1);
+    if (v.doorOpen===fraction) return;
+    v.doorOpen=fraction;
+    if (v.type==="shuttle") {
+      for (const jamb of v.hinge.children) {
+        const angle=jamb.userData.openYaw*fraction;
+        jamb.rotation.y=angle;
+        // The second panel rotates oppositely in world space to slide its tip along the sill.
+        const fold=jamb.children.find(part=>part.isGroup);
+        fold.rotation.y=-2*angle;
+      }
+    } else v.hinge.rotation.y=-v.mesh.userData.doorSide*1.19*fraction;
+  }
+
   K.onBuilt(() => {
     const P = K.player, T = K.T;
     const east = makeRoute("east",K.D.r,eastLoop);
@@ -300,6 +368,7 @@
     const forecourt = makeRoute("forecourt",K.D.r,forecourtLoop);
     const olev=K.createShuttleRoute(K.D.r,makeRoute), stops=olev.stops;
     const fleet = [], models = new Map();
+    const shuttleDoorTime=.48;
     const wheelPose=new T.Object3D();
     wheelPose.rotation.order="YXZ";
     function setWheels(v) {
@@ -347,7 +416,7 @@
       const mesh = models.get(model).clone();
       mesh.rotation.order="YXZ";
       const v = { type, name:L(...spec.name), spec, mesh, hinge:mesh.getObjectByName("boarding-door"), occupant:mesh.getObjectByName("driver"), driver:true, speed:0, s,
-        hp:100,maxHp:100,model,police,contacts:new Set(),
+        hp:100,maxHp:100,model,police,contacts:new Set(),doorOpen:0,
         mode:police ? "patrol" : parked ? "parked" : "traffic", route, wait:0, nextStop:0,
         ...(parked || routePose(route,s,spec.length)) };
       v.wheels=mesh.getObjectByName("wheels");
@@ -739,6 +808,7 @@
       else if (v.driver && (previous==="traffic" || previous==="rejoining")) {
         const route=v.route, s=(route.nearest(v.x,v.z)+v.spec.length*1.6)%route.length;
         v.rejoin={s,target:routePose(route,s,v.spec.length),blocked:0};
+        if (v.type==="shuttle") setDoorOpen(v,0);
         v.mode="rejoining"; v.pass=null; v.backFor=0; v.wait=0; v.elevationAt=null;
       } else v.mode="parked";
     }
@@ -886,6 +956,15 @@
       return {...local(pivot.x,pivot.z,yaw,0,-length/2),yaw,spec:{width:.14,length}};
     }
     function canOpen(v,side) {
+      if (v.type==="shuttle") {
+        // The panels fold inside. Only the passenger path over the sill needs kerb clearance.
+        const z=v.mesh.userData.doorCenterZ;
+        for (const gap of [.12,.44,.77]) {
+          const p=local(v.x,v.z,v.yaw,side*(v.spec.width/2+gap),z);
+          if (P.blocked(p.x,p.z) || fleet.some(o=>o!==v && contains(o,p.x,p.z,.30))) return false;
+        }
+        return true;
+      }
       for (const angle of [.23,.52,.80,1.02,1.19]) {
         const leaf=doorLeaf(v,-side*angle);
         if (fleet.some(o => o!==v && intersects(leaf,leaf.x,leaf.z,leaf.yaw,o))) return false;
@@ -899,19 +978,21 @@
     function beginEntry(v) {
       const side=v.mesh.userData.doorSide, handle=v.mesh.userData.handleZ;
       const outside=(gap,along) => local(v.x,v.z,v.yaw,side*(v.spec.width/2+gap),along);
-      const stance=outside(.65,handle-.12);
-      const retreat=outside(.92,handle+.10);
-      const drop=outside(1.13,handle-1.35);
+      const bus=v.type==="shuttle", center=v.mesh.userData.doorCenterZ;
+      const stance=outside(.65,bus ? center : handle-.12);
+      const retreat=outside(.92,bus ? center : handle+.10);
+      const drop=outside(1.13,bus ? center-.20 : handle-1.35);
       const path=entryPath(v,side,stance);
-      if (!path || !canOpen(v,side) || ![retreat,drop].every(p => clearFoot(v,p.x,p.z))) {
+      const curbY=bus ? K.walkHeightAt(stance.x,stance.z) : v.mesh.position.y;
+      const pullClear=(bus && !v.driver) || [retreat,drop].every(p=>clearFoot(v,p.x,p.z,curbY));
+      if (!path || !canOpen(v,side) || !pullClear) {
         K.toast?.(L("차문을 열 공간이 필요합니다.","Leave room beside the door."));
         return;
       }
       const seat=v.mesh.userData.seat, seatPos=local(v.x,v.z,v.yaw,seat.x,seat.z);
-      const bus=v.type==="shuttle";
       const contact=local(v.x,v.z,v.yaw,bus ? -.04 : side*(v.spec.width/2+.10),bus ? seat.z : handle+.29);
       transition={vehicle:v,side,path,stance,retreat,drop,contact,seatPos,seatHead:v.mesh.position.y+seat.y,
-        bus,occupied:v.driver,phase:"approach",elapsed:0,duration:Math.max(.12,path.length/3.5),initialYaw:P.yaw};
+        bus,initialOpen:v.doorOpen,occupied:v.driver,phase:"approach",elapsed:0,duration:Math.max(.12,path.length/3.5),initialYaw:P.yaw};
       coasting.delete(v);
       v.mode="boarding"; v.speed=0; P.speed=0;
     }
@@ -937,7 +1018,6 @@
       const between=(a,b,f) => ({x:mix(a.x,b.x,f),z:mix(a.z,b.z,f)});
       const ground=p => K.walkHeightAt(p.x,p.z);
       const cabin=v.mesh.position.y-.035;
-      const doorAngle=-t.side*1.19;
       const setPhase=(phase,duration) => { t.phase=phase; t.elapsed=0; t.duration=duration; };
       while (transition && dt>0) {
         const slice=Math.min(dt,t.duration-t.elapsed);
@@ -959,12 +1039,12 @@
               }
               distance-=length;
             }
-            if (progress===1) setPhase("open",.42);
+            if (progress===1) setPhase("open",t.bus ? shuttleDoorTime : .42);
             break;
           }
           case "open":
-            v.hinge.rotation.y=doorAngle*ease(clamp((progress-.18)/.82,0,1));
-            showPose(t.stance,ground(t.stance),inside,.14*f,1.20*f,0);
+            setDoorOpen(v,t.bus ? mix(t.initialOpen,1,f) : ease(clamp((progress-.18)/.82,0,1)));
+            showPose(t.stance,ground(t.stance),inside,t.bus ? 0 : .14*f,t.bus ? 0 : 1.20*f,0);
             if (progress===1) setPhase(t.occupied ? "reach" : "enter",t.occupied ? .35 : .75);
             break;
           case "reach":
@@ -988,7 +1068,7 @@
             break;
           case "enter": {
             const from=t.occupied ? t.retreat : t.stance;
-            const doorZ=v.mesh.userData.handleZ+.23;
+            const doorZ=t.bus ? v.mesh.userData.doorCenterZ : v.mesh.userData.handleZ+.23;
             const sill=local(v.x,v.z,v.yaw,t.side*(v.spec.width/2+.02),doorZ);
             p=progress<.45 ? between(from,sill,ease(progress/.45)) : between(sill,t.seatPos,ease((progress-.45)/.55));
             const seatedY=t.seatHead-1.47, crouch=ease(clamp(progress/.48,0,1));
@@ -1003,12 +1083,12 @@
               if (rig.legL && rig.legR) rig.legL.position.y=rig.legR.position.y=.36;
               if (rig.body) { rig.body.position.y=1; rig.body.scale.y=1; }
               v.occupant.children[0].material=driverJacket; v.occupant.visible=true;
-              setPhase("close",.38);
+              setPhase("close",t.bus ? shuttleDoorTime : .38);
             }
             break;
           }
           case "close":
-            v.hinge.rotation.y=doorAngle*(1-f); P.mesh.visible=false;
+            setDoorOpen(v,1-f); P.mesh.visible=false;
             P.pos.set(mix(t.seatPos.x,v.x,f),mix(t.seatHead-1.47,cabin,f),mix(t.seatPos.z,v.z,f));
             if (progress===1) {
               v.mode="player"; active=v; transition=null; syncPlayer(v);
@@ -1021,7 +1101,7 @@
     function interact() {
       if (transition || K.combat.recovering) return true;
       if (active) {
-        if (active.speed) { beginJump(active); return true; }
+        if (active.speed || active.type==="shuttle") { beginExit(active); return true; }
         const p=landing(active);
         if (!p) { K.toast?.(L("문을 열 공간이 필요합니다.","Leave room to open a door.")); return true; }
         active.occupant.visible=false; active.mode=active.hp ? "parked" : "wreck"; active.speed=0; active=null;
@@ -1036,15 +1116,16 @@
     function jumpPoint(t, u) {
       const v=t.vehicle, seat=v.mesh.userData.seat;
       const across=ease(Math.min(1,u/.84));
-      const side=mix(seat.x,t.side*(v.spec.width/2+1.55),across);
-      const along=mix(seat.z,v.mesh.userData.handleZ+.1,across);
+      const side=mix(seat.x,t.side*(v.spec.width/2+(t.stepOff ? .93 : 1.55)),across);
+      const along=v.type==="shuttle" ? mix(seat.z,v.mesh.userData.doorCenterZ,Math.min(1,across/.6))
+        : mix(seat.z,v.mesh.userData.handleZ+.1,across);
       const p=local(t.x,t.z,t.yaw,side,along), drift=t.travel*(u-.34*u*u);
       return {x:p.x+t.dirX*drift,z:p.z+t.dirZ*drift};
     }
     function planJump(t) {
       const v=t.vehicle;
       t.x=v.x; t.z=v.z; t.yaw=v.yaw; t.floorY=v.mesh.position.y-.035;
-      t.flight=.50+Math.min(.16,Math.abs(v.speed)*.006);
+      t.flight=t.stepOff ? .85 : .50+Math.min(.16,Math.abs(v.speed)*.006);
       const motion=velocity(v), speed=Math.hypot(motion.vx,motion.vz), travel=speed*t.flight;
       t.dirX=motion.vx/(speed || 1); t.dirZ=motion.vz/(speed || 1);
       // Sweep the arc at sub-metre intervals. Shorten the forward drift if a
@@ -1063,8 +1144,8 @@
       }
       return false;
     }
-    function beginJump(v) {
-      const t={exiting:true,phase:"exit-open",vehicle:v,side:v.mesh.userData.doorSide,
+    function beginExit(v) {
+      const t={exiting:true,phase:"exit-open",stepOff:v.type==="shuttle" && !v.speed && !v.impact,vehicle:v,side:v.mesh.userData.doorSide,
         kmh:Math.round(Math.abs(v.speed)*3.6),heading:v.impact ? Math.atan2(v.impact.vx,v.impact.vz) : v.yaw+(v.speed<0 ? Math.PI : 0),elapsed:0};
       if (!canOpen(v,t.side) || !planJump(t)) {
         K.toast?.(L("차문 옆에 공간이 필요합니다.","Leave room beside the door."));
@@ -1072,34 +1153,46 @@
       }
       transition=t; active=null;
       if (v.impact) v.impact.resume="parked";
+      else if (t.stepOff) v.mode="boarding";
       else { v.mode="coasting"; coasting.add(v); }
     }
-    function animateJump(t,dt) {
+    function animateExit(t,dt) {
       const v=t.vehicle;
       t.elapsed+=dt;
+      if (t.phase==="exit-close") {
+        const u=Math.min(1,t.elapsed/shuttleDoorTime);
+        setDoorOpen(v,1-ease(u));
+        if (u===1) { v.mode=v.hp ? "parked" : "wreck"; transition=null; }
+        return;
+      }
       if (t.phase==="exit-open") {
-        const u=Math.min(1,t.elapsed/.22);
-        v.hinge.rotation.y=-t.side*1.19*ease(u);
+        const u=Math.min(1,t.elapsed/(v.type==="shuttle" ? shuttleDoorTime : .22));
+        setDoorOpen(v,ease(u));
         syncPlayer(v);
         if (u<1) return;
         if (!planJump(t)) {
           // Traffic can close the gap while the door is opening.
-          coasting.delete(v); v.hinge.rotation.y=0; v.mode=v.hp ? "player" : "wreck";
+          coasting.delete(v); setDoorOpen(v,0); v.mode=v.hp ? "player" : "wreck";
           active=v; transition=null;
           K.toast?.(L("차문 옆이 막혔습니다.","The exit is blocked."));
           return;
         }
-        v.occupant.visible=false; t.phase="leap"; t.elapsed=0;
+        v.occupant.visible=false; t.phase=t.stepOff ? "step-off" : "leap"; t.elapsed=0;
       }
       const u=Math.min(1,t.elapsed/t.flight), p=jumpPoint(t,u), ground=K.walkHeightAt(p.x,p.z);
       const seatY=t.floorY+.035+v.mesh.userData.seat.y-1.47;
       const jumpHeight=.43*Math.min(1,t.kmh/12)+.003*Math.min(t.kmh,100);
       const lift=4*u*(1-u)*jumpHeight;
       const crouch=1-ease(u);
-      showPose(p,mix(seatY,ground,u)+lift,face(t.yaw,t.heading,u),.35*Math.sin(Math.PI*u),
-        .40+.9*Math.sin(Math.PI*u),1.2*crouch);
+      const heading=t.stepOff ? t.yaw+t.side*Math.PI/2 : t.heading;
+      showPose(p,mix(seatY,ground,u)+lift,face(t.yaw,heading,u),t.stepOff ? 0 : .35*Math.sin(Math.PI*u),
+        t.stepOff ? .15*crouch : .40+.9*Math.sin(Math.PI*u),1.2*crouch);
+      if (t.stepOff) {
+        if (u===1) { P.speed=0; t.phase="exit-close"; t.elapsed=0; }
+        return;
+      }
       P.mesh.rotation.z=-t.side*.46*Math.sin(Math.PI*u);
-      v.hinge.rotation.y=-t.side*1.19*(1-ease(clamp((u-.55)/.45,0,1)));
+      setDoorOpen(v,1-ease(clamp((u-.55)/.45,0,1)));
       if (u===1) {
         P.speed=0; transition=null;
         if (!v.speed) v.mode=v.hp ? "parked" : "wreck";
@@ -1122,7 +1215,7 @@
           if (transition?.vehicle!==v) v.mode=v.hp ? "parked" : "wreck";
         }
       }
-      if (transition?.exiting) animateJump(transition,dt);
+      if (transition?.exiting) animateExit(transition,dt);
       else if (transition) animateEntry(dt);
     }
     function drive(dt,steer,throttle,brake) {
@@ -1166,13 +1259,14 @@
       if (startSpeed) K.combat.hitByVehicle?.(v,fromX,fromZ,startSpeed);
     }
     function openDoor() {
-      const v=transition?.vehicle || (K.shuttleJob?.servicing && K.shuttleJob.vehicle);
-      return v && Math.abs(v.hinge.rotation.y)>.08 ? doorLeaf(v,v.hinge.rotation.y) : null;
+      const v=transition?.vehicle;
+      // Only car doors protrude outside the body's existing collision footprint.
+      return v && v.type!=="shuttle" && Math.abs(v.hinge.rotation.y)>.08 ? doorLeaf(v,v.hinge.rotation.y) : null;
     }
     function occupiedAt(x,z,padding=.25,ignoreVehicle=null) {
       if (fleet.some(v => v!==ignoreVehicle && contains(v,x,z,padding))) return true;
       const leaf=openDoor();
-      return !!leaf && (transition?.vehicle || K.shuttleJob?.vehicle)!==ignoreVehicle && contains(leaf,x,z,padding);
+      return !!leaf && transition.vehicle!==ignoreVehicle && contains(leaf,x,z,padding);
     }
     function createPatrol(x,z,yaw) {
       return spawn("sedan",null,0,{x,z,yaw},true);
@@ -1223,13 +1317,13 @@
       const v=active || transition?.vehicle;
       if (!v) return;
       active=null; transition=null; coasting.delete(v);
-      v.hinge.rotation.y=0; v.occupant.visible=v.driver;
+      setDoorOpen(v,0); v.occupant.visible=v.driver;
       if (!v.impact) { v.speed=0; v.mode=v.hp ? "parked" : "wreck"; }
       showPose(P.pos,P.pos.y,P.yaw,0,0,0); P.speed=0;
     }
     K.vehicles={ bodyPoint, hitBody, fleet, shuttle, shuttles, stops, get active() { return active; }, get transition() { return transition; },
       prompt, interact, animateEntry, drive, occupiedAt, update, createPatrol, movePatrol, removePatrol, releasePlayer,
-      dispatchShuttle, canOpenDoor: v=>canOpen(v,v.mesh.userData.doorSide) };
+      dispatchShuttle, shuttleDoorTime, setDoorOpen, canOpenDoor: v=>canOpen(v,v.mesh.userData.doorSide) };
     // If an abandoned car occupies a lane, move out and rejoin gradually.
     // A manoeuvre is checked against the mapped carriageway before it starts.
     function passPoint(route,s,pass) {
@@ -1356,7 +1450,11 @@
         if (v.mode !== "traffic") { v.mesh.visible=true; continue; }
         // A stationary bus still needs to reappear when the player approaches.
         if (!v.speed) displayTraffic(v);
-        if (v.wait > 0) { v.wait = Math.max(0,v.wait-dt); continue; }
+        if (v.wait > 0) {
+          v.wait=Math.max(0,v.wait-dt);
+          if (v.type==="shuttle") setDoorOpen(v,Math.min(1,v.doorOpen+dt/shuttleDoorTime,v.wait/shuttleDoorTime));
+          continue;
+        }
         if (checkParked(v,dt)) { v.speed=0; continue; }
         const route=v.route, isBus=v.type==="shuttle";
         const stop = isBus && route.stops[v.nextStop];

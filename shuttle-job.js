@@ -4,7 +4,7 @@
   const K=window.KRPG, L=window.I18N.L;
   K.onBuilt(() => {
     const T=K.T, V=K.vehicles, P=K.player, route=V.shuttle.route, stops=route.stops;
-    const fare=10, doorTime=.42, capacity=3, home=stops[0];
+    const fare=10, doorTime=V.shuttleDoorTime, capacity=3, home=stops[0];
     const name=stop=>L(stop.name,stop.en);
     const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
     function heading(stop) {
@@ -102,7 +102,7 @@
       return roadside(stop,-.56,loading ? -1.5-r.slot*.88 : 1.55+r.slot*.82);
     }
     function outsideDoor() {
-      return bus.mesh.localToWorld(new T.Vector3(-bus.spec.width/2-.77,0,bus.mesh.userData.handleZ+.24));
+      return bus.mesh.localToWorld(new T.Vector3(-bus.spec.width/2-.77,0,bus.mesh.userData.doorCenterZ));
     }
     function atStop() {
       const stop=nextStop(), dx=stop.x-bus.x, dz=stop.z-bus.z;
@@ -141,7 +141,7 @@
     }
     resetQueue(); updateInstances();
     function reset() {
-      if(bus && !V.transition) bus.hinge.rotation.y=0;
+      if(bus && !V.transition) V.setDoorOpen(bus,0);
       phase="idle"; bus=null; visit=0; checkpoint=0; onboard=0; delivered=0; closing=0;
       resetQueue(); updateInstances();
     }
@@ -156,7 +156,7 @@
     function passengerPath(r,loading) {
       const seat=bus.mesh.localToWorld(r.seat.clone());
       const cabin=(x,y,z)=>bus.mesh.localToWorld(new T.Vector3(x,y,z));
-      const throat=bus.mesh.userData.handleZ+.24, outside=outsideDoor();
+      const throat=bus.mesh.userData.doorCenterZ, outside=outsideDoor();
       outside.y=K.walkHeightAt(outside.x,outside.z);
       const path=[curb(r,nextStop(),loading),outside,cabin(-1.06,.32,throat),cabin(-.20,.59,throat),
         cabin(-.20,.59,r.seat.z+.22),seat];
@@ -195,7 +195,7 @@
     function animateService(dt) {
       clock+=dt;
       const loading=phase==="boarding";
-      bus.hinge.rotation.y=1.19*Math.min(1,clock/doorTime);
+      if (clock-dt<doorTime) V.setDoorOpen(bus,Math.min(1,clock/doorTime));
       let pending=false;
       for(const r of riders) {
         const eligible=loading ? r.stage==="waiting" && r.origin===visit : r.stage==="seated" && r.destination===visit;
@@ -212,7 +212,7 @@
         // The people outside enter only after arriving passengers have cleared the door.
         phase="boarding"; clock=doorTime; return;
       }
-      closing+=dt; bus.hinge.rotation.y=1.19*Math.max(0,1-closing/doorTime);
+      closing+=dt; V.setDoorOpen(bus,Math.max(0,1-closing/doorTime));
       if(closing<doorTime)return;
       if(visit<stops.length) depart();
       else {

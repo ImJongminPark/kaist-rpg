@@ -89,6 +89,7 @@ module.exports = async ({browser, base, out}) => {
       await act();
       if(i<stopNames.length) {
         assert.equal(await phase("boarding"), "boarding");
+        assert.equal(await page.evaluate(() => __g.shuttleJob.vehicle.doorOpen), 1, "doors stay open between alighting and boarding");
         assert.equal(await page.evaluate(() => __g.shuttleJob.onboard), 2);
         assert.equal(await phase("driving"), "driving");
         assert.deepEqual(await page.evaluate(() => [__g.shuttleJob.onboard, __g.shuttleJob.delivered]), [3,i]);
