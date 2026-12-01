@@ -14,22 +14,28 @@ module.exports = async ({browser, base}) => {
       window.step = n => {
         for (let i = 0; i < n; i++) for (const hook of hooks) hook(1 / 60);
       };
-      const {stops, route} = K.shuttleJob;
-      K.player.pos.set(stops[0].x, K.walkHeightAt(stops[0].x, stops[0].z), stops[0].z);
+      // The zebra is on the Duck Pond road. A free-roaming shuttle can approach
+      // here even though the scheduled OLEV circuit runs elsewhere.
+      const bus = K.vehicles.shuttle;
+      const route = K.vehicles.fleet.find(v => v.type === "compact" && v.route.id === "east").route;
       const {center} = K.waterbirds.crossing, station = route.nearest(center.x, center.z);
+      function placeOnPondRoad(before, speed) {
+        const s = station - before, p = route.at(s), a = route.at(s - 2), b = route.at(s + 2);
+        bus.x = p.x; bus.z = p.z; bus.speed = speed; bus.yaw = Math.atan2(b.x - a.x, b.z - a.z);
+        bus.mesh.position.set(p.x, K.walkHeightAt(p.x, p.z) + .035, p.z);
+        bus.mesh.rotation.y = bus.yaw;
+      }
+      bus.mode = "parked"; bus.driver = false; bus.occupant.visible = false;
+      placeOnPondRoad(22, 0);
+      const {doorSide, handleZ} = bus.mesh.userData, side = (bus.spec.width / 2 + .72) * doorSide;
+      const door = bus.mesh.localToWorld(new K.T.Vector3(side, 0, handleZ));
+      K.player.pos.set(door.x, K.walkHeightAt(door.x, door.z), door.z);
       const family = K.waterbirds.flock.filter(b => b.crossingIndex !== undefined);
       // Signed east/west positions of the mother and her three ducklings at the mapped zebra.
       const [west, , east] = K.D.r.find(r => r.n === "거위들의 횡단보도").p;
       const x = east[0] - west[0], z = east[1] - west[1], span = Math.hypot(x, z);
       window.positions = () => family.map(b => ((b.position.x - center.x) * x + (b.position.z - center.z) * z) / span);
-      window.approach = (before, speed) => {
-        const bus = K.vehicles.active, s = station - before;
-        const p = route.at(s), a = route.at(s - 3), b = route.at(s + 3);
-        bus.x = p.x; bus.z = p.z; bus.speed = speed; bus.yaw = Math.atan2(b.x - a.x, b.z - a.z);
-        bus.mesh.position.set(p.x, K.walkHeightAt(p.x, p.z) + .035, p.z);
-        bus.mesh.rotation.y = bus.yaw;
-        step(3);
-      };
+      window.approach = (before, speed) => { placeOnPondRoad(before, speed); step(3); };
       window.trafficYields = () => {
         const bus = K.vehicles.active, {yaw} = bus;
         return K.waterbirds.shouldYield({yaw, speed: 3, spec: bus.spec,
@@ -38,9 +44,10 @@ module.exports = async ({browser, base}) => {
       step(2);
     });
     await page.keyboard.press("e");
-    assert.equal(await page.evaluate(() => { step(450); return __g.shuttleJob.phase; }), "pickup");
-    await page.keyboard.press("e");
-    assert.equal(await page.evaluate(() => { step(720); return __g.shuttleJob.phase; }), "driving");
+    assert.ok(await page.evaluate(() => {
+      step(360);
+      return __g.vehicles.active === __g.vehicles.shuttle && __g.shuttleJob.phase === "idle";
+    }), "the regular shuttle driver can yield while off duty");
     const initial = await page.evaluate(() => ({xp: __g.rpg.state.xp, side: positions()}));
     assert.equal(initial.side.length, 4);
     assert.ok(initial.side.every(x => x > 5));

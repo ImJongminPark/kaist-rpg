@@ -1,7 +1,7 @@
 const assert = require("node:assert/strict");
 
-module.exports = async ({browser, base}) => {
-  const page = await browser.newPage({hasTouch: true, viewport: {width: 920, height: 560}});
+module.exports = async ({browser, base, out}) => {
+  const page = await browser.newPage({hasTouch: true, viewport: {width: 390, height: 844}});
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   try {
@@ -23,22 +23,38 @@ module.exports = async ({browser, base}) => {
         K.player.pos.set(x, K.walkHeightAt(x, z), z);
         step(4);
       };
-      // Isolate service at the destination from travel time and circulating traffic.
+      // Place the bus on a directed section of road to exercise service at every
+      // platform with a fixed simulation clock, independent of other traffic.
       window.parkAt = station => {
-        const b = J.vehicle, route = J.route, p = route.at(station);
+        const bus = J.vehicle, route = J.route, p = route.at(station);
         const a = route.at(station - 2), c = route.at(station + 2);
-        b.x = p.x; b.z = p.z; b.yaw = Math.atan2(c.x - a.x, c.z - a.z); b.speed = 0;
-        b.mesh.position.set(b.x, K.walkHeightAt(b.x, b.z) + .035, b.z);
-        b.mesh.rotation.y = b.yaw;
-        step(4);
+        bus.x = p.x; bus.z = p.z; bus.yaw = Math.atan2(c.x - a.x, c.z - a.z); bus.speed = 0;
+        bus.mesh.position.set(bus.x, K.walkHeightAt(bus.x, bus.z) + .035, bus.z);
+        bus.mesh.rotation.y = bus.yaw;
+        step(2);
+      };
+      window.followLeg = i => {
+        const n = J.stops.length, start = J.stops[i - 1].s, end = J.stops[i % n].s;
+        const length = (end - start + J.route.length) % J.route.length;
+        for (let d = 0; d < length; d += 10) parkAt(start + d);
+        parkAt(end);
       };
       window.originalFleet = K.vehicles.fleet.slice();
       window.rewards = [];
       K.on("xp", ({n}) => rewards.push(n));
       toDesk();
     });
-    const phase = (p, frames = 900) => page.evaluate(([p, n]) => waitPhase(p, n), [p, frames]);
+    const phase = (p, frames = 1200) => page.evaluate(([p, n]) => waitPhase(p, n), [p, frames]);
     const act = () => page.locator("#b-act").tap();
+    const stopNames = await page.evaluate(() => __g.shuttleJob.stops.map(s => s.en));
+    assert.equal(stopNames.length, 11);
+    await page.locator("#b-shuttle-map").tap();
+    assert.deepEqual(await page.locator(".route-stops li").allTextContents(), stopNames.map((name,i) => String(i+1)+name));
+    assert.equal(await page.locator(".route-stops [aria-current]").innerText().then(s => s.includes(stopNames[0])), true);
+    const bounds = await page.locator("#card").boundingBox();
+    assert.ok(bounds.x >= 0 && bounds.y >= 0 && bounds.width <= 390 && bounds.height <= 844);
+    await page.screenshot({path: require("node:path").join(out, "olev-route-map-mobile.png")});
+    await page.locator("#c-close").tap();
     await act();
     assert.equal(await phase("pickup"), "pickup");
     assert.ok(await page.evaluate(() => originalFleet.every(v => __g.vehicles.fleet.includes(v))
@@ -55,18 +71,36 @@ module.exports = async ({browser, base}) => {
     await page.keyboard.up("w");
     assert.deepEqual(loading, {speed: 0, walking: true, xp: 0});
     assert.equal(await phase("driving"), "driving");
-    assert.deepEqual(await page.evaluate(() => __g.shuttleJob.riders.map(r => r.stage)), ["seated", "seated", "seated"]);
-    assert.equal(await page.evaluate(() => __g.shuttleJob.prompt()), null, "cannot unload at the pickup stop");
+    assert.equal(await page.evaluate(() => __g.shuttleJob.onboard), 3);
+    assert.equal(await page.evaluate(() => __g.shuttleJob.prompt()), null, "cannot unload at the origin");
+    await page.evaluate(() => {
+      originalFleet.forEach((v,i) => { v.mode="parked"; v.speed=0; v.x=1300+i*12; v.z=800; });
+      parkAt(__g.shuttleJob.stops[2].s);
+    });
+    assert.equal(await page.evaluate(() => __g.shuttleJob.prompt()), null, "the second destination cannot be served first");
     await page.evaluate(() => parkAt(__g.shuttleJob.stops[1].s));
-    assert.match(await page.evaluate(() => __g.shuttleJob.prompt()), /drop off/);
-    await act();
-    assert.equal(await phase("alighting", 12), "alighting");
-    await act();
-    assert.equal(await phase("finished"), "finished");
+    assert.equal(await page.evaluate(() => __g.shuttleJob.prompt()), null, "a shortcut cannot complete an untravelled leg");
+    for (let i=1; i<=stopNames.length; i++) {
+      assert.equal(await page.evaluate(() => __g.shuttleJob.stop.en), stopNames[i % stopNames.length]);
+      await page.evaluate(i => followLeg(i), i);
+      assert.match(await page.evaluate(() => __g.shuttleJob.prompt()), /doors/, "service prompt at stop " + i);
+      await act();
+      assert.equal(await phase("alighting", 12), "alighting");
+      await act();
+      if(i<stopNames.length) {
+        assert.equal(await phase("boarding"), "boarding");
+        assert.equal(await page.evaluate(() => __g.shuttleJob.onboard), 2);
+        assert.equal(await phase("driving"), "driving");
+        assert.deepEqual(await page.evaluate(() => [__g.shuttleJob.onboard, __g.shuttleJob.delivered]), [3,i]);
+      } else {
+        assert.equal(await phase("finished"), "finished");
+      }
+    }
+    const expected=stopNames.length+2;
     assert.deepEqual(await page.evaluate(() => ({
       onboard: __g.shuttleJob.onboard, delivered: __g.shuttleJob.delivered,
       xp: __g.rpg.state.xp, rewards, saved: JSON.parse(localStorage.getItem("kaist.rpg.v1")).xp
-    })), {onboard: 0, delivered: 3, xp: 30, rewards: [10, 10, 10], saved: 30});
+    })), {onboard: 0, delivered: expected, xp: expected*10, rewards: Array(expected).fill(10), saved: expected*10});
     await page.keyboard.press("e");
     await page.evaluate(() => { step(120); toDesk(); });
     assert.equal(await phase("idle", 10), "idle");
@@ -78,7 +112,7 @@ module.exports = async ({browser, base}) => {
     await page.keyboard.press("e");
     assert.equal(await phase("idle", 120), "idle");
     assert.deepEqual(await page.evaluate(() => [__g.shuttleJob.onboard, __g.rpg.state.xp, __g.vehicles.fleet.length - originalFleet.length]),
-      [0, 30, 1], "abandoning a repeat run restores the queue without paying or duplicating the bus");
+      [0, expected*10, 1], "abandoning a repeat run restores the queue without paying or duplicating the bus");
     assert.deepEqual(errors, []);
   } finally { await page.close(); }
 };

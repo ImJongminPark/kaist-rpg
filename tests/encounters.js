@@ -78,15 +78,15 @@ module.exports = async ({ browser, base }) => {
         assert.ok(await page.locator("#wanted").isHidden());
         assert.equal(await page.evaluate(() => __g.combat.hp), 100);
       } else if (scene === "driving") {
-        // Drive out of the forecourt, coast through the bend and accelerate again.
+        // Follow the left bend out of the forecourt, then accelerate as the patrol closes from behind.
         const advance = frames => page.evaluate(n => tick(n), frames);
         await page.keyboard.down("w");
         await page.keyboard.down("a"); await advance(28);
         await page.keyboard.up("a"); await advance(36);
         await page.keyboard.down("a"); await advance(10);
         await page.keyboard.up("w"); await advance(41);
-        await page.keyboard.up("a"); await advance(27);
-        await page.keyboard.down("w"); await page.keyboard.down("d");
+        await page.keyboard.up("a"); await advance(36);
+        await page.keyboard.down("w"); await page.keyboard.down("a");
         const impact = await page.evaluate(() => {
           const K = __g, car = K.vehicles.active, patrol = K.wanted.units[0].car;
           for (let i = 0; i < 50; i++) {
@@ -112,7 +112,7 @@ module.exports = async ({ browser, base }) => {
           }
           return null;
         });
-        await page.keyboard.up("d"); await page.keyboard.up("w");
+        await page.keyboard.up("a"); await page.keyboard.up("w");
         assert.ok(impact?.ramming, "patrol initiates contact during the escape");
         assert.ok(impact.speed > 8 && impact.patrolSpeed > impact.speed, "closing on a moving sedan");
         assert.ok(impact.behind > 2 && impact.alignment > .7, "patrol hits the rear while travelling in the same direction");

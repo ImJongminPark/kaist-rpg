@@ -9,7 +9,7 @@
     compact: { name: ["경차", "Hatchback"], mass: .98, width: 1.60, length: 3.60, height: 1.55, paint: "#df7440", max: 19, accel: 4.8 },
     sedan:   { name: ["세단", "Sedan"], mass: 1.48, width: 1.78, length: 4.63, height: 1.46, paint: "#4486ab", max: 32, accel: 5.3 },
     suv:     { name: ["SUV", "SUV"], mass: 1.98, width: 1.92, length: 4.72, height: 1.83, paint: "#84996f", max: 21, accel: 4.4 },
-    shuttle: { name: ["순환 셔틀", "Campus shuttle"], mass: 7.2, width: 2.45, length: 9.50, height: 3.15, paint: "#17629e", max: 15, accel: 2.8 }
+    shuttle: { name: ["OLEV 교내셔틀", "OLEV campus shuttle"], mass: 7.2, width: 2.45, length: 9.50, height: 3.15, paint: "#17629e", max: 15, accel: 2.8 }
   };
 
   // Route junctions include interior nodes of longer OSM ways. Join full road
@@ -23,16 +23,21 @@
   const forecourtLoop = [[-20.3,14.1],[-7.6,6.4],[65.1,-41.8],[46.6,-48.6],[26.5,-16.2],
     [-7.6,6.4],[-20.3,14.1],[-61.8,-31.8],[-82.4,-8.6],[-53.7,34],[-27.4,17.5],[-20.3,14.1]];
   function makeRoute(id,roads,junctions) {
-    const streets = roads.filter(r => r.t === "unclassified" || r.t === "service");
+    // The mapped cherry-blossom road at the north cafeteria carries OLEV through a pedestrian zone.
+    const streets = roads.filter(r => r.t === "unclassified" || r.t === "service" || id === "olev" &&
+      (r.t === "residential" || r.t === "living_street" || r.t === "pedestrian" && r.n === "대학로291번길"));
     const center = [], insets = [];
     for (let i = 1; i < junctions.length; i++) {
       const [a,b] = junctions.slice(i - 1,i + 1);
       const matches = (point, node) => point[0] === node[0] && point[1] === node[1];
       const street = streets.find(r => r.p.some(p => matches(p,a)) && r.p.some(p => matches(p,b)));
       if (!street) throw new Error("Campus vehicle route is disconnected at " + a);
+      const serviceInset=id==="olev" ? .65 : 1.12;
+      const inset=street.t==="service" ? serviceInset : street.t==="pedestrian" ? .30 : 1.55;
       const from = street.p.findIndex(p => matches(p,a)), to = street.p.findIndex(p => matches(p,b));
       for (let j = from; j !== to; j += Math.sign(to - from)) {
-        center.push(street.p[j]); insets.push(street.t === "service" ? 1.12 : 1.55);
+        center.push(street.p[j]);
+        insets.push(inset);
       }
     }
     const count = center.length;
@@ -252,7 +257,7 @@
         const texture=new T.CanvasTexture(sign); texture.colorSpace=T.SRGBColorSpace;
         return new T.Mesh(new T.PlaneGeometry(width,height),new T.MeshBasicMaterial({map:texture,transparent:!paper}));
       }
-      const display=label(L("KAIST  순환셔틀","KAIST  SHUTTLE"),w*.81,.30,"#ffd86c","#142323");
+      const display=label(L("OLEV  교내셔틀","OLEV  SHUTTLE"),w*.81,.30,"#ffd86c","#142323");
       display.position.set(0,roofY+.12,frontTop+.063); group.add(display);
       const brand=label(L("KAIST  캠퍼스 셔틀","KAIST  Campus Shuttle"),2.68,.40,"#164f82",null);
       for (const side of [-1,1]) {
@@ -293,18 +298,7 @@
     const east = makeRoute("east",K.D.r,eastLoop);
     const west = makeRoute("west",K.D.r,westLoop);
     const forecourt = makeRoute("forecourt",K.D.r,forecourtLoop);
-    // Each direction of travel uses the mapped stop on its own side of the road.
-    function busStops(route) {
-      return ["한국과학기술원 본관","한국과학기술원 오리연못"].map(name => {
-        const candidates = K.D.poi.filter(p => p.t === "bus_stop" && p.n === name).map(p => {
-          const s=route.nearest(...p.c), point=route.at(s);
-          return {name:p.n,x:p.c[0],z:p.c[1],s,gap:Math.hypot(point.x-p.c[0],point.z-p.c[1])};
-        });
-        return candidates.sort((a,b) => a.gap-b.gap)[0];
-      }).filter(Boolean);
-    }
-    east.stops=busStops(east); west.stops=busStops(west);
-    const stops=east.stops;
+    const olev=K.createShuttleRoute(K.D.r,makeRoute), stops=olev.stops;
     const fleet = [], models = new Map();
     const wheelPose=new T.Object3D();
     wheelPose.rotation.order="YXZ";
@@ -365,15 +359,20 @@
     }
     // A waiting car occupies the shoulder of the forecourt, leaving its lane clear.
     spawn("sedan",forecourt,0,{x:28.75,z:-20.75,yaw:Math.PI});
-    const shuttle=spawn("shuttle",east,stops[0].s);
-    shuttle.wait=5; shuttle.nextStop=1;
-    const westBus=spawn("shuttle",west,(west.stops[0].s-53+west.length)%west.length);
-    const shuttles=[shuttle,westBus];
+    // Both OLEV buses serve the same one-way loop. Start them at opposite parts of the circuit.
+    const shuttles=[0,Math.floor(stops.length/2)].map(index=>{
+      const bus=spawn("shuttle",olev,stops[index].s);
+      bus.wait=5; bus.nextStop=(index+1)%stops.length;
+      return bus;
+    });
+    const shuttle=shuttles[0];
+    // Ordinary traffic still takes the two campus road circuits past the main building.
+    const eastStart=east.nearest(-33.3,7.1),westStart=west.nearest(-29.8,-8.1);
     for (const [type,offset] of [["compact",105],["suv",-40],["sedan",east.length*.54]]) {
-      spawn(type,east,(stops[0].s+offset+east.length)%east.length);
+      spawn(type,east,(eastStart+offset+east.length)%east.length);
     }
     for (const [type,offset] of [["sedan",75],["suv",-150],["compact",west.length*.52]]) {
-      spawn(type,west,(west.stops[0].s+offset+west.length)%west.length);
+      spawn(type,west,(westStart+offset+west.length)%west.length);
     }
     const driveway=forecourt.nearest(19,-11);
     for (const [type,offset] of [["compact",-7],["sedan",forecourt.length*.39],["compact",forecourt.length*.72]]) {
@@ -796,6 +795,11 @@
       path.blocked=0; v.x=x; v.z=z; v.yaw=yaw; v.speed=advance/dt; place(v);
       if (d<=.22 && Math.cos(t.yaw-yaw)>.995) {
         v.s=path.s; Object.assign(v,t); v.mode="traffic"; v.rejoin=null; place(v);
+        // A collision can carry a bus past a platform. Resume service at the next one ahead.
+        if (v.route.stops) {
+          const index=v.route.stops.findIndex(stop=>stop.s>=v.s);
+          v.nextStop=index<0 ? 0 : index;
+        }
       }
     }
     function door(v,side,gap,shift=0) {
@@ -1203,12 +1207,12 @@
       if (active || transition) return null;
       const spec=specs.shuttle;
       for (const offset of [-3.7,-13.7,6.5]) {
-        const s=stops[0].s+offset, lane=routePose(east,s,spec.length);
+        const s=stops[0].s+offset, lane=routePose(olev,s,spec.length);
         const bay={...local(lane.x,lane.z,lane.yaw,-.65,0),yaw:lane.yaw,spec,dutyShuttle:true};
         if (contains(bay,P.pos.x,P.pos.z,.28) ||
             fleet.some(o=>o!==dutyBus && intersects(bay,bay.x,bay.z,bay.yaw,o,.38))) continue;
         if (dutyBus) disposeVehicle(dutyBus);
-        dutyBus=spawn("shuttle",east,s,bay);
+        dutyBus=spawn("shuttle",olev,s,bay);
         dutyBus.driver=false; dutyBus.occupant.visible=false;
         beginEntry(dutyBus);
         return dutyBus;

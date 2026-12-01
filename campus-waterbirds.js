@@ -336,7 +336,7 @@
       }
       if(!crossingState.active || anger || family.some(b=>b.mode!=="patrol"))return;
       let waiting=false;
-      if(v && K.shuttleJob?.phase==="driving" && v.type==="shuttle") {
+      if(v?.type==="shuttle") {
         const a=approach(v), bumper=a.ahead-v.spec.length/2;
         waiting=a.onHeading && bumper>1.6 && a.side<5 && Math.abs(v.speed)<.45 && queuedAtCrossing(v,bumper);
         if(waiting) { yieldingBus??=v;waited+=dt; }
