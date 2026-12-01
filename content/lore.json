@@ -81,6 +81,9 @@
   {"id":"s_chairs","cat":"say","d":"N25","where":"산디동 앞 나무 의자",
    "t":"산디동, 그러니까 산업디자인학과동에는 학생들이 과제로 만든 나무 의자가 여러 개 놓여 있다. 디자인이 하나같이 독특하다.",
    "en":{"where":"Wooden chairs at the Industrial Design building","t":"At Sandidong, the Industrial Design building, there are several wooden chairs that students built for class projects. No two designs are alike."}},
+  {"id":"s_gyobun","cat":"say","d":"N10","where":"교분",
+   "t":"교양분관은 줄여서 교분이라고 부른다. 과제하고 시험공부하는 학부생들로 매일 불이 켜져 있다. 건물 앞에는 벤치와 책상이 몇 개 놓여 있다.",
+   "en":{"where":"Gyobun","t":"Students call this library Gyobun for short. Its lights are on every day, with undergraduates doing homework and studying for exams. A few benches and desks sit out front."}},
 
   {"id":"t_timetable","cat":"tale","c":[139.5,218.3],"r":55,"where":"오리연못 횡단보도",
    "t":"연못의 오리들은 셔틀 시간표를 외운다는 말이 있다. 버스가 올 때에 맞춰 길을 건너기 때문이다. 우연이라고 하기에는 너무 정확하다.",
