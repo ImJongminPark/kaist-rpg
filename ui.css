@@ -38,6 +38,19 @@ body.overworked #attr{filter:grayscale(1)}
 .xp i{display:block;height:100%;width:0;background:var(--kaist2);transition:width .4s}
 #quest{background:var(--paper);border-radius:12px;padding:8px 12px;max-width:260px;font-size:13px;line-height:1.45;box-shadow:0 2px 10px #0002}
 #quest b{color:var(--kaist)}
+#shuttle-shift{max-width:250px;background:var(--paper);border-left:4px solid #117b75;border-radius:10px;padding:7px 10px;box-shadow:0 2px 10px #0002;font-size:12px;line-height:1.4}
+#shuttle-shift strong{color:#086963}
+#b-shuttle-map{float:right;margin:0 0 2px 8px;padding:4px 7px;border:1px solid #a9c7c1;border-radius:6px;background:#eef7f4;color:#075b65;font:inherit;font-weight:700;cursor:pointer}
+#card:has(#olev-map){width:min(680px,calc(100vw - 24px));bottom:max(22px,env(safe-area-inset-bottom));max-height:calc(100dvh - 32px)}
+.route-source{align-self:center;margin-right:auto;font-size:12px;color:#086963}
+.route-layout{display:grid;grid-template-columns:1.6fr 1fr;align-items:center;gap:12px}
+#olev-map{display:block;width:100%;border-radius:8px;background:#e8efe0}
+.route-stops{list-style:none;padding:0;margin:0;font-size:13px;line-height:1.2}
+.route-stops li{display:flex;align-items:center;gap:6px;padding:3px}
+.route-stops b{display:grid;place-items:center;flex:none;width:20px;height:20px;border:1px solid #56847e;border-radius:50%;color:#075b65;font-size:12px}
+.route-stops [aria-current]{color:#00505b;font-weight:bold;background:#e3f2ee;border-radius:5px}
+.route-stops [aria-current] b{background:#00505b;color:#fff}
+@media(max-width:520px){.route-layout{grid-template-columns:1fr;gap:8px}#olev-map{max-height:34dvh;object-fit:contain}.route-stops{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(6,auto);grid-auto-flow:column;font-size:12px}}
 #mini{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));width:180px;height:180px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 10px #0003;background:#e8efe0}
 #menu{position:absolute;right:12px;top:calc(200px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:6px}
 #menu button{width:40px;height:40px;border-radius:50%;border:0;background:var(--paper);font-weight:700;box-shadow:0 2px 8px #0002;cursor:pointer}

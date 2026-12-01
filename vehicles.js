@@ -5,11 +5,12 @@
   const L = window.I18N.L;
   const clamp = (x, min, max) => Math.max(min, Math.min(max, x));
   const towards = (a, b, step) => a + clamp(b - a, -step, step);
+  const carMaxHp = 300;
   const specs = {
     compact: { name: ["경차", "Hatchback"], mass: .98, width: 1.60, length: 3.60, height: 1.55, paint: "#df7440", max: 19, accel: 4.8 },
     sedan:   { name: ["세단", "Sedan"], mass: 1.48, width: 1.78, length: 4.63, height: 1.46, paint: "#4486ab", max: 32, accel: 5.3 },
     suv:     { name: ["SUV", "SUV"], mass: 1.98, width: 1.92, length: 4.72, height: 1.83, paint: "#84996f", max: 21, accel: 4.4 },
-    shuttle: { name: ["순환 셔틀", "Campus shuttle"], mass: 7.2, width: 2.45, length: 9.50, height: 3.15, paint: "#17629e", max: 15, accel: 2.8 }
+    shuttle: { name: ["OLEV 교내셔틀", "OLEV campus shuttle"], mass: 7.2, width: 2.45, length: 9.50, height: 3.15, paint: "#17629e", max: 15, accel: 2.8 }
   };
 
   // Route junctions include interior nodes of longer OSM ways. Join full road
@@ -23,16 +24,21 @@
   const forecourtLoop = [[-20.3,14.1],[-7.6,6.4],[65.1,-41.8],[46.6,-48.6],[26.5,-16.2],
     [-7.6,6.4],[-20.3,14.1],[-61.8,-31.8],[-82.4,-8.6],[-53.7,34],[-27.4,17.5],[-20.3,14.1]];
   function makeRoute(id,roads,junctions) {
-    const streets = roads.filter(r => r.t === "unclassified" || r.t === "service");
+    // The mapped cherry-blossom road at the north cafeteria carries OLEV through a pedestrian zone.
+    const streets = roads.filter(r => r.t === "unclassified" || r.t === "service" || id === "olev" &&
+      (r.t === "residential" || r.t === "living_street" || r.t === "pedestrian" && r.n === "대학로291번길"));
     const center = [], insets = [];
     for (let i = 1; i < junctions.length; i++) {
       const [a,b] = junctions.slice(i - 1,i + 1);
       const matches = (point, node) => point[0] === node[0] && point[1] === node[1];
       const street = streets.find(r => r.p.some(p => matches(p,a)) && r.p.some(p => matches(p,b)));
       if (!street) throw new Error("Campus vehicle route is disconnected at " + a);
+      const serviceInset=id==="olev" ? .65 : 1.12;
+      const inset=street.t==="service" ? serviceInset : street.t==="pedestrian" ? .30 : 1.55;
       const from = street.p.findIndex(p => matches(p,a)), to = street.p.findIndex(p => matches(p,b));
       for (let j = from; j !== to; j += Math.sign(to - from)) {
-        center.push(street.p[j]); insets.push(street.t === "service" ? 1.12 : 1.55);
+        center.push(street.p[j]);
+        insets.push(inset);
       }
     }
     const count = center.length;
@@ -148,6 +154,7 @@
     const frontTop = front - (bus ? .14 : .52);
     const roofHeight = bus ? .34 : .10;
     const roofY = h-roofHeight;
+    group.userData.panels={bottom,belt,half,roofW,rear,front,rearTop,frontTop,roofY};
     const doorSide = bus ? -1 : 1;
     const doorRear = bus ? 3.14 : (rear+front)/2;
     const doorFront = bus ? 4.30 : front;
@@ -157,11 +164,62 @@
     function lowerPanel(x,width,z1,z2,color) {
       box(x,(floorY+belt)/2,(z1+z2)/2,width,belt-floorY,z2-z1,color);
     }
-    box(0,bottom+.08,0,w,.16,l,bus ? paint : trim);
+    // Two pairs of linked panels fold from their centre seam into the front stepwell.
+    // Both outer pivots are fixed to the jambs; the centre tips track the side of the bus.
+    function foldingEntrance(parent,panelX) {
+      const span=doorLength/4, top=roofY-.045, low=.32, bottomRail=.63;
+      for (const direction of [1,-1]) {
+        const rearLeaf=direction===1, end=rearLeaf ? "rear" : "front";
+        const jambZ=rearLeaf ? doorRear : doorFront;
+        const jamb=new T.Group(), fold=new T.Group();
+        jamb.name="door-"+end+"-jamb"; fold.name="door-"+end+"-fold";
+        jamb.position.set(panelX-parent.position.x,0,jambZ-parent.position.z);
+        jamb.userData.openYaw=direction*81*Math.PI/180;
+        fold.position.z=direction*span;
+        parent.add(jamb); jamb.add(fold);
+        for (const [i,leaf] of [jamb,fold].entries()) {
+          const z=jambZ+direction*i*span, next=z+direction*span, mid=(z+next)/2;
+          batch=buffers();
+          // Inset rails keep adjacent frames and the folded glass from intersecting.
+          const edge=.0125, frame=.025, depth=.044, crossbar=1.33;
+          box(panelX,(low+bottomRail)/2,mid,depth,bottomRail-low,span-.006,"#293943");
+          box(panelX,top-.027,mid,depth,.054,span-.006,trim);
+          for (const stile of [z+direction*edge,next-direction*edge])
+            box(panelX,(low+top)/2,stile,depth,top-low,frame,trim);
+          box(panelX,crossbar,mid,depth,.044,span-.012,trim);
+          for (const [y0,y1] of [[bottomRail,crossbar-.022],[crossbar+.022,top-.054]]) {
+            const z0=z+direction*frame, z1=next-direction*frame;
+            pane([panelX,y0,z0],[panelX,y0,z1],[panelX,y1,z1],[panelX,y1,z0]);
+          }
+          if (i===1) box(panelX,(low+top)/2,next-direction*.008,.050,top-low,.012,"#141b21");
+          finish(batch,leaf,panelX,z);
+        }
+        batch=body;
+      }
+      // Fixed jambs and the header are distinct from the linked glass panels.
+      for (const z of [doorRear-.022,doorFront+.022]) {
+        box(panelX,(low+roofY)/2,z,.075,roofY-low,.044,trim);
+      }
+      box(panelX,roofY-.018,(doorRear+doorFront)/2,.09,.05,doorLength+.085,trim);
+      box(panelX+.30,1.47,doorRear-.055,.039,1.54,.039,"#dfb24b");
+    }
     if (bus) {
+      // Lowered entrance treads meet the aisle. Leave the adjacent front seat bay clear.
+      for (const [a,b] of [[-l/2,doorRear],[doorFront,l/2]])
+        box(0,bottom+.08,(a+b)/2,w,.16,b-a,paint);
+      const inset=.75, inner=-w/2+inset, mid=(doorRear+doorFront)/2;
+      box(inset/2,bottom+.08,mid,w-inset,.16,doorLength,paint);
+      const tread=inset/2;
+      for (const [i,y] of [.30,.42].entries()) {
+        const edge=-w/2+i*tread;
+        box(edge+tread/2,y-.035,mid,tread,.07,doorLength,"#525c61");
+        box(edge+.022,y+.002,mid,.045,.008,doorLength-.044,"#e3bb54");
+      }
+      box(inner+.022,floorY+.002,mid,.045,.008,doorLength-.044,"#e3bb54");
       lowerPanel(0,w,-l/2,-l/2+.16,ivory);
       lowerPanel(0,w,l/2-.16,l/2,ivory);
     } else {
+      box(0,bottom+.08,0,w,.16,l,trim);
       lowerPanel(0,w,-l/2,rear,paint);
       lowerPanel(0,w,front,l/2,paint);
     }
@@ -176,26 +234,28 @@
       if (hasDoor) {
         lowerPanel(panelX,.09,panelStart,doorRear,lowerColor);
         if (panelEnd>doorFront) lowerPanel(panelX,.09,doorFront,panelEnd,lowerColor);
-        const topAt = z => rearTop+(frontTop-rearTop)*(z-rear)/(front-rear);
+        const topAt = z => bus ? z : rearTop+(frontTop-rearTop)*(z-rear)/(front-rear);
         pane(a,[side*half,belt,doorRear],[side*roofW,roofY,topAt(doorRear)],d);
         if (doorFront < front) pane([side*half,belt,doorFront],b,c,[side*roofW,roofY,topAt(doorFront)]);
         const hinge = new T.Group();
         hinge.name = "boarding-door"; hinge.position.set(side*w/2,0,doorFront);
         group.add(hinge);
-        batch = buffers();
-        lowerPanel(panelX,.09,doorRear,doorFront,bus ? "#253947" : paint);
-        box(panelX,belt-.08,(doorRear+doorFront)/2,.115,bus ? .11 : .035,doorLength,bus ? trim : "#bbc1c1");
-        pane([side*half,belt,doorRear],[side*half,belt,doorFront],
-          [side*roofW,roofY,topAt(doorFront)],[side*roofW,roofY,topAt(doorRear)]);
-        pillar([side*half,belt,doorRear],[side*roofW,roofY,topAt(doorRear)],.05,trim);
-        pillar([side*half,belt,doorFront],[side*roofW,roofY,topAt(doorFront)],.06,trim);
-        box(side*w*.508,belt-.13,doorRear+.20,.055,.07,.21,trim);
         if (bus) {
-          box(panelX,1.57,(doorRear+doorFront)/2,.07,2.2,.055,trim);
-          box(side*w*.43,1.86,doorFront-.15,.045,1.48,.045,"#dfb24b");
-        } else box(side*(half+.13),belt+.12,front-.14,.22,.13,.19,trim);
-        finish(batch,hinge,hinge.position.x,doorFront);
-        batch=body;
+          foldingEntrance(hinge,panelX);
+          group.userData.doorCenterZ=(doorRear+doorFront)/2;
+        } else {
+          batch=buffers();
+          lowerPanel(panelX,.09,doorRear,doorFront,paint);
+          box(panelX,belt-.08,(doorRear+doorFront)/2,.115,.035,doorLength,"#bbc1c1");
+          pane([side*half,belt,doorRear],[side*half,belt,doorFront],
+            [side*roofW,roofY,topAt(doorFront)],[side*roofW,roofY,topAt(doorRear)]);
+          pillar([side*half,belt,doorRear],[side*roofW,roofY,topAt(doorRear)],.05,trim);
+          pillar([side*half,belt,doorFront],[side*roofW,roofY,topAt(doorFront)],.06,trim);
+          box(side*w*.508,belt-.13,doorRear+.20,.055,.07,.21,trim);
+          box(side*(half+.13),belt+.12,front-.14,.22,.13,.19,trim);
+          finish(batch,hinge,hinge.position.x,doorFront);
+          batch=body;
+        }
         group.userData.doorSide=side;
         group.userData.handleZ=doorRear+.25;
         group.userData.doorLength=doorLength;
@@ -234,7 +294,7 @@
     for (const end of [-1,1]) box(0,bottom+.11,end*(l/2+.027),.43,.105,.035,"#e7e9e8");
     const driverX = w*(bus ? .27 : .23), driverZ = front-(bus ? .64 : .52);
     const headY = bus ? 2.22 : roofY-.20;
-    for (const side of [-1,1]) {
+    for (const side of bus ? [1] : [-1,1]) {
       box(side*driverX,headY-.40,driverZ-.21,.47,.45,.13,"#485059");
       box(side*driverX,headY-.70,driverZ+.02,.47,.12,.40,"#485059");
       box(side*driverX,headY-.11,driverZ-.23,.22,.16,.11,"#515b63");
@@ -251,7 +311,7 @@
         const texture=new T.CanvasTexture(sign); texture.colorSpace=T.SRGBColorSpace;
         return new T.Mesh(new T.PlaneGeometry(width,height),new T.MeshBasicMaterial({map:texture,transparent:!paper}));
       }
-      const display=label(L("KAIST  순환셔틀","KAIST  SHUTTLE"),w*.81,.30,"#ffd86c","#142323");
+      const display=label(L("OLEV  교내셔틀","OLEV  SHUTTLE"),w*.81,.30,"#ffd86c","#142323");
       display.position.set(0,roofY+.12,frontTop+.063); group.add(display);
       const brand=label(L("KAIST  캠퍼스 셔틀","KAIST  Campus Shuttle"),2.68,.40,"#164f82",null);
       for (const side of [-1,1]) {
@@ -287,24 +347,29 @@
     return group;
   }
 
+  function setDoorOpen(v,fraction) {
+    fraction=clamp(fraction,0,1);
+    if (v.doorOpen===fraction) return;
+    v.doorOpen=fraction;
+    if (v.type==="shuttle") {
+      for (const jamb of v.hinge.children) {
+        const angle=jamb.userData.openYaw*fraction;
+        jamb.rotation.y=angle;
+        // The second panel rotates oppositely in world space to slide its tip along the sill.
+        const fold=jamb.children.find(part=>part.isGroup);
+        fold.rotation.y=-2*angle;
+      }
+    } else v.hinge.rotation.y=-v.mesh.userData.doorSide*1.19*fraction;
+  }
+
   K.onBuilt(() => {
     const P = K.player, T = K.T;
     const east = makeRoute("east",K.D.r,eastLoop);
     const west = makeRoute("west",K.D.r,westLoop);
     const forecourt = makeRoute("forecourt",K.D.r,forecourtLoop);
-    // Each direction of travel uses the mapped stop on its own side of the road.
-    function busStops(route) {
-      return ["한국과학기술원 본관","한국과학기술원 오리연못"].map(name => {
-        const candidates = K.D.poi.filter(p => p.t === "bus_stop" && p.n === name).map(p => {
-          const s=route.nearest(...p.c), point=route.at(s);
-          return {name:p.n,x:p.c[0],z:p.c[1],s,gap:Math.hypot(point.x-p.c[0],point.z-p.c[1])};
-        });
-        return candidates.sort((a,b) => a.gap-b.gap)[0];
-      }).filter(Boolean);
-    }
-    east.stops=busStops(east); west.stops=busStops(west);
-    const stops=east.stops;
+    const olev=K.createShuttleRoute(K.D.r,makeRoute), stops=olev.stops;
     const fleet = [], models = new Map();
+    const shuttleDoorTime=.48;
     const wheelPose=new T.Object3D();
     wheelPose.rotation.order="YXZ";
     function setWheels(v) {
@@ -327,18 +392,33 @@
       return { ...center, yaw:Math.atan2(front.x-back.x,front.z-back.z) };
     }
     function place(v) {
+      if (v.dutyShuttle && !v.impact) {
+        // The long chassis spans several metres of grade at the Main Building kerb.
+        const axleHeight=(side,along)=>{
+          const p=local(v.x,v.z,v.yaw,side,along);
+          return K.walkHeightAt(p.x,p.z);
+        };
+        const half=v.spec.width/2-.10, front=v.spec.length*.24, rear=-v.spec.length*.32;
+        const fl=axleHeight(-half,front), fr=axleHeight(half,front);
+        const rl=axleHeight(-half,rear), rr=axleHeight(half,rear);
+        const frontY=(fl+fr)/2, rearY=(rl+rr)/2, wheelbase=front-rear;
+        const pitch=-Math.atan2(frontY-rearY,wheelbase), roll=Math.atan2(fr+rr-fl-rl,4*half);
+        v.mesh.position.set(v.x,rearY+(frontY-rearY)*(-rear/wheelbase)+.035+(v.recoil?.height || 0),v.z);
+        v.mesh.rotation.set(pitch,v.yaw,roll,"YXZ"); return;
+      }
       const y = K.walkHeightAt(v.x,v.z);
-      v.mesh.position.set(v.x,y+.035,v.z);
+      v.mesh.position.set(v.x,y+.035+(v.recoil?.height || 0),v.z);
       v.mesh.rotation.y = v.yaw;
     }
     function spawn(type,route,s,parked,police=false) {
       const spec = specs[type];
       const model=police ? "patrol" : type;
+      const maxHp=type==="shuttle" ? 2*carMaxHp : carMaxHp;
       if (!models.has(model)) models.set(model,makeModel(T,type,police ? {...spec,paint:"#f3f5f5"} : spec));
       const mesh = models.get(model).clone();
       mesh.rotation.order="YXZ";
       const v = { type, name:L(...spec.name), spec, mesh, hinge:mesh.getObjectByName("boarding-door"), occupant:mesh.getObjectByName("driver"), driver:true, speed:0, s,
-        hp:100,maxHp:100,model,police,contacts:new Set(),
+        hp:maxHp,maxHp,model,police,contacts:new Set(),doorOpen:0,
         mode:police ? "patrol" : parked ? "parked" : "traffic", route, wait:0, nextStop:0,
         ...(parked || routePose(route,s,spec.length)) };
       v.wheels=mesh.getObjectByName("wheels");
@@ -350,15 +430,20 @@
     }
     // A waiting car occupies the shoulder of the forecourt, leaving its lane clear.
     spawn("sedan",forecourt,0,{x:28.75,z:-20.75,yaw:Math.PI});
-    const shuttle=spawn("shuttle",east,stops[0].s);
-    shuttle.wait=5; shuttle.nextStop=1;
-    const westBus=spawn("shuttle",west,(west.stops[0].s-53+west.length)%west.length);
-    const shuttles=[shuttle,westBus];
+    // Both OLEV buses serve the same one-way loop. Start them at opposite parts of the circuit.
+    const shuttles=[0,Math.floor(stops.length/2)].map(index=>{
+      const bus=spawn("shuttle",olev,stops[index].s);
+      bus.wait=5; bus.nextStop=(index+1)%stops.length;
+      return bus;
+    });
+    const shuttle=shuttles[0];
+    // Ordinary traffic still takes the two campus road circuits past the main building.
+    const eastStart=east.nearest(-33.3,7.1),westStart=west.nearest(-29.8,-8.1);
     for (const [type,offset] of [["compact",105],["suv",-40],["sedan",east.length*.54]]) {
-      spawn(type,east,(stops[0].s+offset+east.length)%east.length);
+      spawn(type,east,(eastStart+offset+east.length)%east.length);
     }
     for (const [type,offset] of [["sedan",75],["suv",-150],["compact",west.length*.52]]) {
-      spawn(type,west,(west.stops[0].s+offset+west.length)%west.length);
+      spawn(type,west,(westStart+offset+west.length)%west.length);
     }
     const driveway=forecourt.nearest(19,-11);
     for (const [type,offset] of [["compact",-7],["sedan",forecourt.length*.39],["compact",forecourt.length*.72]]) {
@@ -525,7 +610,7 @@
     }
 
     // Only clone the geometry of the individual car that was actually struck.
-    function dent(v, nx, nz, loss) {
+    function dent(v, nx, nz, percentLost) {
       const sin=Math.sin(v.yaw), cos=Math.cos(v.yaw);
       const side=nx*cos-nz*sin, along=nx*sin+nz*cos;
       const w=v.spec.width/2, l=v.spec.length/2;
@@ -537,7 +622,7 @@
           const x=orig.getX(i), y=orig.getY(i), z=orig.getZ(i);
           const near=clamp((side*x/w+along*z/l-.43)/.58,0,1);
           if (!near) continue;
-          const depth=near*near*Math.min(.4,loss*.007);
+          const depth=near*near*Math.min(.4,percentLost*.007);
           pos.setXYZ(i,x+clamp(pos.getX(i)-x-side*depth,-.38,.38),
             y+clamp(pos.getY(i)-y+depth*.32*Math.cos(z*2.3+x*2.1),-.16,.16),
             z+clamp(pos.getZ(i)-z-along*depth,-.65,.65));
@@ -550,14 +635,122 @@
         geo.computeVertexNormals(); geo.computeBoundingSphere();
       }
     }
-    function damage(v,delta,nx,nz) {
-      loseCondition(v,Math.round(Math.max(0,delta-1.2)**1.28*1.45),nx,nz);
+    function impactSeverity(deltaSpeed) {
+      return Math.round(Math.max(0,deltaSpeed-1.2)**1.28*1.45);
+    }
+    // Find the panel within reach in the car's own (possibly tilted) frame.
+    // Over a sedan's bonnet the body stops at the beltline; a bus has a tall cab.
+    function localBodyPoint(v,p) {
+      const {bottom,belt,half,roofW,rear,front,rearTop,frontTop,roofY}=v.mesh.userData.panels;
+      const sill=new T.Vector3(clamp(p.x,-v.spec.width/2,v.spec.width/2),clamp(p.y,bottom,belt),
+        clamp(p.z,-v.spec.length/2,v.spec.length/2));
+      const t=clamp((p.y-belt)/(roofY-belt),0,1),w=mix(half,roofW,t);
+      const cabin=new T.Vector3(clamp(p.x,-w,w),clamp(p.y,belt,v.spec.height),
+        clamp(p.z,mix(rear,rearTop,t),mix(front,frontTop,t)));
+      return sill.distanceToSquared(p)<cabin.distanceToSquared(p) ? sill : cabin;
+    }
+    function bodyPoint(v,point) {
+      const p=v.mesh.worldToLocal(new T.Vector3(point.x,point.y,point.z));
+      return v.mesh.localToWorld(localBodyPoint(v,p));
+    }
+    // A bird's belly can reach a tyre below the sill. Driving and flying contacts
+    // otherwise use the same body panels as fists and bills.
+    function birdSurface(v,point,reach) {
+      const p=v.mesh.worldToLocal(point.clone()), {width,length,height}=v.spec, radius=v.mesh.userData.wheelRadius;
+      if (Math.abs(p.x)>width/2+.03+reach || Math.abs(p.z)>length/2+reach || p.y< -reach || p.y>height+reach) return null;
+      const panel=localBodyPoint(v,p);
+      let gap=panel.distanceToSquared(p), tyreNormal=null;
+      if (p.y<2*radius+reach && Math.abs(p.x)>width/2-.3-reach) {
+        const tyre=new T.Vector3();
+        for (const axle of [-.32,v.type==="shuttle" ? .24 : .32]) {
+          const cy=p.y-radius, cz=p.z-axle*length, radial=Math.min(1,radius/(Math.hypot(cy,cz) || 1));
+          const cx=Math.sign(p.x)*(width/2-.10);
+          tyre.set(clamp(p.x,cx-.125,cx+.125),radius+cy*radial,axle*length+cz*radial);
+          const d=tyre.distanceToSquared(p);
+          if (d<gap) {
+            gap=d; panel.copy(tyre);
+            if (d<1e-12) {
+              // A grazing step can end inside the tyre before it reaches the sill.
+              tyreNormal=.125-Math.abs(p.x-cx)<radius-Math.hypot(cy,cz)
+                ? new T.Vector3(Math.sign(p.x-cx) || 1,0,0) : new T.Vector3(0,cy,cz).normalize();
+            }
+          }
+        }
+      }
+      if (gap>reach*reach) return null;
+      const normal=tyreNormal || p.clone().sub(panel);
+      if (gap>1e-12) normal.normalize();
+      else if (!tyreNormal) {
+        // A substep may finish just inside the body. Use the nearest exterior
+        // face, so an object already leaving the panel gets no second impulse.
+        const {bottom,belt,half,roofW,rear,front,rearTop,frontTop,roofY}=v.mesh.userData.panels;
+        const t=clamp((p.y-belt)/(roofY-belt),0,1), upper=p.y>belt;
+        const side=(upper ? mix(half,roofW,t) : width/2)-Math.abs(p.x);
+        const nose=(upper ? mix(front,frontTop,t) : length/2)-p.z;
+        const tail=p.z-(upper ? mix(rear,rearTop,t) : -length/2);
+        const roof=(p.z>=rear && p.z<=front && Math.abs(p.x)<half ? height : belt)-p.y;
+        const nearest=Math.min(side,nose,tail,roof,p.y-bottom);
+        if (nearest===side) normal.set(Math.sign(p.x) || 1,0,0);
+        else if (nearest===nose || nearest===tail) normal.set(0,0,nearest===nose ? 1 : -1);
+        else normal.set(0,nearest===roof ? 1 : -1,0);
+      }
+      return {panel:v.mesh.localToWorld(panel),normal:normal.transformDirection(v.mesh.matrixWorld)};
+    }
+
+    function birdImpact(v,point,massKg,incoming,reach,sweep) {
+      if (!v.hp || !v.mesh.visible) return null;
+      // Sweep the car past a bird at its real torso height. In the car's final
+      // frame this is the bird travelling the same distance in reverse.
+      const dx=sweep ? v.x-sweep.fromX : 0, dz=sweep ? v.z-sweep.fromZ : 0;
+      const steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/Math.max(.06,reach*.7)));
+      const at=point.clone();
+      for (let i=sweep ? 0 : steps;i<=steps;i++) {
+        const remaining=1-i/steps;
+        at.set(point.x+remaining*dx,point.y,point.z+remaining*dz);
+        const contact=birdSurface(v,at,reach);
+        if (!contact) continue;
+        const {panel,normal}=contact;
+        if (K.buildingAt((at.x+panel.x)/2,(at.z+panel.z)/2,true)) return null;
+        // At wheel/bumper height the ground supports the bird's underside;
+        // a rounded leading edge deflects it up as the vehicle drives through.
+        if (normal.y<.16 && at.y-K.walkHeightAt(at.x,at.z)<.60) {
+          const horizontal=Math.hypot(normal.x,normal.z);
+          if (horizontal<.001) return null;
+          normal.y=.16*horizontal; normal.normalize();
+        }
+        const motion=velocity(v), spin=(v.impact || v.recoil)?.spin || 0;
+        const arm=(panel.z-v.z)*normal.x-(panel.x-v.x)*normal.z;
+        const closing=(motion.vx-incoming.x)*normal.x+(motion.vz-incoming.z)*normal.z+
+          ((v.impact || v.recoil)?.vy || 0)*normal.y-incoming.y*normal.y+spin*arm;
+        // Only the first surface of this sweep can strike the bird. Looking
+        // farther inside would turn a separating contact into a new impact.
+        if (closing<1e-6) return null;
+        const carKg=v.spec.mass*1000, inertia=carKg*(v.spec.length**2+v.spec.width**2)/12;
+        const impulse=1.35*closing/(1/massKg+1/carKg+arm*arm/inertia);
+        const recoil=v.impact || (v.recoil ??= {vx:0,vy:0,vz:0,spin:0,height:0,offsetX:0,offsetZ:0,angle:0});
+        recoil.vx-=normal.x*impulse/carKg;
+        recoil.vy-=normal.y*impulse/carKg;
+        recoil.vz-=normal.z*impulse/carKg;
+        recoil.spin-=arm*impulse/inertia;
+        if (sweep) sweep.remaining=remaining;
+        return incoming.clone().addScaledVector(normal,impulse/massKg);
+      }
+      return null;
+    }
+    function hitBody(v,point,amount,reach) {
+      if (!v.hp || !v.mesh.visible || amount<=0) return false;
+      const panel=bodyPoint(v,point);
+      if (panel.distanceToSquared(point)>reach*reach ||
+          K.buildingAt((point.x+panel.x)/2,(point.z+panel.z)/2,true)) return false;
+      const dx=panel.x-v.x,dz=panel.z-v.z,length=Math.hypot(dx,dz) || 1;
+      loseCondition(v,amount,dx/length,dz/length);
+      return true;
     }
     function loseCondition(v,amount,nx,nz) {
       const loss=Math.min(v.hp,amount);
       if (!loss) return;
-      v.hp-=loss; dent(v,nx,nz,loss);
-      if (v.hp<=35 && !v.smoke) {
+      v.hp-=loss; dent(v,nx,nz,100*loss/v.maxHp);
+      if (v.hp<=v.maxHp*.35 && !v.smoke) {
         v.smoke=new T.InstancedMesh(smokeShape,smokeMat,5);
         v.smoke.frustumCulled=false; v.mesh.add(v.smoke); v.smokeTime=0;
       }
@@ -642,7 +835,7 @@
       return {nx,nz};
     }
     function velocity(v) {
-      return v.impact || {vx:Math.sin(v.yaw)*v.speed,vz:Math.cos(v.yaw)*v.speed};
+      return v.impact || {vx:Math.sin(v.yaw)*v.speed+(v.recoil?.vx || 0),vz:Math.cos(v.yaw)*v.speed+(v.recoil?.vz || 0)};
     }
     function collide(v,x,z,yaw,o) {
       const {nx,nz}=contactNormal(v,x,z,yaw,o);
@@ -672,6 +865,7 @@
       const vx=b.vx+nx*otherDv, vz=b.vz+nz*otherDv;
       const offset=clamp((dx*nz-dz*nx)/(o.spec.length*.5),-1,1);
       const before=o.impact;
+      o.recoil=null; // The skid takes over the total velocity, including small contacts.
       const lift=Math.min(8,Math.max(0,otherDv-5.4)*.45);
       coasting.delete(o);
       o.impact={vx,vz,vy:Math.max(lift,before?.vy || 0),height:before?.height || 0,
@@ -685,8 +879,10 @@
       else v.speed-=dv*(nx*Math.sin(v.yaw)+nz*Math.cos(v.yaw));
       // A patrol's push bumper absorbs its own impact and concentrates the
       // damage on the target. The motion still follows the two vehicle masses.
-      damage(v,ram ? dv*.48 : dv,nx,nz);
-      damage(o,ram ? Math.max(otherDv,closing*.9) : otherDv,-nx,-nz);
+      const strikerPercent=impactSeverity(ram ? dv*.48 : dv);
+      const targetPercent=impactSeverity(ram ? Math.max(otherDv,closing*.9) : otherDv);
+      loseCondition(v,Math.round(v.maxHp*strikerPercent/100),nx,nz);
+      loseCondition(o,Math.round(o.maxHp*targetPercent/100),-nx,-nz);
       if ((v===active || o===active) && closing>1.2) {
         // Passive police contact against a stopped player is not a new offense.
         const other=v===active ? o : v;
@@ -704,6 +900,7 @@
       else if (v.driver && (previous==="traffic" || previous==="rejoining")) {
         const route=v.route, s=(route.nearest(v.x,v.z)+v.spec.length*1.6)%route.length;
         v.rejoin={s,target:routePose(route,s,v.spec.length),blocked:0};
+        if (v.type==="shuttle") setDoorOpen(v,0);
         v.mode="rejoining"; v.pass=null; v.backFor=0; v.wait=0; v.elevationAt=null;
       } else v.mode="parked";
     }
@@ -715,7 +912,7 @@
       for (let j=0;j<steps;j++) {
         const x=v.x+p.vx*slice,z=v.z+p.vz*slice,yaw=v.yaw+p.spin*slice;
         if (!clearGround(v,x,z,yaw)) {
-          damage(v,Math.hypot(p.vx,p.vz),p.vx/(speed || 1),p.vz/(speed || 1));
+          loseCondition(v,impactSeverity(Math.hypot(p.vx,p.vz)),p.vx/(speed || 1),p.vz/(speed || 1));
           p.vx=p.vz=p.spin=0; break;
         }
         const other=fleet.find(o=>o!==v && intersects(v,x,z,yaw,o,0));
@@ -733,7 +930,6 @@
         }
         v.x=x; v.z=z; v.yaw=yaw;
       }
-      if (speed>.2) K.combat.hitByVehicle?.(v,fromX,fromZ,speed);
       p.height=Math.max(0,p.height+(p.vy-9.5*dt)*dt);
       p.vy=p.height ? p.vy-19*dt : 0;
       const drag=Math.max(0,1-(p.height ? .22 : 5.5)*dt/(Math.hypot(p.vx,p.vz) || 1));
@@ -741,6 +937,7 @@
       const bank=Math.min(1,p.height*1.8);
       place(v); v.mesh.position.y+=p.height;
       v.mesh.rotation.set(p.pitch*bank,v.yaw,p.roll*bank,"YXZ");
+      if (speed>.2) K.combat.hitByVehicle?.(v,fromX,fromZ,speed);
       v.speed=Math.hypot(p.vx,p.vz);
       if (!p.height && v.speed<.20) finishSkid(v);
     }
@@ -760,6 +957,11 @@
       path.blocked=0; v.x=x; v.z=z; v.yaw=yaw; v.speed=advance/dt; place(v);
       if (d<=.22 && Math.cos(t.yaw-yaw)>.995) {
         v.s=path.s; Object.assign(v,t); v.mode="traffic"; v.rejoin=null; place(v);
+        // A collision can carry a bus past a platform. Resume service at the next one ahead.
+        if (v.route.stops) {
+          const index=v.route.stops.findIndex(stop=>stop.s>=v.s);
+          v.nextStop=index<0 ? 0 : index;
+        }
       }
     }
     function door(v,side,gap,shift=0) {
@@ -806,17 +1008,19 @@
       if (!v) return null;
       return v.driver ? L(v.name+" 빼앗기","Take "+v.name) : L(v.name+" 운전","Drive "+v.name);
     }
-    function clearFoot(v,x,z) {
+    function clearFoot(v,x,z,height=v.mesh.position.y) {
       return !P.blocked(x,z) && !fleet.some(o => o !== v && contains(o,x,z,.32)) &&
-        Math.abs(K.walkHeightAt(x,z)-v.mesh.position.y)<.86;
+        Math.abs(K.walkHeightAt(x,z)-height)<.86;
     }
     function entryPath(v,side,stance) {
       const start = {x:P.pos.x,z:P.pos.z};
       const clearSegment = (a,b) => {
         const count = Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.32));
+        let height=K.walkHeightAt(a.x,a.z);
         for (let j=1; j<=count; j++) {
           const x=mix(a.x,b.x,j/count), z=mix(a.z,b.z,j/count);
-          if (!clearFoot(v,x,z) || contains(v,x,z,.18)) return false;
+          if (!clearFoot(v,x,z,height) || contains(v,x,z,.18)) return false;
+          height=K.walkHeightAt(x,z);
         }
         return true;
       };
@@ -844,6 +1048,15 @@
       return {...local(pivot.x,pivot.z,yaw,0,-length/2),yaw,spec:{width:.14,length}};
     }
     function canOpen(v,side) {
+      if (v.type==="shuttle") {
+        // The panels fold inside. Only the passenger path over the sill needs kerb clearance.
+        const z=v.mesh.userData.doorCenterZ;
+        for (const gap of [.12,.44,.77]) {
+          const p=local(v.x,v.z,v.yaw,side*(v.spec.width/2+gap),z);
+          if (P.blocked(p.x,p.z) || fleet.some(o=>o!==v && contains(o,p.x,p.z,.30))) return false;
+        }
+        return true;
+      }
       for (const angle of [.23,.52,.80,1.02,1.19]) {
         const leaf=doorLeaf(v,-side*angle);
         if (fleet.some(o => o!==v && intersects(leaf,leaf.x,leaf.z,leaf.yaw,o))) return false;
@@ -857,19 +1070,21 @@
     function beginEntry(v) {
       const side=v.mesh.userData.doorSide, handle=v.mesh.userData.handleZ;
       const outside=(gap,along) => local(v.x,v.z,v.yaw,side*(v.spec.width/2+gap),along);
-      const stance=outside(.65,handle-.12);
-      const retreat=outside(.92,handle+.10);
-      const drop=outside(1.13,handle-1.35);
+      const bus=v.type==="shuttle", center=v.mesh.userData.doorCenterZ;
+      const stance=outside(.65,bus ? center : handle-.12);
+      const retreat=outside(.92,bus ? center : handle+.10);
+      const drop=outside(1.13,bus ? center-.20 : handle-1.35);
       const path=entryPath(v,side,stance);
-      if (!path || !canOpen(v,side) || ![retreat,drop].every(p => clearFoot(v,p.x,p.z))) {
+      const curbY=bus ? K.walkHeightAt(stance.x,stance.z) : v.mesh.position.y;
+      const pullClear=(bus && !v.driver) || [retreat,drop].every(p=>clearFoot(v,p.x,p.z,curbY));
+      if (!path || !canOpen(v,side) || !pullClear) {
         K.toast?.(L("차문을 열 공간이 필요합니다.","Leave room beside the door."));
         return;
       }
       const seat=v.mesh.userData.seat, seatPos=local(v.x,v.z,v.yaw,seat.x,seat.z);
-      const bus=v.type==="shuttle";
       const contact=local(v.x,v.z,v.yaw,bus ? -.04 : side*(v.spec.width/2+.10),bus ? seat.z : handle+.29);
       transition={vehicle:v,side,path,stance,retreat,drop,contact,seatPos,seatHead:v.mesh.position.y+seat.y,
-        bus,occupied:v.driver,phase:"approach",elapsed:0,duration:Math.max(.12,path.length/3.5),initialYaw:P.yaw};
+        bus,initialOpen:v.doorOpen,occupied:v.driver,phase:"approach",elapsed:0,duration:Math.max(.12,path.length/3.5),initialYaw:P.yaw};
       coasting.delete(v);
       v.mode="boarding"; v.speed=0; P.speed=0;
     }
@@ -895,7 +1110,6 @@
       const between=(a,b,f) => ({x:mix(a.x,b.x,f),z:mix(a.z,b.z,f)});
       const ground=p => K.walkHeightAt(p.x,p.z);
       const cabin=v.mesh.position.y-.035;
-      const doorAngle=-t.side*1.19;
       const setPhase=(phase,duration) => { t.phase=phase; t.elapsed=0; t.duration=duration; };
       while (transition && dt>0) {
         const slice=Math.min(dt,t.duration-t.elapsed);
@@ -917,12 +1131,12 @@
               }
               distance-=length;
             }
-            if (progress===1) setPhase("open",.42);
+            if (progress===1) setPhase("open",t.bus ? shuttleDoorTime : .42);
             break;
           }
           case "open":
-            v.hinge.rotation.y=doorAngle*ease(clamp((progress-.18)/.82,0,1));
-            showPose(t.stance,ground(t.stance),inside,.14*f,1.20*f,0);
+            setDoorOpen(v,t.bus ? mix(t.initialOpen,1,f) : ease(clamp((progress-.18)/.82,0,1)));
+            showPose(t.stance,ground(t.stance),inside,t.bus ? 0 : .14*f,t.bus ? 0 : 1.20*f,0);
             if (progress===1) setPhase(t.occupied ? "reach" : "enter",t.occupied ? .35 : .75);
             break;
           case "reach":
@@ -946,7 +1160,7 @@
             break;
           case "enter": {
             const from=t.occupied ? t.retreat : t.stance;
-            const doorZ=v.mesh.userData.handleZ+.23;
+            const doorZ=t.bus ? v.mesh.userData.doorCenterZ : v.mesh.userData.handleZ+.23;
             const sill=local(v.x,v.z,v.yaw,t.side*(v.spec.width/2+.02),doorZ);
             p=progress<.45 ? between(from,sill,ease(progress/.45)) : between(sill,t.seatPos,ease((progress-.45)/.55));
             const seatedY=t.seatHead-1.47, crouch=ease(clamp(progress/.48,0,1));
@@ -961,12 +1175,12 @@
               if (rig.legL && rig.legR) rig.legL.position.y=rig.legR.position.y=.36;
               if (rig.body) { rig.body.position.y=1; rig.body.scale.y=1; }
               v.occupant.children[0].material=driverJacket; v.occupant.visible=true;
-              setPhase("close",.38);
+              setPhase("close",t.bus ? shuttleDoorTime : .38);
             }
             break;
           }
           case "close":
-            v.hinge.rotation.y=doorAngle*(1-f); P.mesh.visible=false;
+            setDoorOpen(v,1-f); P.mesh.visible=false;
             P.pos.set(mix(t.seatPos.x,v.x,f),mix(t.seatHead-1.47,cabin,f),mix(t.seatPos.z,v.z,f));
             if (progress===1) {
               v.mode="player"; active=v; transition=null; syncPlayer(v);
@@ -979,7 +1193,7 @@
     function interact() {
       if (transition || K.combat.recovering) return true;
       if (active) {
-        if (active.speed) { beginJump(active); return true; }
+        if (active.speed || active.type==="shuttle") { beginExit(active); return true; }
         const p=landing(active);
         if (!p) { K.toast?.(L("문을 열 공간이 필요합니다.","Leave room to open a door.")); return true; }
         active.occupant.visible=false; active.mode=active.hp ? "parked" : "wreck"; active.speed=0; active=null;
@@ -994,15 +1208,16 @@
     function jumpPoint(t, u) {
       const v=t.vehicle, seat=v.mesh.userData.seat;
       const across=ease(Math.min(1,u/.84));
-      const side=mix(seat.x,t.side*(v.spec.width/2+1.55),across);
-      const along=mix(seat.z,v.mesh.userData.handleZ+.1,across);
+      const side=mix(seat.x,t.side*(v.spec.width/2+(t.stepOff ? .93 : 1.55)),across);
+      const along=v.type==="shuttle" ? mix(seat.z,v.mesh.userData.doorCenterZ,Math.min(1,across/.6))
+        : mix(seat.z,v.mesh.userData.handleZ+.1,across);
       const p=local(t.x,t.z,t.yaw,side,along), drift=t.travel*(u-.34*u*u);
       return {x:p.x+t.dirX*drift,z:p.z+t.dirZ*drift};
     }
     function planJump(t) {
       const v=t.vehicle;
       t.x=v.x; t.z=v.z; t.yaw=v.yaw; t.floorY=v.mesh.position.y-.035;
-      t.flight=.50+Math.min(.16,Math.abs(v.speed)*.006);
+      t.flight=t.stepOff ? .85 : .50+Math.min(.16,Math.abs(v.speed)*.006);
       const motion=velocity(v), speed=Math.hypot(motion.vx,motion.vz), travel=speed*t.flight;
       t.dirX=motion.vx/(speed || 1); t.dirZ=motion.vz/(speed || 1);
       // Sweep the arc at sub-metre intervals. Shorten the forward drift if a
@@ -1021,8 +1236,8 @@
       }
       return false;
     }
-    function beginJump(v) {
-      const t={exiting:true,phase:"exit-open",vehicle:v,side:v.mesh.userData.doorSide,
+    function beginExit(v) {
+      const t={exiting:true,phase:"exit-open",stepOff:v.type==="shuttle" && !v.speed && !v.impact,vehicle:v,side:v.mesh.userData.doorSide,
         kmh:Math.round(Math.abs(v.speed)*3.6),heading:v.impact ? Math.atan2(v.impact.vx,v.impact.vz) : v.yaw+(v.speed<0 ? Math.PI : 0),elapsed:0};
       if (!canOpen(v,t.side) || !planJump(t)) {
         K.toast?.(L("차문 옆에 공간이 필요합니다.","Leave room beside the door."));
@@ -1030,44 +1245,75 @@
       }
       transition=t; active=null;
       if (v.impact) v.impact.resume="parked";
+      else if (t.stepOff) v.mode="boarding";
       else { v.mode="coasting"; coasting.add(v); }
     }
-    function animateJump(t,dt) {
+    function animateExit(t,dt) {
       const v=t.vehicle;
       t.elapsed+=dt;
+      if (t.phase==="exit-close") {
+        const u=Math.min(1,t.elapsed/shuttleDoorTime);
+        setDoorOpen(v,1-ease(u));
+        if (u===1) { v.mode=v.hp ? "parked" : "wreck"; transition=null; }
+        return;
+      }
       if (t.phase==="exit-open") {
-        const u=Math.min(1,t.elapsed/.22);
-        v.hinge.rotation.y=-t.side*1.19*ease(u);
+        const u=Math.min(1,t.elapsed/(v.type==="shuttle" ? shuttleDoorTime : .22));
+        setDoorOpen(v,ease(u));
         syncPlayer(v);
         if (u<1) return;
         if (!planJump(t)) {
           // Traffic can close the gap while the door is opening.
-          coasting.delete(v); v.hinge.rotation.y=0; v.mode=v.hp ? "player" : "wreck";
+          coasting.delete(v); setDoorOpen(v,0); v.mode=v.hp ? "player" : "wreck";
           active=v; transition=null;
           K.toast?.(L("차문 옆이 막혔습니다.","The exit is blocked."));
           return;
         }
-        v.occupant.visible=false; t.phase="leap"; t.elapsed=0;
+        v.occupant.visible=false; t.phase=t.stepOff ? "step-off" : "leap"; t.elapsed=0;
       }
       const u=Math.min(1,t.elapsed/t.flight), p=jumpPoint(t,u), ground=K.walkHeightAt(p.x,p.z);
       const seatY=t.floorY+.035+v.mesh.userData.seat.y-1.47;
       const jumpHeight=.43*Math.min(1,t.kmh/12)+.003*Math.min(t.kmh,100);
       const lift=4*u*(1-u)*jumpHeight;
       const crouch=1-ease(u);
-      showPose(p,mix(seatY,ground,u)+lift,face(t.yaw,t.heading,u),.35*Math.sin(Math.PI*u),
-        .40+.9*Math.sin(Math.PI*u),1.2*crouch);
+      const heading=t.stepOff ? t.yaw+t.side*Math.PI/2 : t.heading;
+      showPose(p,mix(seatY,ground,u)+lift,face(t.yaw,heading,u),t.stepOff ? 0 : .35*Math.sin(Math.PI*u),
+        t.stepOff ? .15*crouch : .40+.9*Math.sin(Math.PI*u),1.2*crouch);
+      if (t.stepOff) {
+        if (u===1) { P.speed=0; t.phase="exit-close"; t.elapsed=0; }
+        return;
+      }
       P.mesh.rotation.z=-t.side*.46*Math.sin(Math.PI*u);
-      v.hinge.rotation.y=-t.side*1.19*(1-ease(clamp((u-.55)/.45,0,1)));
+      setDoorOpen(v,1-ease(clamp((u-.55)/.45,0,1)));
       if (u===1) {
         P.speed=0; transition=null;
         if (!v.speed) v.mode=v.hp ? "parked" : "wreck";
         K.combat.landFromVehicle(t.kmh,t.heading);
       }
     }
+    // Tyres dissipate a small sideways impulse while the driver retains control.
+    // An AI driver also eases the offset back onto its scheduled lane.
+    function stepRecoil(v,dt) {
+      const r=v.recoil, lane=v.mode==="traffic";
+      const drag=Math.exp(-5*dt), travel=(1-drag)/5, center=lane ? 1-Math.exp(-3*dt) : 0;
+      const dx=r.vx*travel-r.offsetX*center, dz=r.vz*travel-r.offsetZ*center;
+      const angle=r.spin*travel-r.angle*center, x=v.x+dx, z=v.z+dz, yaw=v.yaw+angle;
+      if (clearGround(v,x,z,yaw) && !fleet.some(other=>other!==v && intersects(v,x,z,yaw,other,0))) {
+        v.x=x; v.z=z; v.yaw=yaw;
+        if (lane) { r.offsetX+=dx; r.offsetZ+=dz; r.angle+=angle; }
+      }
+      r.vx*=drag; r.vz*=drag; r.spin*=drag;
+      r.vy=(r.vy-r.height*85*dt)*Math.exp(-9*dt);
+      r.height+=r.vy*dt;
+      if (Math.abs(r.vx)+Math.abs(r.vz)+Math.abs(r.spin)+Math.abs(r.vy)+Math.abs(r.height)<.0001 &&
+          (!lane || Math.abs(r.offsetX)+Math.abs(r.offsetZ)+Math.abs(r.angle)<.0001)) v.recoil=null;
+      place(v);
+    }
     function update(dt) {
       ageBlasts(dt);
       for (const v of fleet) {
         for (const other of v.contacts) if (!intersects(v,v.x,v.z,v.yaw,other,.45)) v.contacts.delete(other);
+        if (v.recoil) stepRecoil(v,dt);
         if (v.impact) slide(v,dt);
         else if (v.mode==="rejoining") rejoin(v,dt);
         if (v.smoke && v.mesh.visible) updateSmoke(v,dt);
@@ -1080,13 +1326,13 @@
           if (transition?.vehicle!==v) v.mode=v.hp ? "parked" : "wreck";
         }
       }
-      if (transition?.exiting) animateJump(transition,dt);
+      if (transition?.exiting) animateExit(transition,dt);
       else if (transition) animateEntry(dt);
     }
     function drive(dt,steer,throttle,brake) {
       const v=active;
       if (!v) return;
-      if (!v.hp || v.impact) { syncPlayer(v); return; }
+      if (!v.hp || v.impact || (K.shuttleJob?.servicing && K.shuttleJob.vehicle===v)) { syncPlayer(v); return; }
       steer=clamp(steer,-1,1); throttle=clamp(throttle,-1,1);
       v.driverSteer=-steer*.53;
       if (brake) v.speed=towards(v.speed,0,dt*15);
@@ -1111,7 +1357,7 @@
         const x=v.x+Math.sin(facing)*distance/steps, z=v.z+Math.cos(facing)*distance/steps;
         if (!clearGround(v,x,z,yaw)) {
           const sign=Math.sign(v.speed);
-          damage(v,Math.abs(v.speed),sign*Math.sin(facing),sign*Math.cos(facing));
+          loseCondition(v,impactSeverity(Math.abs(v.speed)),sign*Math.sin(facing),sign*Math.cos(facing));
           v.speed=0; break;
         }
         const other=fleet.find(o=>o!==v && intersects(v,x,z,yaw,o,0));
@@ -1125,7 +1371,8 @@
     }
     function openDoor() {
       const v=transition?.vehicle;
-      return v && Math.abs(v.hinge.rotation.y)>.08 ? doorLeaf(v,v.hinge.rotation.y) : null;
+      // Only car doors protrude outside the body's existing collision footprint.
+      return v && v.type!=="shuttle" && Math.abs(v.hinge.rotation.y)>.08 ? doorLeaf(v,v.hinge.rotation.y) : null;
     }
     function occupiedAt(x,z,padding=.25,ignoreVehicle=null) {
       if (fleet.some(v => v!==ignoreVehicle && contains(v,x,z,padding))) return true;
@@ -1144,8 +1391,11 @@
       } else disposePatrol(v);
     }
     function disposePatrol(v) {
+      if (v.police) disposeVehicle(v);
+    }
+    function disposeVehicle(v) {
       const idx=fleet.indexOf(v);
-      if (!v.police || idx<0) return;
+      if (idx<0) return;
       fleet.splice(idx,1); coasting.delete(v);
       for (const o of fleet) o.contacts.delete(v);
       K.scene.remove(v.mesh);
@@ -1156,16 +1406,35 @@
       v.smoke?.dispose();
       v.wheels.dispose();
     }
+    // Dispatch a driverless spare at the kerb, clear of the circulating buses.
+    let dutyBus=null;
+    function dispatchShuttle() {
+      if (active || transition) return null;
+      const spec=specs.shuttle;
+      for (const offset of [-3.7,-13.7,6.5]) {
+        const s=stops[0].s+offset, lane=routePose(olev,s,spec.length);
+        const bay={...local(lane.x,lane.z,lane.yaw,-.65,0),yaw:lane.yaw,spec,dutyShuttle:true};
+        if (contains(bay,P.pos.x,P.pos.z,.28) ||
+            fleet.some(o=>o!==dutyBus && intersects(bay,bay.x,bay.z,bay.yaw,o,.38))) continue;
+        if (dutyBus) disposeVehicle(dutyBus);
+        dutyBus=spawn("shuttle",olev,s,bay);
+        dutyBus.driver=false; dutyBus.occupant.visible=false;
+        beginEntry(dutyBus);
+        return dutyBus;
+      }
+      return null;
+    }
     function releasePlayer() {
       const v=active || transition?.vehicle;
       if (!v) return;
       active=null; transition=null; coasting.delete(v);
-      v.hinge.rotation.y=0; v.occupant.visible=v.driver;
+      setDoorOpen(v,0); v.occupant.visible=v.driver;
       if (!v.impact) { v.speed=0; v.mode=v.hp ? "parked" : "wreck"; }
       showPose(P.pos,P.pos.y,P.yaw,0,0,0); P.speed=0;
     }
-    K.vehicles={ fleet, shuttle, shuttles, stops, get active() { return active; }, get transition() { return transition; },
-      prompt, interact, animateEntry, drive, occupiedAt, update, createPatrol, movePatrol, removePatrol, releasePlayer };
+    K.vehicles={ bodyPoint, hitBody, birdImpact, fleet, shuttle, shuttles, stops, get active() { return active; }, get transition() { return transition; },
+      prompt, interact, animateEntry, drive, occupiedAt, update, createPatrol, movePatrol, removePatrol, releasePlayer,
+      dispatchShuttle, shuttleDoorTime, setDoorOpen, canOpenDoor: v=>canOpen(v,v.mesh.userData.doorSide) };
     // If an abandoned car occupies a lane, move out and rejoin gradually.
     // A manoeuvre is checked against the mapped carriageway before it starts.
     function passPoint(route,s,pass) {
@@ -1184,6 +1453,11 @@
       const a=passPoint(v.route,s+v.spec.length*.36,pass);
       const b=passPoint(v.route,s-v.spec.length*.36,pass);
       return {...c,yaw:Math.atan2(a.x-b.x,a.z-b.z)};
+    }
+    function lanePose(v,s) {
+      const p=trafficPose(v,s);
+      if (v.recoil) { p.x+=v.recoil.offsetX; p.z+=v.recoil.offsetZ; p.yaw+=v.recoil.angle; }
+      return p;
     }
     const carriageways=new Set(["unclassified","tertiary","residential","service"]);
     function planPass(v,other) {
@@ -1231,13 +1505,13 @@
       // Terrain/road lookup dominates the pose update. Keep horizontal motion
       // smooth every frame and resample height when crossing a metre of road.
       if (!v.elevationAt || Math.hypot(v.x-v.elevationAt.x,v.z-v.elevationAt.z)>.85) {
-        pos.y=K.walkHeightAt(v.x,v.z)+.035; v.elevationAt={x:v.x,z:v.z};
+        v.elevationAt={x:v.x,z:v.z,y:K.walkHeightAt(v.x,v.z)+.035};
       }
-      pos.x=v.x; pos.z=v.z; v.mesh.rotation.y=v.yaw;
+      pos.set(v.x,v.elevationAt.y+(v.recoil?.height || 0),v.z); v.mesh.rotation.y=v.yaw;
     }
     function makeRoom(v,dt) {
       const d=Math.min(v.backFor,dt*1.5), s=(v.s-d+v.route.length)%v.route.length;
-      const p=trafficPose(v,s);
+      const p=lanePose(v,s);
       const noRoom=fleet.some(o => o!==v && intersects(v,p.x,p.z,p.yaw,o)) ||
         (!active && contains({...v,...p},P.pos.x,P.pos.z,.45));
       if (noRoom) { v.backFor=0; v.checkIn=1; return; }
@@ -1292,7 +1566,11 @@
         if (v.mode !== "traffic") { v.mesh.visible=true; continue; }
         // A stationary bus still needs to reappear when the player approaches.
         if (!v.speed) displayTraffic(v);
-        if (v.wait > 0) { v.wait = Math.max(0,v.wait-dt); continue; }
+        if (v.wait > 0) {
+          v.wait=Math.max(0,v.wait-dt);
+          if (v.type==="shuttle") setDoorOpen(v,Math.min(1,v.doorOpen+dt/shuttleDoorTime,v.wait/shuttleDoorTime));
+          continue;
+        }
         if (checkParked(v,dt)) { v.speed=0; continue; }
         const route=v.route, isBus=v.type==="shuttle";
         const stop = isBus && route.stops[v.nextStop];
@@ -1305,10 +1583,11 @@
         const occupied=fleet.some(o => o!==v && contains(o,ahead.x,ahead.z,o.mode==="traffic" ? .36 : .12));
         const onFoot=!active && Math.hypot(P.pos.x-ahead.x,P.pos.z-ahead.z)<1.55;
         const advance=Math.min(speed*dt,remaining);
-        const s=(v.s+advance)%route.length, next=trafficPose(v,s);
+        const s=(v.s+advance)%route.length, next=lanePose(v,s);
         const playerInPath=!active && contains({...v,...next},P.pos.x,P.pos.z,.4);
         const doorInPath=leaf && intersects(v,next.x,next.z,next.yaw,leaf);
-        if (occupied || onFoot || playerInPath || doorInPath || fleet.some(o => o!==v && intersects(v,next.x,next.z,next.yaw,o)) || yieldAtCrossing(v,next)) {
+        if (occupied || onFoot || playerInPath || doorInPath || K.waterbirds?.shouldYield(v) ||
+            fleet.some(o => o!==v && intersects(v,next.x,next.z,next.yaw,o)) || yieldAtCrossing(v,next)) {
           v.speed=0; continue;
         }
         const fromX=v.x,fromZ=v.z;

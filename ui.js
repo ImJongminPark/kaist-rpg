@@ -54,6 +54,7 @@
       [L("운전", "Drive"), L("W/S로 가속과 후진, A/D로 조향. 스페이스로 제동", "W/S to accelerate or reverse, A/D to steer. Space to brake")]
     ];
     controls.push([L("수배", "Wanted"), L("차를 빼앗거나 사람이나 남의 차를 치면 신고가 들어올 수 있습니다. 오른쪽 아래 별이 뜨면 순찰차가 들이받고, 차에서 내리면 순경이 쫓아와 주먹을 휘두릅니다.", "Stealing a vehicle or hitting someone or their car can get you reported. When stars appear in the lower right, patrol cars ram your vehicle. On foot, officers chase you and throw punches.")]);
+    controls.push([L("셔틀 알바", "Shuttle shift"), L("학생식당 정류장 표지에서 E로 근무를 시작합니다. 미니맵의 OLEV 노선을 따라 각 정류장에 멈춰 E로 승하차하세요. 하차한 학생 한 명당 10 XP를 받으며, 학생식당으로 돌아오면 한 바퀴가 끝납니다.", "Press E at the Student Cafeteria stop. Follow the OLEV route on the minimap and stop at each platform. Press E to exchange passengers and earn 10 XP per drop-off. Return to the cafeteria to complete the circuit.")]);
     $("card").innerHTML = `<h2>${esc(L("조작법", "Controls"))}</h2><div class="sub">KAIST RPG</div>` +
       `<dl class="controls">${controls.map(([key, action]) => `<dt>${esc(key)}</dt><dd>${esc(action)}</dd>`).join("")}</dl>` +
       `<div class="fact">${esc(L("건물을 처음 찾거나 퀘스트를 완료하거나 주먹 대결에서 이기면 XP를 받습니다. 레벨이 오르면 새 칭호를 얻을 수 있습니다.", "Earn XP by discovering buildings, completing quests, or winning fistfights. Higher levels unlock new titles."))}</div>` +
@@ -88,6 +89,48 @@
     }
     mini = { c, s, X0, Z0 };
   }
+  function openShuttleMap() {
+    const job=K.shuttleJob, stops=job.stops, active=job.stop;
+    const stopName=s=>esc(L(s.name,s.en)), start=stops[0];
+    const list=stops.map((s,i)=>
+      `<li${s===active ? ' aria-current="step"' : ""}><b>${i+1}</b>${stopName(s)}</li>`).join("");
+    const title=L("OLEV 교내셔틀 노선도","OLEV campus shuttle route");
+    cardB=null;
+    $("card").innerHTML=`<h2>${title}</h2><div class="sub">${stopName(start)} ${L("출발 및 도착","round trip")}</div>`+
+      `<div class="route-layout"><canvas id="olev-map" width="610" height="484" role="img" aria-label="${title}"></canvas>`+
+      `<ol class="route-stops">${list}</ol></div><div class="row"><a class="route-source" href="https://www.kaist.ac.kr/kr/html/kaist/01140203.html" target="_blank" rel="noopener">${L("KAIST 공식 노선도","KAIST shuttle guide")}</a><button id="c-close">${L("닫기","Close")}</button></div>`;
+    $("card").hidden=false; $("c-close").onclick=closeCard;
+    const cv=$("olev-map"), g=cv.getContext("2d"), W=cv.width,H=cv.height, track=[];
+    for(let s=0;s<job.route.length;s+=5) track.push(job.route.at(s));
+    const xs=track.map(p=>p.x), zs=track.map(p=>p.z);
+    const xMin=Math.min(...xs), xMax=Math.max(...xs), zMin=Math.min(...zs), zMax=Math.max(...zs);
+    const k=Math.min((W-62)/(xMax-xMin),(H-62)/(zMax-zMin));
+    const X=x=>(x-(xMin+xMax)/2)*k+W/2, Y=z=>(z-(zMin+zMax)/2)*k+H/2;
+    g.fillStyle="#e8efe0"; g.fillRect(0,0,W,H);
+    g.drawImage(mini.c,X(mini.X0),Y(mini.Z0),1024*k/mini.s,1024*k/mini.s);
+    g.beginPath(); track.forEach((p,i)=>i ? g.lineTo(X(p.x),Y(p.z)) : g.moveTo(X(p.x),Y(p.z)));
+    g.closePath(); g.lineCap="round"; g.lineJoin="round"; g.strokeStyle="#fff"; g.lineWidth=10; g.stroke();
+    g.strokeStyle="#08746e"; g.lineWidth=5; g.stroke();
+    // Use the actual direction of travel for each arrow, including the return leg.
+    stops.forEach((a,i)=>{
+      const b=stops[(i+1)%stops.length], span=(b.s-a.s+job.route.length)%job.route.length;
+      const p=job.route.at(a.s+span/2), q=job.route.at(a.s+span/2+3);
+      g.save(); g.translate(X(p.x),Y(p.z)); g.rotate(Math.atan2(q.z-p.z,q.x-p.x));
+      g.beginPath(); g.moveTo(8,0); g.lineTo(-6,-6); g.lineTo(-3,0); g.lineTo(-6,6);
+      g.closePath(); g.fillStyle="#075b65"; g.fill(); g.restore();
+    });
+    stops.forEach((stop,i)=>{
+      const x=X(stop.x),y=Y(stop.z),selected=stop===active;
+      g.beginPath(); g.arc(x,y,selected?17:14,0,Math.PI*2);
+      g.fillStyle=selected?"#00505b":"#fff"; g.fill(); g.lineWidth=2; g.strokeStyle="#075b65"; g.stroke();
+      g.fillStyle=selected?"#fff":"#075b65"; g.font="bold 20px system-ui"; g.textAlign="center";
+      g.textBaseline="middle"; g.fillText(String(i+1),x,y);
+    });
+    g.font="15px system-ui"; g.textBaseline="bottom"; g.textAlign="left";
+    const credit="© OpenStreetMap contributors";
+    g.fillStyle="#fffffff0"; g.fillRect(0,H-21,g.measureText(credit).width+9,21);
+    g.fillStyle="#364345"; g.fillText(credit,4,H-2);
+  }
   function drawMini() {
     const cv = $("mini"), g = cv.getContext("2d"), W = cv.width, P = K.player, S = K.rpg.state;
     const R = 240; // 보이는 반경(m)
@@ -108,6 +151,21 @@
       g.fillStyle = "#fff"; g.fillRect(-3, -4, 6, 4); g.fillRect(-3, 3, 2, 1); g.fillRect(1, 3, 2, 1);
       g.restore();
     }
+    const job=K.shuttleJob, stop=job.marker;
+    if (job.phase!=="idle" || !K.vehicles.active) {
+      const xy=p=>[(p.x-P.pos.x)*k,(p.z-P.pos.z)*k];
+      if (job.phase==="driving") {
+        const line=job.line, start=Math.max(0,job.checkpoint-1);
+        g.beginPath(); g.moveTo(...xy(line[start]));
+        for(let i=start+1;i<line.length;i++) g.lineTo(...xy(line[i]));
+        g.strokeStyle="#07817c"; g.lineWidth=2.3; g.stroke();
+      }
+      const [x,y]=xy(stop), d=Math.hypot(x,y), inset=Math.min(1,(W/2-9)/(d || 1));
+      g.save(); g.translate(x*inset,y*inset); g.rotate(-P.cam.yaw);
+      g.fillStyle="#086963"; g.strokeStyle="#fff"; g.lineWidth=1.6;
+      g.beginPath(); g.roundRect(-6,-7,12,14,3); g.fill(); g.stroke();
+      g.fillStyle="white"; g.fillRect(-3.5,-4.5,7,5); g.fillRect(-3.5,2.5,2,1.5); g.fillRect(1.5,2.5,2,1.5); g.restore();
+    }
     for (const unit of K.wanted.units) {
       const mark = (p, color, radius) => {
         g.beginPath(); g.arc((p.x - P.pos.x) * k, (p.z - P.pos.z) * k, radius, 0, Math.PI * 2);
@@ -123,6 +181,8 @@
 
   K.onBuilt(function () {
     $("b-help").onclick = help;
+    $("b-shuttle-map").textContent=L("노선도","Route map");
+    $("b-shuttle-map").onclick=openShuttleMap;
     $("b-lang").textContent = I18N.lang === "en" ? "한" : "EN";
     $("b-lang").onclick = () => I18N.set(I18N.lang === "en" ? "ko" : "en");
     drawMiniBase(); stat();
@@ -155,7 +215,7 @@
       const car = K.vehicles.active;
       condition.hidden = !car;
       if (car && (lastCarHP !== car.hp || carHP.max !== car.maxHp)) {
-        const percent = Math.round(100 * car.hp / car.maxHp);
+        const percent = Math.round(1000 * car.hp / car.maxHp) / 10;
         lastCarHP = car.hp;
         carHP.max = car.maxHp; carHP.value = car.hp;
         hpText.textContent = percent + "%";
@@ -192,7 +252,7 @@
     K.on("quest", q => toast(L(`퀘스트 완료: ${q.t}  +${q.xp} XP`, `Quest complete: ${q.t}  +${q.xp} XP`), true));
     K.on("act", () => {
       if (!$("card").hidden) return closeCard();
-      if (K.combat.down || K.combat.recovering || K.vehicles.interact()) return;
+      if (K.combat.down || K.combat.recovering || K.shuttleJob.interact() || K.vehicles.interact()) return;
       if (near) openCard(near, K.rpg.visit(near));
     });
     K.on("close", closeCard);
@@ -208,14 +268,20 @@
         updateDriveControl();
         updateStatus();
         const h = $("hint");
-        let msg = K.vehicles.prompt();
+        const shift=$("shuttle-shift"), status=K.shuttleJob.status();
+        shift.hidden=!status;
+        if (status) {
+          if (shift.querySelector("strong").textContent!==status[0]) shift.querySelector("strong").textContent=status[0];
+          if (shift.lastElementChild.textContent!==status[1]) shift.lastElementChild.textContent=status[1];
+        }
+        let msg = K.shuttleJob.prompt() || K.vehicles.prompt();
         if (!msg && near) {
           const b = near.b;
           msg = ((I18N.lang === "en" && b.en) || b.n || b.d || L("건물", "Building")) +
             (K.rpg.state.seen[K.rpg.key(near)] ? "" : L("  (처음)", "  (new)"));
         }
         if (msg) {
-          msg = (touch ? "Ⓔ  " : "E  ") + msg;
+          if (!K.shuttleJob.servicing) msg = (touch ? "Ⓔ  " : "E  ") + msg;
           if (driving) msg += "  |  " + Math.round(Math.abs(P.speed) * 3.6) + " km/h";
           if (h.textContent !== msg) h.textContent = msg;
         }

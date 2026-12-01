@@ -1,0 +1,45 @@
+const assert = require("node:assert/strict");
+
+module.exports = async ({browser, base}) => {
+  const page = await browser.newPage();
+  try {
+    await page.goto(base + "?gfx=low&lang=en");
+    await page.locator("#c-close").click({timeout: 90000});
+    const result = await page.evaluate(async () => {
+      const K = __g;
+      await K.ground.userData.ready;
+      const hooks = K.frameHooks.splice(0);
+      const {shuttles} = K.vehicles, route = shuttles[0].route, stops = route.stops;
+      const buses = shuttles.map(bus => ({bus, start: bus.nextStop, visits: [], dwells: []}));
+      const platforms = stops.map(stop => {
+        const point = route.at(stop.s), a = route.at(stop.s - 2), b = route.at(stop.s + 2);
+        const yaw = Math.atan2(b.x - a.x, b.z - a.z);
+        const kerb = (stop.z - point.z) * Math.sin(yaw) - (stop.x - point.x) * Math.cos(yaw);
+        return {id: stop.id, name: stop.name, kerb, blocked: K.player.blocked(stop.x, stop.z)};
+      });
+      // Advance normal traffic, including cars and their signals, until both buses
+      // have actually stopped at all eleven platforms and returned to their starting stop.
+      for (let frame = 0; frame < 30 * 1200 && buses.some(b => b.visits.length < stops.length); frame++) {
+        const previous = shuttles.map(b => b.nextStop);
+        for (const hook of hooks) hook(1 / 30);
+        for (const [i, run] of buses.entries()) {
+          const bus = run.bus;
+          if (previous[i] === bus.nextStop || run.visits.length === stops.length) continue;
+          run.visits.push(previous[i]);
+          run.dwells.push(bus.speed === 0 && bus.wait > 0 && Math.abs(bus.s - stops[previous[i]].s) < .1);
+        }
+      }
+      return {length: route.length, platforms, sameRoute: shuttles.every(b => b.route === route),
+        buses: buses.map(({bus, start, visits, dwells}) => ({start, visits, dwells, at: [bus.x, bus.z], next: bus.nextStop}))};
+    });
+    assert.ok(result.sameRoute);
+    assert.deepEqual(result.platforms.map(p => p.id),
+      ["N11", "N3", "E11", "E7", "E21", "E19", "E1", "W1-1", "KISTI", "W4", "W11"]);
+    assert.ok(result.length > 3000 && result.length < 5500, "campus-wide circuit in metres");
+    for (const p of result.platforms) assert.ok(!p.blocked && p.kerb > 1.3 && p.kerb < 9, JSON.stringify(p));
+    for (const b of result.buses) {
+      assert.deepEqual(b.visits, Array.from({length: 11}, (_, i) => (b.start + i) % 11), JSON.stringify(b));
+      assert.ok(b.dwells.every(Boolean), "each stop has a stationary dwell");
+    }
+  } finally { await page.close(); }
+};

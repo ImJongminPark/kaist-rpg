@@ -78,15 +78,15 @@ module.exports = async ({ browser, base }) => {
         assert.ok(await page.locator("#wanted").isHidden());
         assert.equal(await page.evaluate(() => __g.combat.hp), 100);
       } else if (scene === "driving") {
-        // Drive out of the forecourt, coast through the bend and accelerate again.
+        // Follow the left bend out of the forecourt, then accelerate as the patrol closes from behind.
         const advance = frames => page.evaluate(n => tick(n), frames);
         await page.keyboard.down("w");
         await page.keyboard.down("a"); await advance(28);
         await page.keyboard.up("a"); await advance(36);
         await page.keyboard.down("a"); await advance(10);
         await page.keyboard.up("w"); await advance(41);
-        await page.keyboard.up("a"); await advance(27);
-        await page.keyboard.down("w"); await page.keyboard.down("d");
+        await page.keyboard.up("a"); await advance(36);
+        await page.keyboard.down("w"); await page.keyboard.down("a");
         const impact = await page.evaluate(() => {
           const K = __g, car = K.vehicles.active, patrol = K.wanted.units[0].car;
           for (let i = 0; i < 50; i++) {
@@ -112,7 +112,7 @@ module.exports = async ({ browser, base }) => {
           }
           return null;
         });
-        await page.keyboard.up("d"); await page.keyboard.up("w");
+        await page.keyboard.up("a"); await page.keyboard.up("w");
         assert.ok(impact?.ramming, "patrol initiates contact during the escape");
         assert.ok(impact.speed > 8 && impact.patrolSpeed > impact.speed, "closing on a moving sedan");
         assert.ok(impact.behind > 2 && impact.alignment > .7, "patrol hits the rear while travelling in the same direction");
@@ -143,7 +143,7 @@ module.exports = async ({ browser, base }) => {
           assert.equal(hit.reported, true, "the driver who rear-ends a patrol can be reported");
         } else {
           assert.ok(Math.abs(hit.lift - 3.12) < .03, "both update orders give the player's sedan the same upward kick");
-          assert.equal(hit.hp, 54); assert.equal(hit.copHP, 89);
+          assert.equal(hit.hp, 162); assert.equal(hit.copHP, 267);
           assert.equal(hit.reported, false, "being rammed is not a new offense");
         }
         assert.equal(hit.bounced, false);
@@ -223,7 +223,7 @@ module.exports = async ({ browser, base }) => {
         assert.ok(impact.personHit && impact.personHP < 60, JSON.stringify(impact));
         assert.equal(await page.evaluate(() => __g.rpg.state.xp), 0, "traffic impacts do not award fight XP");
         assert.ok(impact.lift > .3 && impact.tilt > .05 && impact.distance > 3, JSON.stringify(impact));
-        assert.ok(impact.carHP < 100 && impact.otherHP < 100);
+        assert.ok(impact.carHP < 300 && impact.otherHP < 300);
         assert.equal(await page.locator("#car-hp").evaluate(bar => bar.value), impact.carHP);
         assert.ok(impact.level > 0);
         for (const reason of ["pedestrian", "collision"]) {
@@ -233,4 +233,55 @@ module.exports = async ({ browser, base }) => {
       assert.deepEqual(errors, []);
     } finally { await page.close(); }
   }
+  await checkCollisionDamage(browser, base);
 };
+
+// Drive each vehicle into the parked one at 36 km/h. Damaged vehicles should
+// lose the same percentage of their original capacity as ones in mint condition.
+async function checkCollisionDamage(browser, base) {
+  const cases = [
+    {mover: "compact", parked: "shuttle", condition: 1, loss: [93, 6]},
+    {mover: "shuttle", parked: "compact", condition: .75, loss: [6, 93]},
+    {mover: "sedan", parked: "sedan", condition: .5, loss: [39, 39]}
+  ];
+  for (const scene of cases) {
+    const page = await browser.newPage();
+    try {
+      await page.goto(base + "?gfx=mid&lang=en");
+      await page.locator("#c-close").click({timeout: 90000});
+      await page.evaluate(async ({mover, parked, condition}) => {
+        const K = __g, V = K.vehicles;
+        await K.ground.userData.ready;
+        const hooks = K.frameHooks.splice(0);
+        window.tick = () => { for (const hook of hooks) hook(1 / 60); };
+        const car = window.car = V.fleet.find(v => v.type === mover);
+        const target = window.target = V.fleet.find(v => v !== car && v.type === parked);
+        const yaw = Math.atan2(123.7, 31.9);
+        const park = (v, along) => {
+          v.x = 183 + Math.sin(yaw) * along; v.z = -665 + Math.cos(yaw) * along; v.yaw = yaw;
+          v.mode = "parked"; v.speed = 0; v.driver = false; v.occupant.visible = false;
+          v.mesh.position.set(v.x, K.walkHeightAt(v.x, v.z) + .035, v.z);
+          v.mesh.rotation.y = yaw; v.hp = v.maxHp * condition;
+        };
+        park(car, 0);
+        park(target, (car.spec.length + target.spec.length) / 2 + .05);
+        const {doorSide, handleZ} = car.mesh.userData;
+        const door = car.mesh.localToWorld(new K.T.Vector3((car.spec.width / 2 + .72) * doorSide, 0, handleZ));
+        K.player.pos.set(door.x, K.walkHeightAt(door.x, door.z), door.z);
+        tick();
+      }, scene);
+      await page.keyboard.press("e");
+      const hit = await page.evaluate(() => {
+        const V = __g.vehicles;
+        for (let i = 0; i < 360 && !V.active; i++) tick();
+        if (V.active !== car) throw Error("Failed to board " + car.type);
+        const before = [car.hp, target.hp];
+        car.speed = 10;
+        V.drive(1 / 60, 0, 0, false);
+        return {touching: car.contacts.has(target), loss: [before[0] - car.hp, before[1] - target.hp]};
+      });
+      assert.ok(hit.touching, scene.mover + " bumper reaches the parked " + scene.parked);
+      assert.deepEqual(hit.loss, scene.loss, "36 km/h impact: " + JSON.stringify(scene));
+    } finally { await page.close(); }
+  }
+}
