@@ -1,30 +1,17 @@
 /* design-chairs.js: 산업디자인학과동(N25) 앞에 놓인, 학생들이 과제로 만든 나무 의자 여섯 개.
    모양이 서로 다른 의자를 상자와 원기둥으로 짓고 꼭짓점 색으로 칠해 메시 하나로 합친다(그리기 호출 1번).
-   자리는 건물 외벽 가운데 바깥이 가장 비어 있는 면을 골라 한 줄로 놓는다. 의자 모양은 지어낸 것이다.
+   자리는 건물 남쪽 벽 앞에서 LOTTE-KAIST 디자인센터 쪽 끝이다. 의자 모양은 지어낸 것이다.
    걸어서 통과하지 못하게 K.buildingAt 의 보행 판정(pedestrian=true)에만 의자 자리를 더한다. */
 window.KRPG.onBuilt(K => {
   "use strict";
   const T = window.THREE, B = K.buildings.find(B => B.b.d === "N25" && B.b.in);
   if (!B) return;
-  const GAP = 2.3, OUT = 3.2, N = 6;
-
-  // 놓을 자리: 외벽마다 바깥쪽으로 OUT 만큼 떨어진 줄에서 건물, 길, 물이 아닌 칸을 센다
+  // 놓을 자리: 건물 남쪽 벽 앞, LOTTE-KAIST 디자인센터(N25-1) 쪽 끝에 한 줄. 재학생이 화면에서 짚어 준 자리다.
+  // 서쪽(LOTTE 쪽)에서 동쪽으로 GAP 간격, 의자는 남쪽(+z)을 본다. 건물, 길, 물과 겹치는 칸은 건너뛴다.
+  const GAP = 2.3, N = 6, WEST = 49, ROW = -399.8;
   const free = (x, z) => !K.buildingAt(x, z) && !K.roadAt(x, z) && K.waterAt(x, z) === null;
-  let best = null;
-  B.p.forEach((a, i) => {
-    const b = B.p[(i + 1) % B.p.length], dx = b[0] - a[0], dz = b[1] - a[1], len = Math.hypot(dx, dz);
-    if (len < GAP * 2) return;
-    const ux = dx / len, uz = dz / len, mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
-    let nx = uz, nz = -ux;
-    if (K.buildingAt(mx + nx * 1.5, mz + nz * 1.5) === B) { nx = -nx; nz = -nz; }
-    const spots = [];
-    for (let k = 0; k < N; k++) {
-      const t = (k - (N - 1) / 2) * GAP, x = mx + ux * t + nx * OUT, z = mz + uz * t + nz * OUT;
-      if (Math.abs(t) < len / 2 && free(x, z)) spots.push([x, z]);
-    }
-    if (!best || spots.length > best.spots.length || spots.length === best.spots.length && len > best.len) best = { spots, len, yaw: Math.atan2(nx, nz) };
-  });
-  if (!best || !best.spots.length) return;
+  const best = { yaw: 0, spots: Array.from({ length: N }, (_, k) => [WEST + k * GAP, ROW]).filter(([x, z]) => free(x, z)) };
+  if (!best.spots.length) return;
 
   // 조각을 한 메시로 모은다. 의자 기준 좌표는 바닥 가운데가 원점, 앉는 쪽이 +z
   const pos = [], nor = [], col = [], tint = new T.Color(), base = new T.Matrix4(), m = new T.Matrix4();
