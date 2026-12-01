@@ -1,5 +1,5 @@
 /* n10-forecourt.js: 교양분관(N10) 남쪽 앞마당의 소품. 신학관에서 교분으로 걸어올 때 보이는 쪽이다.
-   출입문, 벤치와 책상, 가로등, 둥근 관목, 낮은 벽돌 화단, 자전거 거치대 두 곳.
+   교분과 실습동(N9) 사이 보도를 덮는 지붕, 출입문, 벤치와 책상, 가로등, 둥근 관목, 낮은 벽돌 화단, 자전거 거치대 두 곳.
    건물 앞 보도와 그 아래 보도 사이의 빈 띠(z -437 ~ -433), 그리고 그 남쪽 잔디에만 놓고 보도와 계단 자리는 비워 둔다.
    모두 꼭짓점 색으로 칠해 메시 하나로 합친다(그리기 호출 1번). 건물 모델과 텍스처는 건드리지 않는다.
    걸어서 통과하지 못하게 K.buildingAt 의 보행 판정(pedestrian=true)에만 소품 자리를 더한다. */
@@ -127,6 +127,28 @@ window.KRPG.onBuilt(K => {
     box(5.0, .16, 2.0, cream, 0, 3.32, 1.0); box(5.0, .3, .12, cream, 0, 3.16, 1.94); // 차양
     for (const px of [-2.25, 2.25]) { add(new T.CylinderGeometry(.13, .13, 3.2, 10), cream, px, 1.64, 1.8); blocks.push([x + px - .2, wallZ + 1.6, x + px + .2, wallZ + 2.0]); }
   })(-54, -439.3);
+
+  // 교분과 실습동(N9) 사이 보도를 덮는 지붕: 기둥 두 줄이 받치는 평지붕이 보도를 따라 꺾인다
+  (function coveredWalk(path) {
+    const WIDE = 3.0, HIGH = 3.1, PIECE = 4, roof = "#5a4a45", post = "#cfc4ad";
+    const drive = (x, z) => { const r = K.roadAt(x, z); return !!r && r.type !== "footway" && r.type !== "steps" && r.type !== "pedestrian" && r.type !== "cycleway"; };
+    base.identity();
+    for (let i = 0; i + 1 < path.length; i++) {
+      const [ax, az] = path[i], [bx, bz] = path[i + 1], len = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / len, uz = (bz - az) / len;
+      const n = Math.max(1, Math.round(len / PIECE)), step = len / n, yaw = Math.atan2(ux, uz);
+      for (let k = 0; k < n; k++) {
+        const x0 = ax + ux * step * k, z0 = az + uz * step * k, x1 = x0 + ux * step, z1 = z0 + uz * step;
+        const top = Math.max(K.hAt(x0, z0), K.hAt(x1, z1)) + HIGH;
+        add(new T.BoxGeometry(WIDE, .16, step + (k === n - 1 ? WIDE : .04)), roof, (x0 + x1) / 2 + (k === n - 1 ? ux * WIDE / 2 : 0), top, (z0 + z1) / 2 + (k === n - 1 ? uz * WIDE / 2 : 0), 0, yaw, 0);
+        for (const side of [-1, 1]) {
+          const px = x0 + uz * side * (WIDE / 2 - .25), pz = z0 - ux * side * (WIDE / 2 - .25), g = K.hAt(px, pz);
+          if (K.buildingAt(px, pz) || drive(px, pz) || K.roadAt(px, pz)) continue; // 건물, 찻길, 보도 위에는 기둥을 세우지 않는다
+          add(new T.CylinderGeometry(.11, .11, top - g, 8), post, px, (top + g) / 2, pz);
+          blocks.push([px - .18, pz - .18, px + .18, pz + .18]);
+        }
+      }
+    }
+  })([[-29.4, -441.9], [-8.4, -441.9], [-8.4, -447.1], [23.6, -447.1]]);
 
   const geo = new T.BufferGeometry();
   geo.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
